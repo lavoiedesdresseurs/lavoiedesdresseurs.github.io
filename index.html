@@ -176,6 +176,7 @@ html.noanim .reveal.gold,html.noanim .reveal.gold .gain,html.noanim .reveal.gold
 .tcard{padding:24px}
 .thead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
 .tav{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.5rem;color:#fff;background:var(--accent);border:4px solid #fff;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.tav.img{width:88px;height:88px;border-radius:18px;background:radial-gradient(circle at 50% 60%,#fffaf0,#ffe3a8);overflow:hidden}.tav.img img{width:80px;height:80px;object-fit:contain;image-rendering:pixelated;animation:pkin .35s ease-out}
 .srcb{display:inline-block;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:99px;color:#fff;margin-right:8px;vertical-align:middle}
 .srcb.jv{background:#2f6fd6}.srcb.an{background:#8b3fd1}
 .tgame{font-weight:800;color:var(--mute);font-size:.9rem;vertical-align:middle}
@@ -336,7 +337,7 @@ body[data-s="home"] .socials{display:flex}
  .answer .next{padding:12px 30px}
  .reveal{padding:10px 14px}
  .tcard{padding:14px 18px}
- .thead{margin-bottom:8px}.tav{width:52px;height:52px;font-size:1.2rem}
+ .thead{margin-bottom:8px}.tav{width:52px;height:52px;font-size:1.2rem}.tav.img{width:68px;height:68px}.tav.img img{width:62px;height:62px}
  .thead h2{font-size:1.6rem}
  .tmoment{font-size:1.08rem;margin-bottom:6px}
  .tgrid{margin-top:10px;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -575,8 +576,14 @@ body.tunq .back,body.tunq .reveal .gain,body.tunq .bar,body.tunq #num,body.tunq 
 body.tunon #s-tunnel .we{left:16px;bottom:22px}
 @media (pointer:coarse){body.tunon #s-tunnel .we{bottom:196px}.tnmsg{bottom:190px}}
 @media (max-width:520px){.tnhud{gap:8px;padding:6px 10px;font-size:.82rem;top:66px}.tnh img{width:16px;height:16px}}
-.pkwrap{display:none;height:200px;border-radius:16px;margin:0 0 14px;background:radial-gradient(circle at 50% 45%,#fff8d6,#ffd98a 55%,#e8a33a);box-shadow:inset 0 0 0 3px rgba(0,0,0,.15);align-items:center;justify-content:center;overflow:hidden}.pkwrap.on{display:flex}
-.pkimg{max-width:90%;max-height:184px;object-fit:contain;animation:pkin .55s cubic-bezier(.2,1.6,.4,1)}@keyframes pkin{from{opacity:0;transform:scale(.4) rotate(-8deg)}to{opacity:1;transform:none}}
+.pkwrap{display:flex;position:relative;height:200px;border-radius:16px;margin:0 0 14px;background:radial-gradient(circle at 50% 45%,#fff8d6,#ffd98a 55%,#e8a33a);box-shadow:inset 0 0 0 3px rgba(0,0,0,.15);align-items:center;justify-content:center;overflow:hidden}
+.pkimg{max-width:90%;max-height:184px;object-fit:contain;opacity:0}.pkwrap.open .pkimg,.pkwrap.open .pkcard{animation:pkin .5s .15s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pkin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+.pkcard{display:flex;flex-direction:column;align-items:center;gap:4px;color:#5a3410;font-weight:800;text-align:center;opacity:0;padding:0 12px}.pkcard small{font-size:.95rem;opacity:.7}.pkcard b{font-size:clamp(1.4rem,5vw,2.1rem);line-height:1.1}
+.pkc{position:absolute;top:0;bottom:0;width:50%;background-repeat:no-repeat;image-rendering:pixelated;z-index:2;transition:transform .55s cubic-bezier(.5,0,.3,1)}
+.pkc.l{left:0;background-position:left top;box-shadow:inset -3px 0 0 rgba(0,0,0,.25)}.pkc.r{right:0;background-position:right top;box-shadow:inset 3px 0 0 rgba(0,0,0,.25)}
+.pkwrap.open .pkc.l{transform:translateX(-102%)}.pkwrap.open .pkc.r{transform:translateX(102%)}
+html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;animation:none!important}
 @media (max-width:560px){.pkwrap{height:170px}.pkimg{max-height:156px}}
 </style>
 </head>
@@ -1563,8 +1570,19 @@ function render(){
 /* Image du Pokémon à la révélation : le site cherche un fichier à côté de lui, dans images/pokemon/
    (numéro du Pokédex, ex. 25.png ; pour une forme : 26-alola.png). Si le fichier n’existe pas, rien ne s’affiche. */
 const POKE_DIR="images/pokemon/",POKE_EXT=["webp","png","jpg"];
-function pokeImg(cv,p){const base=p.form?p[0]+"-"+p.form:String(p[0]);let k=0;const w=document.createElement("div");w.className="pkwrap";const im=new Image();im.className="pkimg";im.alt=p[1];im.decoding="async";w.appendChild(im);
- im.onerror=()=>{k++;if(k<POKE_EXT.length)im.src=POKE_DIR+base+"."+POKE_EXT[k];else w.remove()};im.onload=()=>{cv.style.display="none";w.classList.add("on")};im.src=POKE_DIR+base+"."+POKE_EXT[0];cv.after(w)}
+function pokeImg(cv,p){const base=p.form?p[0]+"-"+p.form:String(p[0]);let k=0,done=false;
+ document.querySelectorAll(".pkwrap").forEach(x=>x.remove());
+ const R=cv.getBoundingClientRect(),w=document.createElement("div");w.className="pkwrap";if(R.height)w.style.height=R.height+"px";
+ let snap="";try{snap=cv.toDataURL()}catch(e){}
+ const im=new Image();im.className="pkimg";im.alt=p[1];im.decoding="async";
+ const L=document.createElement("i"),Rr=document.createElement("i");L.className="pkc l";Rr.className="pkc r";
+ if(snap)[L,Rr].forEach(c=>{c.style.backgroundImage="url("+snap+")";c.style.backgroundSize=R.width+"px "+R.height+"px"});
+ const open=show=>{if(done)return;done=true;if(show==="img")w.prepend(im);else{const c=document.createElement("div");c.className="pkcard";c.innerHTML="<small></small><b></b>";c.children[0].textContent="n° "+p[0];c.children[1].textContent=p[1];w.prepend(c)}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add("open")))};
+ im.onerror=()=>{k++;if(k<POKE_EXT.length)im.src=POKE_DIR+base+"."+POKE_EXT[k];else open("card")};im.onload=()=>open("img");
+ w.append(L,Rr);cv.after(w);cv.style.display="none";
+ setTimeout(()=>{if(!done){im.onload=im.onerror=null;open("card")}},2500);
+ im.src=POKE_DIR+base+"."+POKE_EXT[0]}
 function endRound(ok){
   runHit(ok&&tries===0,8000);locked=true;const p=deck[i];$("g-in").disabled=$("g-ok").disabled=true;
   const gain=ok?PTS[tries]:0,r=$("reveal");r.className="reveal "+(ok?(tries===0?"ok gold":"ok"):"ko");r.hidden=false;
@@ -1822,11 +1840,17 @@ function decoysFor(r,total){const team=new Set(r.team),gen=r.gen||Math.max(...r.
  return shuffle(pool).sort((a,b)=>b[1]-a[1]).slice(0,Math.max(0,total-team.size)).map(c=>c[0])}
 function startTeam(c,d){cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("t-title").textContent=c.name;$("t-diff").textContent=dif.name;$("t-diff").style.background=dif.c;
  tdeck=drawTeams(c.rounds,TPOOL[dif.id]);ti=0;score=0;tres=[0,0,0];show("tplay");renderTeam()}
+/* Sprite du dresseur : images/dresseurs/<nom>.png (ex. pierre.png, anime-sacha-kalos.png). Sans fichier, on garde les initiales. */
+const TR_DIR="images/dresseurs/",tslug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x00-\x7f]/g,"").replace(/[^a-z0-9]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");
+const tkey=r=>r.src==="anime"?"anime-"+(r.name==="Sacha"?"sacha-"+tslug(r.game.replace("Anime · ","")):tslug(r.name)):tslug(r.name);
+function trainerImg(av,r){const im=new Image(),ex=["png","webp"];let k=0;im.alt="";im.decoding="async";
+ im.onload=()=>{if(tcur!==r)return;av.textContent="";av.appendChild(im);av.classList.add("img")};
+ im.onerror=()=>{k++;if(k<ex.length)im.src=TR_DIR+tkey(r)+"."+ex[k]};im.src=TR_DIR+tkey(r)+"."+ex[0]}
 function renderTeam(){runMark();tlocked=false;const r=tcur=tdeck[ti],uniq=[...new Set(r.team)],n=uniq.length;
  $("t-num").textContent="Manche "+(ti+1)+" sur "+tdeck.length;$("t-pts").textContent="Note : "+fmt(score)+" / "+tdeck.length;$("t-fill").style.width=(ti/tdeck.length*100)+"%";
  const src=$("t-src");src.textContent=r.src==="anime"?"Anime":"Jeu";src.className="srcb "+(r.src==="anime"?"an":"jv");
  $("t-game").textContent=r.src==="anime"?r.game.replace("Anime · ","Série : "):r.game;
- $("t-av").textContent=r.name.split(/[\s’']/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+ {const av=$("t-av");av.classList.remove("img");av.textContent=r.name.split(/[\s’']/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();trainerImg(av,r)}
  $("t-name").textContent=r.name;$("t-role").textContent=r.role;
  $("t-moment").textContent=(r.src==="anime"?"Les Pokémon utilisés par "+r.name:"L’équipe de "+r.name)+(r.who?", "+r.who+",":"")+" "+r.moment+".";
  let hint="";if(dif.id==="f")hint="Son équipe compte "+n+(n>1?" Pokémon différents.":" Pokémon.");
