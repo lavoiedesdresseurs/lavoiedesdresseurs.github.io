@@ -1,0 +1,88 @@
+name: Images Pokémon
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger et convertir les images
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq webp
+          mkdir -p images/pokemon tmp
+          B=https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other
+          get(){
+            [ -f "images/pokemon/$2.webp" ] && return 0
+            curl -fsSL "$B/official-artwork/$1.png" -o tmp/a.png || curl -fsSL "$B/home/$1.png" -o tmp/a.png || { echo "manque : $2"; return 0; }
+            cwebp -quiet -resize 320 0 -q 80 tmp/a.png -o "images/pokemon/$2.webp" || echo "conversion ratée : $2"
+          }
+          for n in $(seq 1 1025); do get $n $n; done
+          while read id name; do get $id $name; done <<'LISTE'
+          10091 19-alola
+          10092 20-alola
+          10100 26-alola
+          10101 27-alola
+          10102 28-alola
+          10103 37-alola
+          10104 38-alola
+          10105 50-alola
+          10106 51-alola
+          10107 52-alola
+          10108 53-alola
+          10109 74-alola
+          10110 75-alola
+          10111 76-alola
+          10112 88-alola
+          10113 89-alola
+          10114 103-alola
+          10115 105-alola
+          10161 52-galar
+          10162 77-galar
+          10163 78-galar
+          10164 79-galar
+          10165 80-galar
+          10172 199-galar
+          10166 83-galar
+          10167 110-galar
+          10168 122-galar
+          10169 144-galar
+          10170 145-galar
+          10171 146-galar
+          10173 222-galar
+          10174 263-galar
+          10175 264-galar
+          10176 554-galar
+          10177 555-galar
+          10179 562-galar
+          10180 618-galar
+          10229 58-hisui
+          10230 59-hisui
+          10231 100-hisui
+          10232 101-hisui
+          10233 157-hisui
+          10234 211-hisui
+          10235 215-hisui
+          10236 503-hisui
+          10237 549-hisui
+          10238 570-hisui
+          10239 571-hisui
+          10240 628-hisui
+          10241 705-hisui
+          10242 706-hisui
+          10243 713-hisui
+          10244 724-hisui
+          10250 128-paldea-combat
+          10251 128-paldea-blaze
+          10252 128-paldea-aqua
+          10253 194-paldea
+          LISTE
+          rm -rf tmp
+          echo "Images prêtes : $(ls images/pokemon | wc -l)"
+      - name: Enregistrer dans le dépôt
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add images
+          git commit -m "Images Pokémon" || echo "Rien de nouveau"
+          git push
