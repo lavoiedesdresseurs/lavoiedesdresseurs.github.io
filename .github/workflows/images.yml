@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Télécharger et convertir les images
+      - name: Télécharger les images (Pokémon et dresseurs)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq webp
           mkdir -p images/pokemon tmp
@@ -77,6 +77,176 @@ jobs:
           10252 128-paldea-aqua
           10253 194-paldea
           LISTE
+          mkdir -p images/dresseurs
+          S=https://play.pokemonshowdown.com/sprites/trainers
+          while read key cands; do
+            [ -f "images/dresseurs/$key.png" ] && continue
+            ok=0
+            for c in $cands; do
+              if curl -fsSL -A "Mozilla/5.0" "$S/$c.png" -o tmp/t.png && head -c 8 tmp/t.png | grep -q PNG; then cp tmp/t.png "images/dresseurs/$key.png"; ok=1; break; fi
+            done
+            [ $ok = 1 ] || echo "pas de sprite : $key"
+          done <<'DRESSEURS'
+          pierre brock brock-gen4 brock-gen3 brock-masters
+          ondine misty misty-gen4 misty-gen3 misty-masters
+          major-bob ltsurge ltsurge-gen4 ltsurge-gen3 ltsurge-masters
+          erika erika erika-gen4 erika-gen3 erika-masters
+          koga koga koga-gen4 koga-gen3 koga-masters
+          morgane sabrina sabrina-gen4 sabrina-gen3 sabrina-masters
+          auguste blaine blaine-gen4 blaine-gen3 blaine-masters
+          olga lorelei lorelei-gen4 lorelei-gen3 lorelei-masters
+          aldo bruno bruno-gen4 bruno-gen3 bruno-masters
+          agatha agatha agatha-gen4 agatha-gen3 agatha-masters
+          peter lance lance-gen4 lance-gen3 lance-masters
+          giovanni giovanni giovanni-gen4 giovanni-gen3 giovanni-masters
+          blue blue blue-gen4 blue-gen3 blue-masters
+          albert falkner falkner-gen4 falkner-gen3 falkner-masters
+          hector bugsy bugsy-gen4 bugsy-gen3 bugsy-masters
+          blanche whitney whitney-gen4 whitney-gen3 whitney-masters
+          mortimer morty morty-gen4 morty-gen3 morty-masters
+          chuck chuck chuck-gen4 chuck-gen3 chuck-masters
+          jasmine jasmine jasmine-gen4 jasmine-gen3 jasmine-masters
+          fredo pryce pryce-gen4 pryce-gen3 pryce-masters
+          sandra clair clair-gen4 clair-gen3 clair-masters
+          clement will will-gen4 will-gen3 will-masters
+          marion karen karen-gen4 karen-gen3 karen-masters
+          red red red-gen4 red-gen3 red-masters
+          jeannine janine janine-gen4 janine-gen3 janine-masters
+          roxanne roxanne-gen3 roxanne roxanne-gen4 roxanne-masters
+          bastien brawly-gen3 brawly brawly-gen4 brawly-masters
+          voltere wattson-gen3 wattson wattson-gen4 wattson-masters
+          adriane flannery-gen3 flannery flannery-gen4 flannery-masters
+          norman norman-gen3 norman norman-gen4 norman-masters
+          alizee winona-gen3 winona winona-gen4 winona-masters
+          levy-et-tatia tateandliza-gen3 tateandliza tateandliza-gen4 tateandliza-masters
+          damien sidney-gen3 sidney sidney-gen4 sidney-masters
+          spectra phoebe-gen3 phoebe phoebe-gen4 phoebe-masters
+          glacia glacia-gen3 glacia glacia-gen4 glacia-masters
+          aragon drake-gen3 drake drake-gen4 drake-masters
+          marc wallace-gen3 wallace wallace-gen4 wallace-masters
+          pierre-rochard steven-gen3 steven steven-gen4 steven-masters
+          timmy wally-gen3 wally wally-gen4 wally-masters
+          juan juan-gen3 juan juan-gen4 juan-masters
+          max maxie-gen3 maxie maxie-gen4 maxie-masters
+          flora may-gen3 may may-gen4 may-masters
+          pierrick roark-gen4 roark roark-gen3 roark-masters
+          flo gardenia-gen4 gardenia gardenia-gen3 gardenia-masters
+          melina maylene-gen4 maylene maylene-gen3 maylene-masters
+          lovis crasherwake-gen4 crasherwake crasherwake-gen3 crasherwake-masters
+          kimera fantina-gen4 fantina fantina-gen3 fantina-masters
+          charles byron-gen4 byron byron-gen3 byron-masters
+          gladys candice-gen4 candice candice-gen3 candice-masters
+          tanguy volkner-gen4 volkner volkner-gen3 volkner-masters
+          aaron aaron-gen4 aaron aaron-gen3 aaron-masters
+          terry bertha-gen4 bertha bertha-gen3 bertha-masters
+          adrien flint-gen4 flint flint-gen3 flint-masters
+          lucio lucian-gen4 lucian lucian-gen3 lucian-masters
+          cynthia cynthia-gen4 cynthia cynthia-gen3 cynthia-masters
+          helio cyrus-gen4 cyrus cyrus-gen3 cyrus-masters
+          louka barry-gen4 barry barry-gen3 barry-masters
+          rachid-armando-ou-noa cilan-gen5 cilan cilan-gen4 cilan-gen3 cilan-masters
+          aloe lenora-gen5 lenora lenora-gen4 lenora-gen3 lenora-masters
+          artie burgh-gen5 burgh burgh-gen4 burgh-gen3 burgh-masters
+          inezia elesa-gen5 elesa elesa-gen4 elesa-gen3 elesa-masters
+          bardane clay-gen5 clay clay-gen4 clay-gen3 clay-masters
+          carolina skyla-gen5 skyla skyla-gen4 skyla-gen3 skyla-masters
+          zhu brycen-gen5 brycen brycen-gen4 brycen-gen3 brycen-masters
+          watson drayden-gen5 drayden drayden-gen4 drayden-gen3 drayden-masters
+          iris iris-gen5 iris iris-gen4 iris-gen3 iris-masters
+          anis shauntal-gen5 shauntal shauntal-gen4 shauntal-gen3 shauntal-masters
+          pieris grimsley-gen5 grimsley grimsley-gen4 grimsley-gen3 grimsley-masters
+          percila caitlin-gen5 caitlin caitlin-gen4 caitlin-gen3 caitlin-masters
+          kunz marshal-gen5 marshal marshal-gen4 marshal-gen3 marshal-masters
+          goyah alder-gen5 alder alder-gen4 alder-gen3 alder-masters
+          n n-gen5 n n-gen4 n-gen3 n-masters
+          ghetis ghetsis-gen5 ghetsis ghetsis-gen4 ghetsis-gen3 ghetsis-masters
+          tcheren cheren-gen5 cheren cheren-gen4 cheren-gen3 cheren-masters
+          strykna roxie-gen5 roxie roxie-gen4 roxie-gen3 roxie-masters
+          amana marlon-gen5 marlon marlon-gen4 marlon-gen3 marlon-masters
+          nikolai colress-gen5 colress colress-gen4 colress-gen3 colress-masters
+          violette viola-gen6 viola viola-gen4 viola-gen3 viola-masters
+          lino grant-gen6 grant grant-gen4 grant-gen3 grant-masters
+          cornelia korrina-gen6 korrina korrina-gen4 korrina-gen3 korrina-masters
+          amaro ramos-gen6 ramos ramos-gen4 ramos-gen3 ramos-masters
+          lem clemont-gen6 clemont clemont-gen4 clemont-gen3 clemont-masters
+          valeriane valerie-gen6 valerie valerie-gen4 valerie-gen3 valerie-masters
+          astera olympia-gen6 olympia olympia-gen4 olympia-gen3 olympia-masters
+          urup wulfric-gen6 wulfric wulfric-gen4 wulfric-gen3 wulfric-masters
+          thymeo wikstrom-gen6 wikstrom wikstrom-gen4 wikstrom-gen3 wikstrom-masters
+          malva malva-gen6 malva malva-gen4 malva-gen3 malva-masters
+          dracena drasna-gen6 drasna drasna-gen4 drasna-gen3 drasna-masters
+          narcisse siebold-gen6 siebold siebold-gen4 siebold-gen3 siebold-masters
+          dianthea diantha-gen6 diantha diantha-gen4 diantha-gen3 diantha-masters
+          pectorius hala-gen7 hala hala-gen4 hala-gen3 hala-masters
+          alyxia olivia-gen7 olivia olivia-gen4 olivia-gen3 olivia-masters
+          danh nanu-gen7 nanu nanu-gen4 nanu-gen3 nanu-masters
+          paulie hapu-gen7 hapu hapu-gen4 hapu-gen3 hapu-masters
+          margie acerola-gen7 acerola acerola-gen4 acerola-gen3 acerola-masters
+          kahili kahili-gen7 kahili kahili-gen4 kahili-gen3 kahili-masters
+          altheo ilima-gen7 ilima ilima-gen4 ilima-gen3 ilima-masters
+          nephie lana-gen7 lana lana-gen4 lana-gen3 lana-masters
+          kiawe kiawe-gen7 kiawe kiawe-gen4 kiawe-gen3 kiawe-masters
+          barbara mallow-gen7 mallow mallow-gen4 mallow-gen3 mallow-masters
+          olea mina-gen7 mina mina-gen4 mina-gen3 mina-masters
+          tili hau-gen7 hau hau-gen4 hau-gen3 hau-masters
+          professeur-euphorbe kukui-gen7 kukui kukui-gen4 kukui-gen3 kukui-masters
+          molene molayne-gen7 molayne molayne-gen4 molayne-gen3 molayne-masters
+          chrys sophocles-gen7 sophocles sophocles-gen4 sophocles-gen3 sophocles-masters
+          trace trace trace-gen4 trace-gen3 trace-masters
+          green green green-gen4 green-gen3 green-masters
+          percy milo-gen8 milo milo-gen4 milo-gen3 milo-masters
+          donna nessa-gen8 nessa nessa-gen4 nessa-gen3 nessa-masters
+          kabu kabu-gen8 kabu kabu-gen4 kabu-gen3 kabu-masters
+          sally opal-gen8 opal opal-gen4 opal-gen3 opal-masters
+          peterson piers-gen8 piers piers-gen4 piers-gen3 piers-masters
+          roy raihan-gen8 raihan raihan-gen4 raihan-gen3 raihan-masters
+          travis bede-gen8 bede bede-gen4 bede-gen3 bede-masters
+          faiza bea-gen8 bea bea-gen4 bea-gen3 bea-masters
+          alistair allister-gen8 allister allister-gen4 allister-gen3 allister-masters
+          chaz gordie-gen8 gordie gordie-gen4 gordie-gen3 gordie-masters
+          lona melony-gen8 melony melony-gen4 melony-gen3 melony-masters
+          tarak leon-gen8 leon leon-gen4 leon-gen3 leon-masters
+          percupio volo-gen8 volo volo-gen4 volo-gen3 volo-masters
+          era katy-gen9 katy katy-gen4 katy-gen3 katy-masters
+          colza brassius-gen9 brassius brassius-gen4 brassius-gen3 brassius-masters
+          mashynn iono-gen9 iono iono-gen4 iono-gen3 iono-masters
+          kombu kofu-gen9 kofu kofu-gen4 kofu-gen3 kofu-masters
+          okuba larry-gen9 larry larry-gen4 larry-gen3 larry-masters
+          laim ryme-gen9 ryme ryme-gen4 ryme-gen3 ryme-masters
+          tully tulip-gen9 tulip tulip-gen4 tulip-gen3 tulip-masters
+          grusha grusha-gen9 grusha grusha-gen4 grusha-gen3 grusha-masters
+          meloco mela-gen9 mela mela-gen4 mela-gen3 mela-masters
+          erio atticus-gen9 atticus atticus-gen4 atticus-gen3 atticus-masters
+          ortiga ortega-gen9 ortega ortega-gen4 ortega-gen3 ortega-masters
+          neflie eri-gen9 eri eri-gen4 eri-gen3 eri-masters
+          cayenn rika-gen9 rika rika-gen4 rika-gen3 rika-masters
+          popi poppy-gen9 poppy poppy-gen4 poppy-gen3 poppy-masters
+          hassa hassel-gen9 hassel hassel-gen4 hassel-gen3 hassel-masters
+          alisma geeta-gen9 geeta geeta-gen4 geeta-gen3 geeta-masters
+          pania penny-gen9 penny penny-gen4 penny-gen3 penny-masters
+          menzi nemona-gen9 nemona nemona-gen4 nemona-gen3 nemona-masters
+          anime-sacha-johto ash-johto ash
+          anime-regis gary blue-gen2 blue
+          anime-richie richie
+          anime-sacha-kanto ash-kanto ash
+          anime-sacha-hoenn ash-hoenn ash
+          anime-tyson tyson
+          anime-sacha-sinnoh ash-sinnoh ash
+          anime-paul paul
+          anime-sacha-kalos ash-kalos ash
+          anime-alain alain
+          anime-sacha-alola ash-alola ash
+          anime-gladio gladion
+          anime-professeur-euphorbe kukui
+          anime-sacha-les-voyages ash-journeys ash-capbased ash
+          anime-tarak leon
+          anime-cynthia cynthia-anime cynthia
+          anime-pierre-rochard steven-anime steven
+          anime-sacha-archipel-orange ash-orange ash-kanto ash
+          anime-sacha-zone-de-combat ash-hoenn ash
+          anime-sacha-unys ash-unova ash
+          DRESSEURS
+          echo "Dresseurs prêts : $(ls images/dresseurs | wc -l)"
           rm -rf tmp
           echo "Images prêtes : $(ls images/pokemon | wc -l)"
       - name: Enregistrer dans le dépôt
