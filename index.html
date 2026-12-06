@@ -568,6 +568,7 @@ html.noanim .we,html.noanim .we.on .wek{transition:none;animation:none}
 .tnhud{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:74px;align-items:center;gap:14px;padding:8px 16px;font-weight:800;font-size:.95rem;white-space:nowrap}
 body.tunon .tnhud{display:flex}body.tunq .tnhud{top:auto;bottom:12px}
 .tnh{display:flex;gap:4px}.tnh img{width:21px;height:21px;image-rendering:pixelated}.tnh.hit{animation:tnhit .6s}
+.tnh.heal{animation:tnheal .8s}@keyframes tnheal{0%,100%{transform:none;filter:none}30%{transform:scale(1.35);filter:drop-shadow(0 0 8px #ff8aa0) brightness(1.4)}}
 @keyframes tnhit{0%,100%{transform:none}20%{transform:translateX(-6px) scale(1.2)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .tndif{background:#17855a;color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem}
 .tnmsg{position:fixed;z-index:8;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;transition:.25s;padding:10px 16px;max-width:min(560px,calc(100vw - 40px));text-align:center;font-weight:700;pointer-events:none}
@@ -771,7 +772,7 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
   <h2 id="tni-t">Tunnel infini</h2>
   <p class="tnlead">L’épreuve des vrais dresseurs : va le plus loin possible sans te tromper !</p>
   <ul class="tnrules">
-    <li><b>3 vies.</b> Chaque erreur te coûte une vie. À 0 vie, l’aventure s’arrête.</li>
+    <li><b>3 vies.</b> Chaque erreur te coûte une vie. À 0 vie, l’aventure s’arrête. <b>Tu regagnes une vie</b> (si tu en as perdu, 3 au maximum) à 500 m, 1 000 m et 1 500 m, puis à 3 500 m, 6 500 m, 9 500 m… et ainsi de suite tous les 3 000 m.</li>
     <li><b>Tous les 20 m, une barrière.</b> Appuie sur le bouton du pupitre pour recevoir ta question. La barrière ne s’ouvre qu’avec une bonne réponse ; après une erreur, une nouvelle question t’attend.</li>
     <li><b>Les 4 épreuves des stands tombent au hasard</b> (le même thème peut revenir deux fois de suite), et la difficulté monte : Facile jusqu’à 500 m, Moyen jusqu’à 1 000 m, puis Difficile. Le tunnel est sans fin : les questions continuent aussi loin que tu iras.</li>
     <li><b>Devine le Pokémon</b> : une vie perdue si tu ne trouves pas après les 3 indices. <b>Recompose l’équipe</b> : il faut trouver toute l’équipe sans aucune faute, sinon une vie (une seule, quel que soit le nombre d’erreurs). <b>Trouve le type</b> : en 1 minute, trouve 15 Pokémon en Facile, 12 en Moyen et 10 en Difficile, sinon une vie. Les erreurs ne coûtent pas de temps. <b>Devine l’attaque</b> : une mauvaise réponse, une vie.</li>
@@ -833,6 +834,8 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
 </div></div>
 <footer><nav><a href="#" data-legal="ml">Mentions légales</a> · <a href="#" data-legal="priv">Confidentialité</a> · <a href="#" data-legal="cgu">Conditions d’utilisation</a></nav>Site de fans non officiel. Pokémon est une marque de Nintendo, Creatures Inc. et Game Freak.</footer>
 
+<!-- Toutes les attaques de tous les jeux : fichier créé sur GitHub par le robot (data/attaques.js). Sans lui, le jeu garde sa liste de base. -->
+<script src="data/attaques.js"></script>
 <script>
 const CATS=[
 {id:"devine",name:"Devine le Pokémon",short:"Trouve le Pokémon grâce aux indices.",desc:"Trouve le Pokémon grâce aux indices et écris son nom, en français ou en anglais. Les 1025 Pokémon de toutes les générations et 57 formes régionales (Alola, Galar, Hisui, Paldea).",info:"20 manches · note sur 20 · 1 point au 1er indice, 0,75 au 2e, 0,5 au 3e",c:"#d8352a",n:20},
@@ -1285,6 +1288,16 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r
 const root=document.documentElement;
 function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function storeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+/* Hasard : tirage cryptographique, propre à chaque joueur (chacun a un ordre différent).
+   Une question peut revenir, mais seulement après un grand écart : elle reste « au repos » pendant
+   que passe environ la moitié des autres questions du même jeu. Le reste du temps, c’est du pur hasard. */
+const Cyc={GAP:.5,load(n){try{const o=JSON.parse(storeGet("pkq-rest-"+n));if(o&&Array.isArray(o.r))return o}catch(e){}return {r:[],g:0}},
+ save(n,o){storeSet("pkq-rest-"+n,JSON.stringify(o))},
+ mark(n,key){const o=Cyc.load(n),i=o.r.indexOf(key);if(i>=0)o.r.splice(i,1);o.r.push(key);if(o.g&&o.r.length>o.g)o.r=o.r.slice(-o.g);Cyc.save(n,o)},
+ order(n,pool,keyOf){const o=Cyc.load(n),g=Math.max(1,Math.floor(pool.length*Cyc.GAP));if(o.g!==g){o.g=g;if(o.r.length>g)o.r=o.r.slice(-g);Cyc.save(n,o)}
+  const pos=new Map(o.r.map((k,i)=>[k,i])),fresh=[],rest=[];pool.forEach(p=>(pos.has(keyOf(p))?rest:fresh).push(p));
+  // d’abord n’importe quelle question « reposée », au hasard ; s’il en faut plus, les plus anciennement vues d’abord
+  rest.sort((a,b)=>pos.get(keyOf(a))-pos.get(keyOf(b)));return shuffle(fresh).concat(rest)}};
 /* Réglages */
 const DEF={music:true,sfx:true,vol:.5,theme:"auto",anim:true,big:false,season:"auto"};
 let ST;try{ST={...DEF,...JSON.parse(storeGet("pkq-set"))}}catch(e){ST={...DEF}}
@@ -1293,6 +1306,8 @@ function isDark(){const t=root.getAttribute("data-theme");return t?t==="dark":ma
 function applyTheme(){ST.theme==="auto"?root.removeAttribute("data-theme"):root.setAttribute("data-theme",ST.theme)}
 applyTheme();
 /* Audio : musique d’ambiance générée par le navigateur (aucun fichier, donc libre de droits) */
+/* Niveaux réglés pour que la musique du hameau et celle du tunnel sonnent aussi fort l’une que l’autre (même volume ressenti) : le curseur Volume règle les deux. */
+const VG=2.6,HG=.25;
 const AU={ctx:null,unlocked:false,want:false,timer:0,next:0,bar:0};
 const CH=[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]],PENT=[69,72,74,76,79,81];
 const fq=m=>440*Math.pow(2,(m-69)/12);
@@ -1302,7 +1317,7 @@ function audioInit(){
  AU.sfx=C.createGain();AU.sfx.gain.value=ST.vol;AU.sfx.connect(C.destination);
  AU.bus=C.createBiquadFilter();AU.bus.type="lowpass";AU.bus.frequency.value=1500;
  const d=C.createDelay(),fb=C.createGain();d.delayTime.value=.5;fb.gain.value=.42;
- AU.gV=C.createGain();AU.gV.connect(AU.mus);AU.gH=C.createGain();AU.gH.gain.value=0;AU.gH.connect(AU.mus);
+ AU.gV=C.createGain();AU.gV.gain.value=VG;AU.gV.connect(AU.mus);AU.gH=C.createGain();AU.gH.gain.value=0;AU.gH.connect(AU.mus);
  AU.bus.connect(AU.gV);AU.bus.connect(d);d.connect(fb);fb.connect(d);d.connect(AU.gV);
  horrorInit();
 }
@@ -1340,7 +1355,7 @@ function schedHorror(t){const b=AU.hbar=(AU.hbar||0)+1,R=Math.random;
  if(R()<.05){const f=fq(84+(R()*6|0));const o=hTone(f,t,3.5,"triangle",.02,1.2,0);o.frequency.exponentialRampToValueAtTime(f*.94,t+3.5)}// note qui se tord
 }
 function tone(m,t,dur,type,vol,att){const C=AU.ctx,o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.value=fq(m);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AU.bus);o.start(t);o.stop(t+dur+.1)}
-function sched(){const C=AU.ctx,hm=document.body.classList.contains("tunon");if(hm!==AU.hm){AU.hm=hm;AU.gV.gain.setTargetAtTime(hm?0:1,C.currentTime,.4);AU.gH.gain.setTargetAtTime(hm?1.8:0,C.currentTime,hm?.25:.5);if(hm){AU.hbar=0;horrorSting()}}
+function sched(){const C=AU.ctx,hm=document.body.classList.contains("tunon");if(hm!==AU.hm){AU.hm=hm;AU.gV.gain.setTargetAtTime(hm?0:VG,C.currentTime,.4);AU.gH.gain.setTargetAtTime(hm?HG:0,C.currentTime,hm?.25:.5);if(hm){AU.hbar=0;horrorSting()}}
  while(AU.next<C.currentTime+2){const t=AU.next;if(AU.hm){schedHorror(t);AU.bar++;AU.next+=1;continue}
  if(AU.bar%8===0)CH[(AU.bar/8|0)%4].forEach((m,i)=>tone(m,t,9,i?"triangle":"sine",i?.04:.1,2.5));
  if(Math.random()<.5)tone(PENT[Math.random()*6|0],t,2.6,"sine",.08,.03);
@@ -1352,7 +1367,7 @@ function syncMusic(){
  else{AU.mus.gain.setTargetAtTime(0,C.currentTime,.4);setTimeout(()=>{if(!AU.want&&AU.timer){clearInterval(AU.timer);AU.timer=0}},2500)}
 }
 function sfx(k){if(!ST.sfx||!AU.ctx)return;const C=AU.ctx,t=C.currentTime;
- ({bump:[[98,0]],ok:[[660,0],[880,.09]],top:[[660,0],[880,.08],[1175,.16],[1320,.26]],ko:[[220,0],[165,.12]],clk:[[520,0]]})[k].forEach(([f,d])=>{const o=C.createOscillator(),g=C.createGain();o.type=k==="ko"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.15,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(AU.sfx);g.connect(AU.sfx);o.disconnect();o.connect(g);o.start(t+d);o.stop(t+d+.2)})}
+ ({bump:[[98,0]],ok:[[660,0],[880,.09]],top:[[660,0],[880,.08],[1175,.16],[1320,.26]],ko:[[220,0],[165,.12]],clk:[[520,0]]})[k].forEach(([f,d])=>{const o=C.createOscillator(),g=C.createGain();o.type=k==="ko"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.39,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(AU.sfx);g.connect(AU.sfx);o.disconnect();o.connect(g);o.start(t+d);o.stop(t+d+.2)})}
 function unlock(){if(!AU.unlocked){AU.unlocked=true;audioInit();AU.ctx.onstatechange=()=>{$("hint").hidden=!ST.music||AU.ctx.state==="running"};syncMusic()}if(AU.ctx.state!=="running")AU.ctx.resume().catch(()=>{});$("hint").hidden=!ST.music||AU.ctx.state==="running"}
 ["pointerdown","click","keydown","touchend"].forEach(e=>addEventListener(e,unlock,true));
 document.addEventListener("click",e=>{if(e.target.closest("button:not(.opt)"))sfx("clk")});
@@ -1511,10 +1526,9 @@ function cluesOf(p,dif){const [n,fr,,ty,gen,from_,fl,genus,col,h,w,shp,abN,abH,s
 /* Tirage : Pokémon tous différents, une seule fois par famille d’évolution, en évitant ceux vus récemment */
 const rootOf=n=>{while(BY[n][5])n=BY[n][5];return n};
 const DPOOL={f:()=>true,m:()=>true,d:()=>true};
-function drawDeck(k,flt){let seen=[];try{seen=JSON.parse(storeGet("pkq-seen"))||[]}catch(e){}
- const POOL=DEX.concat(DFORMS).filter(flt||(()=>true)),recent=new Set(seen),fresh=shuffle(POOL.filter(p=>!recent.has(dkey(p)))),old=shuffle(POOL.filter(p=>recent.has(dkey(p))));
- const out=[],fam=new Set();for(const p of fresh.concat(old)){const r=rootOf(p[0]);if(fam.has(r))continue;fam.add(r);out.push(p);if(out.length===k)break}
- seen=seen.concat(out.map(dkey)).slice(-400);storeSet("pkq-seen",JSON.stringify(seen));return out}
+function drawDeck(k,flt){const POOL=DEX.concat(DFORMS).filter(flt||(()=>true));
+ const out=[],fam=new Set();for(const p of Cyc.order("devine",POOL,dkey,k)){const r=rootOf(p[0]);if(fam.has(r))continue;fam.add(r);out.push(p);if(out.length===k)break}
+ return out}
 const PTS=[1,.75,.5],fmt=v=>(+v).toLocaleString("fr-FR",{maximumFractionDigits:2});
 let cat,dif,deck,i,score,tries,locked,cl,found=[0,0,0,0];const recKey=()=>cat.id+"-"+dif.id;
 function start(c,d){runStart();if(c.kind==="moves")return startMoves(c,d);if(c.kind==="team")return startTeam(c,d);if(c.kind==="types")return startTypes(c,d);cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("g-title").textContent=c.name;$("g-diff").textContent=dif.name;$("g-diff").style.background=dif.c;deck=drawDeck(c.n,DPOOL[dif.id]);i=0;score=0;found=[0,0,0,0];show("play");render()}
@@ -1527,7 +1541,7 @@ function addClue(k){try{const cv=$("p-myst");if(k===0){cv.style.display="";docum
  $("clues").appendChild(li)}
 function paintLives(){const b=$("lives");b.innerHTML="";b.setAttribute("aria-label",(3-tries)+" essai"+(3-tries>1?"s":"")+" restant"+(3-tries>1?"s":""));for(let k=0;k<3;k++){const x=document.createElement("i");if(k<tries)x.className="off";b.appendChild(x)}}
 function render(){
-  runMark();locked=false;tries=0;cl=cluesOf(deck[i],dif.id);
+  runMark();Cyc.mark("devine",dkey(deck[i]));locked=false;tries=0;cl=cluesOf(deck[i],dif.id);
   $("num").textContent="Manche "+(i+1)+" sur "+deck.length;$("pts").textContent="Score : "+score;
   $("fill").style.width=(i/deck.length*100)+"%";$("clues").innerHTML="";addClue(0);paintLives();
   $("fb").textContent="";$("reveal").hidden=true;$("next").hidden=true;
@@ -1739,6 +1753,12 @@ try{PXI.cursors(isDark())}catch(e){}
 
 /* ===== Devine l’attaque ===== */
 const MOVES=[["Charge",0,"P",40,100,1,"Le lanceur fonce sur la cible et la percute de tout son corps."],["Vive-Attaque",0,"P",40,100,1,"Le lanceur se rue sur la cible à une vitesse fulgurante. Cette attaque frappe en premier (priorité +1)."],["Lance-Flammes",9,"S",90,100,1,"La cible est frappée par un puissant jet de flammes. Peut la brûler (10 % de chances)."],["Pistolet à O",10,"S",40,100,1,"Le lanceur projette un jet d’eau sur la cible."],["Hydrocanon",10,"S",110,80,1,"Un déluge d’eau est projeté sur la cible avec une énorme pression. Très puissant, mais peut rater."],["Tonnerre",12,"S",90,100,1,"Une violente décharge électrique s’abat sur la cible. Peut la paralyser (10 %)."],["Fatal-Foudre",12,"S",110,70,1,"La foudre tombe sur la cible. Peut la paralyser (30 %) et ne rate jamais sous la pluie."],["Éclair",12,"S",40,100,1,"Une petite décharge électrique frappe la cible. Peut la paralyser (10 %)."],["Fouet Lianes",11,"P",45,100,1,"Le lanceur fouette la cible avec de fines lianes."],["Tranch’Herbe",11,"P",55,95,1,"Des feuilles acérées sont lancées sur la cible. Taux de coup critique élevé."],["Lance-Soleil",11,"S",120,100,1,"Le lanceur absorbe la lumière au premier tour et tire un rayon au second. Pas de temps de charge sous un soleil intense."],["Flammèche",9,"S",40,100,1,"De petites flammes atteignent la cible. Peut la brûler (10 %)."],["Séisme",4,"P",100,100,1,"Le lanceur provoque un tremblement de terre qui touche tous les Pokémon autour de lui."],["Psyko",13,"S",90,100,1,"Une puissante force psychique frappe la cible. Peut baisser sa Défense Spéciale (10 %)."],["Laser Glace",14,"S",90,100,1,"Un rayon de glace frappe la cible. Peut la geler (10 %)."],["Blizzard",14,"S",110,70,1,"Une violente tempête de neige s’abat sur les ennemis. Peut les geler (10 %) et ne rate jamais sous la neige."],["Ultralaser",0,"S",150,90,1,"Un rayon dévastateur frappe la cible. Le lanceur doit se reposer au tour suivant."],["Surf",10,"S",90,100,1,"Une énorme vague déferle sur tous les Pokémon autour du lanceur."],["Vol",2,"P",90,95,1,"Le lanceur s’envole au premier tour et frappe la cible au second."],["Ball’Ombre",7,"S",80,100,1,"Une boule d’énergie ténébreuse est projetée sur la cible. Peut baisser sa Défense Spéciale (20 %)."],["Abri",0,"T",null,null,1,"Le lanceur se protège de presque toutes les attaques pendant ce tour. Risque d’échouer s’il est utilisé plusieurs fois de suite."],["Repos",13,"T",null,null,1,"Le lanceur s’endort pendant deux tours. Il récupère tous ses PV et guérit ses problèmes de statut."],["Danse-Lames",0,"T",null,null,1,"Une danse guerrière qui augmente fortement l’Attaque du lanceur (+2 niveaux)."],["Hâte",13,"T",null,null,1,"Le lanceur se détend et allège son corps pour augmenter fortement sa Vitesse (+2 niveaux)."],["Rugissement",0,"T",null,100,1,"Le lanceur pousse un cri adorable qui baisse l’Attaque des ennemis."],["Mimi-Queue",0,"T",null,100,1,"Le lanceur remue sa queue de façon mignonne, ce qui baisse la Défense des ennemis."],["Hypnose",13,"T",null,60,1,"Le lanceur hypnotise la cible pour l’endormir."],["Cage-Éclair",12,"T",null,90,1,"Une faible onde électrique paralyse la cible."],["Coup d’Boule",0,"P",70,100,1,"Le lanceur fonce tête la première. Peut apeurer la cible (30 %)."],["Morsure",16,"P",60,100,1,"La cible est mordue par des crocs acérés. Peut l’apeurer (30 %)."],["Poing-Glace",14,"P",75,100,1,"Un coup de poing glacé. Peut geler la cible (10 %)."],["Poing de Feu",9,"P",75,100,1,"Un coup de poing enflammé. Peut brûler la cible (10 %)."],["Poing-Éclair",12,"P",75,100,1,"Un coup de poing électrique. Peut paralyser la cible (10 %)."],["Bulles d’O",10,"S",65,100,1,"Un jet de bulles frappe la cible. Peut baisser sa Vitesse (10 %)."],["Dracogriffe",15,"P",80,100,1,"Le lanceur lacère la cible avec ses griffes aiguisées."],["Aéropiqué",2,"P",60,null,1,"Le lanceur fond sur la cible à une vitesse impressionnante. Cette attaque n’échoue jamais."],["Plaquage",0,"P",85,100,1,"Le lanceur se jette sur la cible de tout son poids. Peut la paralyser (30 %)."],["Damoclès",0,"P",120,100,1,"Une charge très dangereuse. Le lanceur subit en contrecoup un tiers des dégâts infligés."],["Tunnel",4,"P",80,100,1,"Le lanceur creuse sous terre au premier tour et frappe la cible au second."],["Close Combat",1,"P",120,100,2,"Le lanceur se bat au corps à corps sans se protéger. Sa Défense et sa Défense Spéciale baissent."],["Lame de Roc",5,"P",100,80,2,"Des pierres tranchantes transpercent la cible. Taux de coup critique élevé."],["Éboulement",5,"P",75,90,2,"De gros rochers tombent sur les ennemis. Peut les apeurer (30 %)."],["Tête de Fer",8,"P",80,100,2,"Le lanceur frappe avec sa tête aussi dure que l’acier. Peut apeurer la cible (30 %)."],["Mégacorne",6,"P",120,85,2,"Le lanceur charge violemment la cible avec une corne énorme."],["Plaie-Croix",6,"P",80,100,2,"Le lanceur tranche la cible en croisant ses faux ou ses griffes."],["Dracochoc",15,"S",85,100,2,"Une onde de choc jaillit de la gueule du lanceur pour frapper la cible."],["Draco-Météore",15,"S",130,90,2,"Des comètes s’abattent sur la cible. L’Attaque Spéciale du lanceur baisse fortement après l’attaque."],["Exploforce",1,"S",120,70,2,"Le lanceur concentre toute son énergie et la libère. Peut baisser la Défense Spéciale de la cible (10 %)."],["Bomb-Beurk",3,"S",90,100,2,"Des détritus toxiques sont lancés sur la cible. Peut l’empoisonner (30 %)."],["Toxik",3,"T",null,90,2,"Empoisonne gravement la cible : les dégâts du poison augmentent à chaque tour."],["Déflagration",9,"S",110,85,2,"Un déluge de flammes ardentes engloutit la cible. Peut la brûler (10 %)."],["Boutefeu",9,"P",120,100,2,"Le lanceur s’embrase et charge la cible. Il subit un tiers des dégâts infligés. Peut brûler la cible (10 %)."],["Aqua-Jet",10,"P",40,100,2,"Le lanceur fonce sur la cible si vite qu’il frappe en premier (priorité +1)."],["Lame-Feuille",11,"P",90,100,2,"Le lanceur tranche la cible avec une feuille aussi affûtée qu’une épée. Taux de coup critique élevé."],["Giga-Sangsue",11,"S",75,100,2,"Une attaque qui draine l’énergie : le lanceur récupère la moitié des dégâts infligés."],["Vibrobscur",16,"S",80,100,2,"Le lanceur libère une aura horrible chargée d’idées noires. Peut apeurer la cible (20 %)."],["Mâchouille",16,"P",80,100,2,"Le lanceur broie la cible avec ses crocs aiguisés. Peut baisser sa Défense (20 %)."],["Éco-Sphère",11,"S",90,100,2,"Le lanceur rassemble la force de la nature et la projette. Peut baisser la Défense Spéciale de la cible (10 %)."],["Change Éclair",12,"S",70,100,2,"Après avoir attaqué, le lanceur retourne dans sa Poké Ball et laisse sa place à un allié."],["Demi-Tour",6,"P",70,100,2,"Après avoir attaqué, le lanceur revient à toute vitesse et laisse sa place à un allié."],["Piège de Roc",5,"T",null,null,2,"Des pierres pointues flottent autour de l’équipe adverse et blessent chaque Pokémon qui entre au combat."],["Feu Follet",9,"T",null,85,2,"Une flamme sinistre et violette brûle la cible."],["Gonflette",1,"T",null,null,2,"Le lanceur gonfle ses muscles pour augmenter son Attaque et sa Défense."],["Plénitude",13,"T",null,null,2,"Le lanceur fait le vide dans son esprit pour augmenter son Attaque Spéciale et sa Défense Spéciale."],["Danse Draco",15,"T",null,null,2,"Une danse mystique qui augmente l’Attaque et la Vitesse du lanceur."],["Atterrissage",2,"T",null,null,2,"Le lanceur se pose au sol et récupère la moitié de ses PV max. Il perd son type Vol jusqu’à la fin du tour."],["Lame d’Air",2,"S",75,95,2,"Une lame d’air tranchante frappe la cible. Peut l’apeurer (30 %)."],["Rapace",2,"P",120,100,2,"Le lanceur replie ses ailes et pique en rase-mottes. Il subit un tiers des dégâts infligés."],["Câlinerie",17,"P",90,90,2,"Le lanceur chahute avec la cible et l’attaque. Peut baisser son Attaque (10 %)."],["Éclat Magique",17,"S",80,100,2,"Une lumière éblouissante frappe tous les ennemis."],["Pouvoir Lunaire",17,"S",95,100,2,"Le lanceur emprunte le pouvoir de la lune. Peut baisser l’Attaque Spéciale de la cible (30 %)."],["Poing Ombre",7,"P",60,null,2,"Un coup de poing jaillit de l’ombre. Cette attaque n’échoue jamais."],["Griffe Ombre",7,"P",70,100,2,"Le lanceur lacère la cible avec une griffe faite d’ombre. Taux de coup critique élevé."],["Balle Graine",11,"P",25,100,2,"Le lanceur mitraille la cible de graines, de deux à cinq fois d’affilée."],["Telluriforce",4,"S",90,100,2,"Le sol sous la cible libère une puissante énergie. Peut baisser sa Défense Spéciale (10 %)."],["Choc Mental",13,"S",50,100,2,"Une faible vague télékinétique frappe la cible. Peut la rendre confuse (10 %)."],["Ébullition",10,"S",80,100,2,"Le lanceur projette de l’eau bouillante sur la cible. Peut la brûler (30 %)."],["Mur Lumière",13,"T",null,null,3,"Un mur de lumière réduit les dégâts des attaques spéciales subies par l’équipe pendant cinq tours."],["Protection",13,"T",null,null,3,"Un mur de lumière réduit les dégâts des attaques physiques subies par l’équipe pendant cinq tours."],["Distorsion",13,"T",null,null,3,"Le lanceur crée un espace étrange : pendant cinq tours, les Pokémon les plus lents agissent en premier. Priorité −7."],["Vent Arrière",2,"T",null,null,3,"Le lanceur fait souffler un vent puissant qui double la Vitesse de son équipe pendant quatre tours."],["Bluff",0,"P",40,100,3,"Une attaque qui frappe en premier (priorité +3) et apeure la cible. Ne fonctionne qu’au premier tour du lanceur sur le terrain."],["Tour Rapide",0,"P",50,100,3,"Le lanceur tourne sur lui-même pour se libérer des pièges comme Piège de Roc, et sa Vitesse augmente."],["Sabotage",16,"P",65,100,3,"Le lanceur fait tomber l’objet tenu par la cible. Les dégâts augmentent si la cible tient un objet."],["Coup Bas",16,"P",70,100,3,"Frappe en premier (priorité +1), mais échoue si la cible ne prépare pas une attaque."],["Vent Violent",2,"S",110,70,3,"Un ouragan enveloppe la cible. Peut la rendre confuse (30 %) et ne rate jamais sous la pluie."],["Machination",16,"T",null,null,3,"Le lanceur stimule son esprit par de mauvaises pensées. Son Attaque Spéciale augmente fortement (+2 niveaux)."],["Coup-Croix",1,"P",100,80,3,"Le lanceur frappe la cible en croisant les avant-bras. Taux de coup critique élevé."],["Ombre Portée",7,"P",40,100,3,"Le lanceur étend son ombre et frappe la cible par-derrière. Frappe en premier (priorité +1)."],["Poison-Croix",3,"P",70,100,3,"Une attaque tranchante en forme de croix. Taux de coup critique élevé. Peut empoisonner la cible (10 %)."],["Vampipoing",1,"P",75,100,3,"Un coup de poing qui draine l’énergie : le lanceur récupère la moitié des dégâts infligés."],["Mach Punch",1,"P",40,100,3,"Un coup de poing si rapide qu’il frappe en premier (priorité +1)."],["Pisto-Poing",8,"P",40,100,3,"Un coup de poing dur comme l’acier, si rapide qu’il frappe en premier (priorité +1)."],["Luminocanon",8,"S",80,100,3,"Le lanceur rassemble toute la lumière de son corps et la projette. Peut baisser la Défense Spéciale de la cible (10 %)."],["Coupe Psycho",13,"P",70,100,3,"Le lanceur tranche la cible avec des lames psychiques. Taux de coup critique élevé."],["Zénith",9,"T",null,null,3,"Le soleil brille intensément pendant cinq tours : les attaques Feu sont renforcées et les attaques Eau affaiblies."],["Danse Pluie",10,"T",null,null,3,"Il pleut pendant cinq tours : les attaques Eau sont renforcées et les attaques Feu affaiblies."],["Tempête de Sable",5,"T",null,null,3,"Une tempête de sable de cinq tours blesse tous les Pokémon qui ne sont pas de type Roche, Sol ou Acier."],["Picots",4,"T",null,null,3,"Des picots sont répandus autour de l’équipe adverse et blessent les Pokémon qui entrent au combat (jusqu’à trois couches)."],["Pics Toxik",3,"T",null,null,3,"Des pics empoisonnés sont dispersés autour de l’équipe adverse et empoisonnent les Pokémon qui entrent au combat."],["Feinte",0,"P",30,100,3,"Frappe en premier (priorité +2) et passe à travers les protections comme Abri."],["Clonage",0,"T",null,null,3,"Le lanceur crée un leurre en sacrifiant un quart de ses PV max. Le leurre encaisse les attaques à sa place."],["Requiem",0,"T",null,null,3,"Tous les Pokémon qui entendent ce chant seront K.O. dans trois tours s’ils ne quittent pas le combat."],["Pied Voltige",1,"P",130,90,3,"Un puissant coup de genou sauté. Si l’attaque rate, le lanceur perd la moitié de ses PV max."],["Tir de Boue",4,"S",55,95,3,"Une boule de boue est lancée sur la cible et baisse sa Vitesse."],["Ébullilave",9,"S",80,100,3,"Des flammes écarlates déferlent sur tous les Pokémon autour du lanceur. Peut les brûler (30 %)."],["Nitrocharge",9,"P",50,100,3,"Le lanceur s’entoure de flammes et charge la cible. Sa Vitesse augmente."],["Étincelle",12,"P",65,100,3,"Le lanceur se charge d’électricité et fonce sur la cible. Peut la paralyser (30 %)."],["Éclats Glace",14,"P",40,100,3,"Des éclats de glace sont lancés si vite qu’ils frappent en premier (priorité +1)."],["Chute Glace",14,"P",85,90,3,"De grands glaçons tombent sur la cible. Peut l’apeurer (30 %)."],["Vent Glace",14,"S",55,95,3,"Un vent glacial frappe les ennemis et baisse leur Vitesse."],["Tranche-Nuit",16,"P",70,100,3,"Le lanceur frappe la cible au moment le plus opportun. Taux de coup critique élevé."],["Aboiement",16,"S",55,95,3,"Le lanceur aboie si fort que l’Attaque Spéciale des ennemis baisse."],["Méga-Sangsue",11,"S",40,100,3,"Une attaque qui draine l’énergie : le lanceur récupère la moitié des dégâts infligés."],["Frappe Atlas",1,"P",null,100,3,"Le lanceur projette la cible au sol grâce à la gravité. Inflige des dégâts égaux à son niveau."],["Ombre Nocturne",7,"S",null,100,3,"Le lanceur fait apparaître un mirage effrayant. Inflige des dégâts égaux à son niveau."],["Bâillement",0,"T",null,null,3,"Le lanceur bâille et rend la cible somnolente : elle s’endormira à la fin du tour suivant."],["Prescience",13,"S",120,100,3,"Le lanceur envoie une boule d’énergie psychique qui frappe la cible deux tours plus tard."],["Bourdon",6,"S",90,100,2,"Le lanceur génère une onde sonore par vibration. Peut baisser la Défense Spéciale de la cible."],["Piqûre",6,"P",60,100,2,"Le lanceur pique la cible. Si elle tient une Baie, il la mange et profite de son effet."],["Dard-Nuée",6,"P",25,95,3,"Le lanceur projette des dards acérés sur la cible, de deux à cinq fois d’affilée."],["Papillodanse",6,"T",null,null,3,"Une danse légère et mystique qui augmente l’Attaque Spéciale, la Défense Spéciale et la Vitesse du lanceur."],["Griffe Acier",8,"P",50,95,2,"Le lanceur lacère la cible avec des griffes d’acier. Peut augmenter son Attaque."],["Poing Météor",8,"P",90,90,3,"Un coup de poing lancé à la vitesse d’un météore. Peut augmenter l’Attaque du lanceur."],["Aile d’Acier",8,"P",70,90,2,"Le lanceur frappe la cible avec des ailes d’acier. Peut augmenter sa Défense."],["Mur de Fer",8,"T",null,null,2,"Le corps du lanceur devient dur comme le fer, ce qui augmente fortement sa Défense (+2 niveaux)."],["Voix Enjôleuse",17,"S",40,null,3,"Le lanceur pousse un cri charmant qui blesse la cible. N’échoue jamais."],["Vent Féérique",17,"S",40,100,2,"Le lanceur déchaîne un vent féérique qui frappe la cible."],["Charme",17,"T",null,100,2,"Le lanceur fait les yeux doux à la cible, ce qui baisse fortement son Attaque (−2 niveaux)."],["Détricanon",3,"P",120,80,3,"Le lanceur projette des ordures sur la cible. Peut l’empoisonner."],["Crochet Venin",3,"P",50,100,3,"Le lanceur mord la cible avec des crocs toxiques. Peut gravement l’empoisonner."],["Acide",3,"S",40,100,2,"Le lanceur arrose les ennemis d’un acide corrosif. Peut baisser leur Défense Spéciale."],["Jet-Pierres",5,"P",50,90,2,"Le lanceur soulève de petits rochers et les lance sur la cible."],["Pouvoir Antique",5,"S",60,100,3,"Le lanceur attaque avec un pouvoir préhistorique. Peut augmenter toutes ses statistiques."],["Tomberoche",5,"P",60,95,2,"Le lanceur lance des rochers sur la cible, ce qui baisse aussi sa Vitesse."],["Colère",15,"P",120,100,2,"Le lanceur se déchaîne pendant deux à trois tours, puis devient confus."],["Draco-Queue",15,"P",60,90,3,"Le lanceur frappe la cible, qui est renvoyée et remplacée par un autre Pokémon de son équipe. Agit en dernier."],["Draco-Charge",15,"P",100,75,3,"Le lanceur charge la cible avec une force terrifiante. Peut l’apeurer."]];
+/* Si la liste complète des attaques est là (data/attaques.js), on l’utilise : toutes les attaques de tous les jeux.
+   Niveau : on garde celui de la liste de base quand l’attaque y est ; sinon 1re génération = Facile, 2e à 4e = Moyen, 5e et après = Difficile. */
+(function(){const A=window.MOVES_ALL;if(!Array.isArray(A)||A.length<200)return;const nk=s=>norm(String(s)),lv=new Map(MOVES.map(m=>[nk(m[0]),m[5]])),seen=new Set(),all=[];
+ A.forEach(m=>{if(!Array.isArray(m)||m.length<7||!m[0]||!m[6]||!(m[1]>=0&&m[1]<18))return;const k=nk(m[0]);if(seen.has(k))return;seen.add(k);const g=+m[5]||9;
+  all.push([m[0],m[1],m[2]==="P"||m[2]==="S"?m[2]:"T",m[3]||null,m[4]||null,lv.get(k)||(g<=1?1:g<=4?2:3),m[6]])});
+ if(all.length>=200){MOVES.length=0;all.forEach(m=>MOVES.push(m))}})();
 const MCAT={P:["Physique","#d8572a"],S:["Spéciale","#4f86e8"],T:["Statut","#8a8a9a"]};
 let mdeck,mi,mlock,mcur,mtries=0,mscene=null;
 const mnorm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]/g,"");
@@ -1749,15 +1769,13 @@ function moveMatch(v,m){const g=mnorm(v),k=mnorm(m[0]);if(!g)return 0;if(g===k)r
 const moveMask=n=>n.replace(/[\p{L}\p{N}]+/gu,w=>w[0].toUpperCase()+"_".repeat(w.length-1));
 const MODE={f:"choix",m:"initiales",d:"libre"};
 function startMoves(c,d){cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("m-title").textContent=c.name;$("m-diff").textContent=dif.name;$("m-diff").style.background=dif.c;
- const n=c.rounds||10,mix={f:[[1,n]],m:[[1,4],[2,n-4]],d:[[2,3],[3,n-3]]}[dif.id];let seen=[];try{seen=JSON.parse(storeGet("pkq-seen-moves"))||[]}catch(e){}
- mdeck=[];mix.forEach(([lv,k])=>{const pool=MOVES.filter(m=>m[5]===lv),fresh=shuffle(pool.filter(m=>!seen.includes(m[0]))),old=shuffle(pool.filter(m=>seen.includes(m[0])));mdeck=mdeck.concat(fresh.concat(old).slice(0,k))});mdeck=shuffle(mdeck);
- storeSet("pkq-seen-moves",JSON.stringify(seen.concat(mdeck.map(m=>m[0])).slice(-80)));mi=0;score=0;found=[0,0,0,0];
+ const n=c.rounds||10,mix={f:[[1,n]],m:[[1,4],[2,n-4]],d:[[2,3],[3,n-3]]}[dif.id];mdeck=[];mix.forEach(([lv,k])=>{const pool=MOVES.filter(m=>m[5]===lv);mdeck=mdeck.concat(Cyc.order("attaque"+lv,pool,m=>m[0],k).slice(0,k))});mdeck=shuffle(mdeck);mi=0;score=0;found=[0,0,0,0];
  $("m-card").dataset.mode=MODE[dif.id];show("mplay");renderMove()}
 // Propositions logiques : des attaques du même type que la bonne réponse (le type seul ne suffit plus pour trouver)
 function moveOpts(m){const same=shuffle(MOVES.filter(x=>x!==m&&x[1]===m[1])),fill=shuffle(MOVES.filter(x=>x!==m&&x[1]!==m[1]&&x[2]===m[2]));
  const out=[];for(const x of same.concat(fill)){if(!out.includes(x[0])&&x[0]!==m[0])out.push(x[0]);if(out.length===3)break}return shuffle(out.concat([m[0]]))}
 function paintMLives(){const b=$("m-lives");b.innerHTML="";if(dif.id==="f")return;for(let k=0;k<2;k++){const x=document.createElement("i");if(k<mtries)x.className="off";b.appendChild(x)}}
-function renderMove(){mlock=false;mtries=0;const m=mcur=mdeck[mi];runMark();
+function renderMove(){mlock=false;mtries=0;const m=mcur=mdeck[mi];runMark();Cyc.mark("attaque"+m[5],m[0]);
  $("m-num").textContent="Question "+(mi+1)+" sur "+mdeck.length;$("m-pts").textContent="Note : "+fmt(score)+" / 20";$("m-fill").style.width=(mi/mdeck.length*100)+"%";
  const st=$("m-stats");st.innerHTML="";const box=(cls,lab,val,css)=>{const d=document.createElement("div");d.className="mstat "+cls;d.innerHTML="<small></small><b></b>";d.children[0].textContent=lab;d.children[1].textContent=val;if(css)Object.entries(css).forEach(([k,v])=>d.style.setProperty(k,v));st.appendChild(d);return d};
  const tb=box("ty","Type",TYPES[m[1]],{"--tc":TCOL[m[1]]}),cb=box("mcat","Catégorie",MCAT[m[2]][0],{"--cc":MCAT[m[2]][1]});
@@ -1793,11 +1811,9 @@ addEventListener("keydown",e=>{if(scr!=="mplay"||mlock||dif.id!=="f")return;cons
 /* Recompose l’équipe */
 let tdeck,ti,tres,tlocked,tcur,tmax=6;
 const TPOOL={f:()=>true,m:()=>true,d:()=>true};
-function drawTeams(k,flt){let seen=[];try{seen=JSON.parse(storeGet("pkq-seen-team"))||[]}catch(e){}
- const idx=TEAMS.map((_,j)=>j).filter(j=>(flt||(()=>true))(TEAMS[j])),recent=new Set(seen),order=shuffle(idx.filter(j=>!recent.has(j))).concat(shuffle(idx.filter(j=>recent.has(j)))),per={},out=[];
+function drawTeams(k,flt){const idx=TEAMS.map((_,j)=>j).filter(j=>(flt||(()=>true))(TEAMS[j])),order=Cyc.order("equipe",idx,j=>j,k),per={},out=[];
  for(const j of order){const nm=TEAMS[j].name;if((per[nm]||0)>=2)continue;per[nm]=(per[nm]||0)+1;out.push(j);if(out.length>=k)break}
- seen=seen.concat(out).slice(-60);storeSet("pkq-seen-team",JSON.stringify(seen));
- return out.map(j=>{const e=TEAMS[j];if(e.var){const v=pick(e.var);return {...e,who:v.who,team:v.team,others:e.var.filter(o=>o!==v).flatMap(o=>o.team)}}return {...e,others:[]}})}
+ return out.map(j=>{const e=TEAMS[j];if(e.var){const v=pick(e.var);return {...e,_j:j,who:v.who,team:v.team,others:e.var.filter(o=>o!==v).flatMap(o=>o.team)}}return {...e,_j:j,others:[]}})}
 function decoysFor(r,total){const team=new Set(r.team),gen=r.gen||Math.max(...r.team.map(n=>BY[n][4]));
  const tt=new Set(r.team.flatMap(n=>BY[n][3])),fams=new Set(r.team.map(rootOf)),tg=new Set(r.team.map(n=>BY[n][4]));
  const cand=DEX.filter(p=>!team.has(p[0])&&p[4]<=gen).map(p=>{let w=1;if(p[3].some(x=>tt.has(x)))w+=3;if(tg.has(p[4]))w+=1;
@@ -1812,7 +1828,7 @@ const tkey=r=>r.src==="anime"?"anime-"+(r.name==="Sacha"?"sacha-"+tslug(r.game.r
 function trainerImg(av,r){const im=new Image(),ex=["png","webp"];let k=0;im.alt="";im.decoding="async";
  im.onload=()=>{if(tcur!==r)return;av.textContent="";av.appendChild(im);av.classList.add("img")};
  im.onerror=()=>{k++;if(k<ex.length)im.src=TR_DIR+tkey(r)+"."+ex[k]};im.src=TR_DIR+tkey(r)+"."+ex[0]}
-function renderTeam(){runMark();tlocked=false;const r=tcur=tdeck[ti],uniq=[...new Set(r.team)],n=uniq.length;
+function renderTeam(){runMark();tlocked=false;if(tdeck[ti]._j!==undefined)Cyc.mark("equipe",tdeck[ti]._j);const r=tcur=tdeck[ti],uniq=[...new Set(r.team)],n=uniq.length;
  $("t-num").textContent="Manche "+(ti+1)+" sur "+tdeck.length;$("t-pts").textContent="Note : "+fmt(score)+" / "+tdeck.length;$("t-fill").style.width=(ti/tdeck.length*100)+"%";
  const src=$("t-src");src.textContent=r.src==="anime"?"Anime":"Jeu";src.className="srcb "+(r.src==="anime"?"an":"jv");
  $("t-game").textContent=r.src==="anime"?r.game.replace("Anime · ","Série : "):r.game;
@@ -1871,8 +1887,7 @@ const XTIME=180000;
 /* Ordre classique des types (table des types) : Normal, Feu, Eau, Plante, Électrik, Glace, Combat, Poison, Sol, Vol, Psy, Insecte, Roche, Spectre, Dragon, Ténèbres, Acier, Fée */
 const TORDER=[0,9,10,11,12,14,1,3,4,2,13,6,5,7,15,16,8,17];
 var xdeck,xi,xcur,xleft,xlast,xrun=false,xpaused,xtick,xfound,xfirst,xerr,xmiss,xhave,xbusy;
-function drawTypeDeck(){let seen=[];try{seen=JSON.parse(storeGet("pkq-seen-types"))||[]}catch(e){}
- const ALLX=DEX.concat(XFORMS),kx=p=>p.length===5?p[4]:p[0],recent=new Set(seen),order=shuffle(ALLX.filter(p=>!recent.has(kx(p)))).concat(shuffle(ALLX.filter(p=>recent.has(kx(p)))));
+function drawTypeDeck(){const ALLX=DEX.concat(XFORMS),kx=p=>p.length===5?p[4]:p[0],order=Cyc.order("types",ALLX,kx,80);
  const fam=new Set(),first=[],rest=[];for(const p of order){const r=rootOf(p[0]);if(fam.has(r))rest.push(p);else{fam.add(r);first.push(p)}}
  return first.concat(rest)}
 function startTypes(c,d){cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);
@@ -1900,7 +1915,7 @@ function xpre(p){if(!p)return null;const k=ximgKey(p);if(XIMG.has(k))return XIMG
 function xpic(p){const box=$("x-img");box.hidden=true;box.innerHTML="";const o=xpre(p);
  const put=()=>{if(xcur!==p||!o.ok)return;const im=o.im.cloneNode();im.alt=p[1];box.innerHTML="";box.appendChild(im);box.hidden=false};
  if(o.ok===null)o.cbs.push(put);else put();xpre(xdeck[(xi+1)%xdeck.length])}
-function xshow(){runMark();xcur=xdeck[xi%xdeck.length];xhave=new Set();xmiss=0;xbusy=false;const p=xcur,n=p[3].length;
+function xshow(){runMark();xcur=xdeck[xi%xdeck.length];Cyc.mark("types",xcur.length===5?xcur[4]:xcur[0]);xhave=new Set();xmiss=0;xbusy=false;const p=xcur,n=p[3].length;
  $("x-card").classList.remove("good");$("x-time").classList.remove("good");$("x-ok").textContent="";$("x-chips").innerHTML="";
  $("x-num").textContent="n° "+String(p[0]).padStart(3,"0");const nm=$("x-name");nm.textContent=p[1];nm.classList.remove("pop");void nm.offsetWidth;nm.classList.add("pop");
  $("x-en").textContent=p[2]!==p[1]?p[2]+" en anglais":"";xpic(p);
@@ -1937,7 +1952,7 @@ function xstop(){clearInterval(xtick);xrun=false}
 function xend(){xstop();if(window.TUNQ){const p=xcur;$("x-in").disabled=true;$("x-sub").disabled=true;$("x-ok").textContent="Temps écoulé : "+xfound+" / "+(TUNQ.need||20);$("x-ok").style.color="var(--ko)";const ch=$("x-chips");ch.innerHTML="";if(p)p[3].forEach(k=>ch.appendChild(chip(k)));setTimeout(()=>{$("x-ok").style.color="";if(window.TUNQ)Tunnel.result(false,1)},1800);return}sfx("top");const p=xcur;$("x-in").disabled=true;$("x-sub").disabled=true;$("x-time").textContent="0:00";
  $("x-ok").textContent="Temps écoulé !";$("x-ok").style.color="var(--ko)";const ch=$("x-chips");ch.innerHTML="";p[3].forEach(k=>ch.appendChild(chip(k)));
  setTimeout(()=>{$("x-ok").style.color="";if(scr!=="xplay")return;endScreen(xfound,0,[["Pokémon trouvés",xfound,"#7b45c9"],["Du premier coup",xfirst,"#d4a017"],["Erreurs",xerr,"#b3261e"]],"Le dernier Pokémon, "+p[1]+", était de type "+joinEt(p[3].map(k=>TYPES[k]))+".");
-  let seen=[];try{seen=JSON.parse(storeGet("pkq-seen-types"))||[]}catch(e){}seen=seen.concat(xdeck.slice(0,xi+1).map(q=>q.length===5?q[4]:q[0])).slice(-600);storeSet("pkq-seen-types",JSON.stringify(seen))},1600)}
+},1600)}
 $("b-xplay").onclick=()=>{xstop();enterWorld()};
 
 /* ===================== Tunnel infini : mode compétitif, 3 vies, questions mélangées, difficulté progressive ===================== */
@@ -1946,7 +1961,11 @@ const Tunnel=(()=>{
 const T=16,TW=11,X0=2,X1=8,TX=5,GAP=20,THEMES=["devine","equipe","types","attaque"];
 const ZN=["Galerie abandonnée","Mine restaurée","Galerie de pierre","Temple ancien","Hall de marbre","Tunnel moderne","Couloir du futur"];
 const cv=$("tn-cv"),cx=cv.getContext("2d");let CW=0,CH=0,S=3,raf=0,last=0,on=false;
-let P,lives,qDone,maxD,open,anim,shut,camY,order,oi,banner,msg,over,zoneSeen,dust;
+let P,lives,qDone,maxD,open,anim,shut,camY,order,oi,banner,msg,over,zoneSeen,dust,healI=0;
+ /* Vies regagnées : 500, 1 000, 1 500 m, puis 3 500, 6 500, 9 500 m… (tous les 3 000 m) */
+ const healAt=i=>i<3?(i+1)*500:3500+(i-3)*3000;
+ function healCheck(d){let got=false;while(d>=healAt(healI)){healI++;if(lives<3){lives++;got=true}}
+  if(got){sfx("top");flash("Tu regagnes une vie !");const h=$("tn-hearts");h.dataset.n="";paintHud();h.classList.remove("heal","hit");void h.offsetWidth;h.classList.add("heal")}}
 const held=[];let run=false;
 const KEYS={KeyW:"up",KeyZ:"up",ArrowUp:"up",KeyA:"left",KeyQ:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right",KeyS:"down",ArrowDown:"down"};
 const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
@@ -2139,7 +2158,7 @@ const blocked=(x,y)=>x<X0||x>X1||y>0||gateClosedAt(y);
 function deskAt(x,y){return x===TX&&y<0&&(1-y)%GAP===0?(1-y)/GAP:0}
 function near(){const fx=P.x+({left:-1,right:1,up:0,down:0})[P.dir],fy=P.y+({up:-1,down:1,left:0,right:0})[P.dir];if(P.mv)return 0;const k=deskAt(fx,fy);return k&&!open[k]?k:0}
 function update(dt,now){const want=!over&&!window.TUNQ&&$("tn-sure").hidden&&held.length?held[held.length-1]:null,spd=(run?8:4.6)/1000;
- if(P.mv){P.st+=dt*spd;P.dist+=dt*spd;if(P.st>=1){P.mv=false;P.x=P.tx;P.y=P.ty;for(const kk in open){if(shut[kk]===undefined&&P.y<-kk*GAP){shut[kk]=now;sfx("clk")}}const d=-P.y;if(d>maxD){maxD=d;const z=zoneOf(d);if(z>zoneSeen){zoneSeen=z;banner={t:now,sub:(z*500)+" m",txt:zname(z)};sfx("top")}}}else{P.x=P.sx+(P.tx-P.sx)*P.st;P.y=P.sy+(P.ty-P.sy)*P.st}}
+ if(P.mv){P.st+=dt*spd;P.dist+=dt*spd;if(P.st>=1){P.mv=false;P.x=P.tx;P.y=P.ty;for(const kk in open){if(shut[kk]===undefined&&P.y<-kk*GAP){shut[kk]=now;sfx("clk")}}const d=-P.y;if(d>maxD){maxD=d;healCheck(d);const z=zoneOf(d);if(z>zoneSeen){zoneSeen=z;banner={t:now,sub:(z*500)+" m",txt:zname(z)};sfx("top")}}}else{P.x=P.sx+(P.tx-P.sx)*P.st;P.y=P.sy+(P.ty-P.sy)*P.st}}
  if(!P.mv&&want){const gY=-(nextGate())*GAP;if(want==="down"&&P.y+1>gY+3){}else{P.dir=want;const dx=want==="left"?-1:want==="right"?1:0,dy=want==="up"?-1:want==="down"?1:0,tx=P.x+dx,ty=P.y+dy;
   if(!blocked(tx,ty)&&!deskAt(tx,ty)){P.mv=true;P.st=0;P.sx=P.x;P.sy=P.y;P.tx=tx;P.ty=ty}else if(!P.bump){P.bump=1;sfx("bump");setTimeout(()=>P.bump=0,300);if(gateClosedAt(ty))flash("La barrière est fermée : appuie sur le bouton du pupitre pour recevoir ta question.")}}}
  const tgx=CXw()+(P.x*T+8-CXw())*.55;camX+=(tgx-camX)*Math.min(1,dt/160);
@@ -2152,13 +2171,13 @@ let flashT=0;function flash(t){const m=$("tn-msg");m.textContent=t;m.classList.a
 
 /* ---------- Questions ---------- */
 const TGOAL={f:15,m:12,d:10};
-function nextTheme(){return THEMES[Math.floor(Math.random()*THEMES.length)]}
+function nextTheme(){return pick(THEMES)}
 function ask(){const k=near();if(!k||window.TUNQ)return;const th=nextTheme(),dif0=difOf(k*GAP),c=CATS.find(x=>x.id===th);if(!c)return;
  window.TUNQ={k,th,ok:false,lost:0};document.body.classList.add("tunq");held.length=0;sfx("clk");
  const cc=Object.assign({},c,{n:1,rounds:1});start(cc,dif0);
  if(th==="devine"){deck=deck.slice(0,1);render()}
  else if(th==="equipe"){tdeck=tdeck.slice(0,1);renderTeam()}
- else if(th==="attaque"){const lv={f:1,m:2,d:3}[dif0.id],pool=MOVES.filter(m=>m[5]===lv);mdeck=[pool[Math.floor(Math.random()*pool.length)]];mi=0;renderMove()}
+ else if(th==="attaque"){const lv={f:1,m:2,d:3}[dif0.id],pool=MOVES.filter(m=>m[5]===lv);mdeck=Cyc.order("attaque"+lv,pool,m=>m[0],1).slice(0,1);mi=0;renderMove()}
  else if(th==="types"){const need=TGOAL[dif0.id];window.TUNQ.need=need;xleft=60000;paintTime();$("x-rules").textContent="Épreuve du tunnel : tu as 1 minute pour donner le ou les types de "+need+" Pokémon. Si tu n’en trouves pas "+need+", tu perds une vie. Les erreurs ne coûtent pas de temps."}
  paintHud()}
 function result(ok,lost){const q=window.TUNQ;if(!q)return;window.TUNQ=null;document.body.classList.remove("tunq");try{xstop()}catch(e){}
@@ -2182,7 +2201,7 @@ function gameOver(){over=true;held.length=0;const d=maxD,q=qDone;let note="";
  const R=records();$("tno-d").textContent=d+" m";$("tno-q").textContent=q;$("tno-z").textContent=zname(zoneOf(d));$("tno-note").textContent=note;
  $("tno-top").textContent=R.top?"Record du tunnel : "+R.top.name+" · "+R.top.d+" m ("+R.top.q+" question"+(R.top.q>1?"s":"")+")":"";
  $("tn-over").hidden=false;sfx("ko");setTimeout(()=>$("tno-again").focus(),60)}
-function reset(){P={x:TX,y:0,dir:"up",mv:false,st:0,sx:TX,sy:0,tx:TX,ty:0,dist:0};lives=3;qDone=0;maxD=0;open={};anim={};shut={};order=[];oi=0;banner={t:performance.now(),sub:"0 m",txt:ZN[0]};msg="";over=false;zoneSeen=0;dust=[];camY=-9999;held.length=0;$("tn-over").hidden=true;window.TUNQ=null;document.body.classList.remove("tunq")}
+function reset(){P={x:TX,y:0,dir:"up",mv:false,st:0,sx:TX,sy:0,tx:TX,ty:0,dist:0};lives=3;healI=0;qDone=0;maxD=0;open={};anim={};shut={};order=[];oi=0;banner={t:performance.now(),sub:"0 m",txt:ZN[0]};msg="";over=false;zoneSeen=0;dust=[];camY=-9999;held.length=0;$("tn-over").hidden=true;window.TUNQ=null;document.body.classList.remove("tunq")}
 function begin(){$("tn-intro").hidden=true;reset();show("tunnel");document.body.classList.add("tunon");on=true;resize();camY=P.y*T-(CH/S)*.62;last=0;paintHud();if(!raf)raf=requestAnimationFrame(loop);flash("Avance jusqu’au premier pupitre. Bonne chance !")}
 function stop(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;window.TUNQ=null;document.body.classList.remove("tunq","tunon");held.length=0}
 function exit(){stop();enterWorld();setTimeout(()=>{try{World.tp(16,4,"down")}catch(e){}},40)}
@@ -2220,7 +2239,7 @@ $("tn-a").addEventListener("pointerdown",e=>{e.preventDefault();if(!over)ask()})
  pad.addEventListener("pointermove",e=>{if(e.pointerId===pid){e.preventDefault();move(e)}});
  ["pointerup","pointercancel","lostpointercapture"].forEach(t=>pad.addEventListener(t,end))})();
 return {intro,begin,result,abort,exit,get active(){return on},get state(){return P?{x:P.x,y:P.y,lives,qDone,maxD,over,open:Object.keys(open).length}:null},
- dbg:{tp(y){P.y=y;P.ty=y;P.sy=y;P.mv=false;if(-y>maxD)maxD=-y},kill(){lives=1;result(false,1)},setLives(n){lives=n;paintHud()}}}})();
+ dbg:{tp(y){P.y=y;P.ty=y;P.sy=y;P.mv=false;if(-y>maxD){maxD=-y;healCheck(maxD)}},kill(){lives=1;result(false,1)},setLives(n){lives=n;paintHud()}}}})();
 window.Tunnel=Tunnel;
 /* Réseaux sociaux : colle tes liens ici. Pour mettre les logos officiels, indique l’adresse d’une image dans "logo". */
 const SOCIAL={
@@ -2787,7 +2806,7 @@ const TGI=[0,1,2].map(f=>{const t=mk(18,14),c=t.getContext("2d");
  for(let i=0;i<9;i++){const x=1+i*2,h=8+((i*5)%4),sw=(f===1?(i%2?1:0):f===2?(i%2?0:-1):0)*(h>9?1:0);
   c.fillStyle=i%3===0?"#2f7a3a":"#3f8d4a";c.fillRect(x,13-h,2,h);c.fillStyle="#6cc25a";c.fillRect(x+sw,13-h,1,3);c.fillStyle="#9be07a";c.fillRect(x+sw,13-h,1,1);c.fillStyle="#245e30";c.fillRect(x+1,13-3,1,3)}
  c.fillStyle="#2b6b3a";c.fillRect(0,12,18,2);outline(t,"#1b3a20");return t});
-const TG=[];[[33,20],[35,20],[33,21],[34,21],[35,21],[2,16],[3,16],[4,16],[2,17],[3,17],[4,17],[2,18],[3,18],[6,16],[7,16],[6,17],[30,15],[31,14],[32,14],[33,15],[34,16],[33,9],[34,9],[33,10],[2,8],[3,8],[2,9]].forEach(([x,y])=>{if(G[y]&&G[y][x]===0&&!solid[y][x])TG.push([x,y])});
+const TG=[];[[2,16],[3,16],[4,16],[2,17],[3,17],[4,17],[2,18],[3,18],[6,16],[7,16],[6,17],[30,15],[31,14],[32,14],[33,15],[34,16],[33,9],[34,9],[33,10],[2,8],[3,8],[2,9]].forEach(([x,y])=>{if(G[y]&&G[y][x]===0&&!solid[y][x])TG.push([x,y])});
 [[11,8,"crates",-2,-6],[22,9,null],[3,7,"pot",1,-4],[6,7,"pot",1,-4],[27,7,"pot",1,-4],[30,7,"pot",1,-4],[2,13,"bush",-3,0],[31,15,"bush",-3,0],[8,20,"bush",-3,0]].forEach(([x,y,k,dx,dy])=>{
  if(!k||!G[y]||G[y][x]!==0||solid[y][x])return;add({x,y,w:1,h:1,im:()=>IMG[k],dx,dy,solid:true,
   talk:k==="crates"?()=>say("",["Des caisses pleines de Poké Balls en bois et de baies.","Sans doute la réserve des stands du festival."]):k==="pot"?()=>say("",["De jolies fleurs, bien arrosées."]):k==="barrel"?()=>say("",["Un tonneau rempli de baies Oran et de baies Ceriz."]):null})});
@@ -3061,7 +3080,7 @@ VILL.forEach(v=>{if(!freeT(v.x,v.y,1,1,[0,1,4,5,6,8]))return;npcs.push({x:v.x,y:
 // habitants du bord du lac
 HERO.npc_ume=JSON.parse(JSON.stringify(HERO.npc_hana));Object.assign(HERO.npc_ume.p,{h:"#b8b8c4",H:"#8a8a98",l:"#e0e0ea",v:"#f4f4fa",i:"#2f8a5a",I:"#1f6a42",k:"#2f6b4a",K:"#1f4a34",x:"#2f6b4a",X:"#1f4a34",y:"#2f6b4a",Y:"#1f4a34",w:"#efe8d8",W:"#c9bfa8"});
 HERO.npc_akira=JSON.parse(JSON.stringify(HERO.npc_kenta));Object.assign(HERO.npc_akira.p,{h:"#5a3a22",H:"#3a2414",l:"#7a5030",j:"#c0392b",J:"#8e2418",i:"#ee5a44",b:"#f4f4f8",B:"#c9cbd6",y:"#f4f4f8",Y:"#c9cbd6",v:"#ffffff"});
-false&&npcs.push({x:8,y:35,dir:"up",who:"ume",name:"Mamie Ume",home:"up",talk:()=>say("Mamie Ume",["Bienvenue au bord du lac, mon petit. C’est le coin le plus paisible du hameau.","Assieds-toi un instant. Écoute l’eau, regarde les carpes… Les meilleures réponses viennent quand l’esprit est calme.","Et si tu fouilles bien les herbes hautes près des bambous, tu auras peut-être une surprise."])});
+false&&npcs.push({x:8,y:35,dir:"up",who:"ume",name:"Mamie Ume",home:"up",talk:()=>say("Mamie Ume",["Bienvenue au bord du lac, mon petit. C’est le coin le plus paisible du hameau.","Assieds-toi un instant. Écoute l’eau, regarde les carpes… Les meilleures réponses viennent quand l’esprit est calme.","Le soir, quand les lanternes s’allument, le hameau devient magique."])});
 npcs.push({x:33,y:18,dir:"left",who:"akira",name:"Akira",home:"left",talk:()=>say("Akira",["Chut… je peins le sanctuaire de l’étang.","La lumière change à chaque saison : les cerisiers au printemps, les érables en automne, la neige en hiver.","Reviens me voir à une autre saison, le tableau ne sera jamais le même !"])});
 
 /* ---------- Enceinte du hameau : murs décorés tout autour, et paysage au-delà (toits, pagodes, château) ---------- */
@@ -3083,6 +3102,13 @@ IMG.nwall=[0,1,2,3].map(v=>{const t=mk(48,46),c=t.getContext("2d");wallFront(c,4
 IMG.swall=[0,1].map(v=>{const t=mk(48,20),c=t.getContext("2d");wallFront(c,48,20,v,true);if(v===1){// passage de la rivière
   c.clearRect(8,8,32,12);for(let y=8;y<20;y++)for(let x=8;x<40;x++){const a=Math.abs(x-24),top=8+Math.max(0,Math.round(4-Math.sqrt(Math.max(0,256-a*a))/4));if(y>=top)px(c,x,y,y<11?"#2a2a3a":(x+y)%5===0?"#bfe2ff":"#4f86e8")}}
  outline(t,"#15131c");return t});
+// passage de la rivière animé : l’eau s’engouffre et tombe sous l’arche du mur (6 images)
+IMG.swallF=[0,1,2,3,4,5].map(f=>{const t=mk(48,20),c=t.getContext("2d");c.drawImage(IMG.swall[1],0,0);
+ for(let y=8;y<20;y++)for(let x=8;x<40;x++){const a=Math.abs(x-24),top=8+Math.max(0,Math.round(4-Math.sqrt(Math.max(0,256-a*a))/4));if(y<top+1)continue;
+  const ph=(y*2-f*2+((x*7)%5)+600)%8,edge=x<10||x>37;
+  let col=y<11?"#2a3550":ph<2?"#cfeaff":ph<4?"#7fb2f2":"#4f86e8";if(edge&&col!=="#2a3550")col="#3d6fcf";
+  if(y>=18)col=((x+f)%3===0)?"#ffffff":((x+f*2)%4===1)?"#dff2ff":"#a9d4ff";px(c,x,y,col)}
+ return t});
 IMG.gatep=(()=>{const t=mk(16,40),c=t.getContext("2d");box(c,2,10,12,30,STONE);c.fillStyle="#4e4a47";for(let y=14;y<40;y+=6)c.fillRect(2,y,12,1);
  for(let x=0;x<16;x++)for(let y=2;y<9;y++)px(c,x,y,x%4===0?TILE[0]:TILE[2]);c.fillStyle=TILE[0];c.fillRect(0,8,16,2);c.fillRect(2,0,12,2);
  c.fillStyle="#ffd98a";c.fillRect(6,12,4,5);c.fillStyle="#3a2a20";c.fillRect(5,11,6,1);c.fillRect(5,17,6,1);outline(t,"#15131c");return t})();
@@ -3117,7 +3143,7 @@ for(let y=-16;y<MH+2;y++)for(let x=-7;x<MW+7;x++){const inMap=x>=0&&y>=0&&x<MW&&
  if(x<=0&&y>=1&&y<MH-2&&h%5===0){FT.push({wx:(x-.5)*T,wy:(y+1)*T,img:"roofs",v:h%3});continue}
  if(x>=MW-1&&y>=1&&y<MH-2&&h%5===0){FT.push({wx:(x+.5)*T,wy:(y+1)*T,img:"roofs",v:h%3});continue}
  if((x<=0||x>=MW-1)&&y>=1&&y<MH-2&&h%7===1){FT.push({wx:x*T+8,wy:(y+1)*T,img:"bamboo",v:0});continue}
- FT.push({wx:x*T+8+((h%7)-3),wy:(y+1)*T+((h>>3)%5)-2,v:y>=MH-2?3:h%3})}
+ FT.push({wx:x*T+8+((h%7)-3),wy:(y+1)*T+((h>>3)%5)-2+(y===MH-1?3:0),v:y>=MH-2?3:h%3})}
 // rangée de toits, arbres et bambous derrière le mur nord, pagodes et château au loin
 for(let x=0;x<MW;x+=3){const h=BD(x,0)%6;FT.push(h===2?{wx:(x+1.5)*T,wy:1*T-2,v:h%3}:h===4?{wx:(x+1.5)*T,wy:1*T-2,img:"bamboo",v:0}:{wx:(x+1.5)*T,wy:1*T-2,img:"roofs",v:(x/3)%3})}
 for(let x=1;x<MW;x+=3)FT.push({wx:(x+.5)*T,wy:0,v:BD(x,9)%3});
@@ -3125,8 +3151,8 @@ FT.push({wx:8*T,wy:-1*T,img:"pagoda"},{wx:41*T,wy:-1.5*T,img:"pagoda"},{wx:27*T,
 // murs : nord (de face), est et ouest (de profil), muret sud avec porte d’entrée et passage de la rivière
 for(let x=1;x<MW-1;x+=3)FT.push({wx:(x+1.5)*T,wy:2*T,img:"nwall",v:(x*7)%4,pri:.6});
 for(let y=2;y<MH-2;y++)for(let j=0;j<4;j++){FT.push({wx:1.6*T,wy:y*T+4+j*4,img:"pillar",v:(y*4+j)%3,pri:.5});FT.push({wx:(MW-1.6)*T,wy:y*T+4+j*4,img:"pillar",v:(y*4+j+1)%3,pri:.5})}
-[1,4,7,10,11,19,22,25,28,31,36,39,42,45].forEach(x=>FT.push({wx:(x+1.5)*T,wy:(MH-2)*T+3,img:"swall",v:x===36?1:0,pri:.6}));
-FT.push({wx:14.5*T,wy:(MH-2)*T+4,img:"gatep",pri:.7},{wx:18.5*T,wy:(MH-2)*T+4,img:"gatep",pri:.7});
+[1,4,7,10,11,19,22,25,28,31,33,36,39,42,45].forEach(x=>FT.push({wx:(x+1.5)*T,wy:(MH-2)*T+9,img:"swall",v:x===36?1:0,pri:.6}));
+FT.push({wx:14.5*T,wy:(MH-2)*T+10,img:"gatep",pri:.7},{wx:18.5*T,wy:(MH-2)*T+10,img:"gatep",pri:.7});
 npcs.forEach(n=>{if(!n.inside)solid[n.y][n.x]=n});
 const isSolid=(x,y)=>x<0||y<0||x>=MW||y>=MH||G[y][x]===2||G[y][x]===3||!!solid[y][x];
 
@@ -3391,7 +3417,7 @@ function render(){const c=wg,nt=night(),[px,py]=pos();
   if(o.glow)o.glow.forEach(([gx,gy,r])=>G2.push([X+gx*k,Y+gy*k,r*k]));
   if(o.sign){const si=o.sign(),u=Math.max(1,Math.round(p[2]*.44)),sx=Math.round(p[0]-si.width*u/2),sy=Math.round(Y+(o.signY!==undefined?o.signY:10)*k-si.height*u);c.drawImage(si,sx,sy,si.width*u,si.height*u)}
   if(o.board)boardText(c,X,Y,k);if(o.tboard)tunBoardText(c,X,Y,k);if(o.podium)podiumText(c,X,Y,k)}])});
- FT.forEach(t=>L.push([t.wy,t.pri||0,()=>{const p=proj(t.wx,t.wy);if(!p)return;const k=p[2],src=t.img?(Array.isArray(IMG[t.img])?IMG[t.img][t.v||0]:IMG[t.img]):FTREE[t.v],im=sz(src,t.img?undefined:"tree"),X=p[0]-im.width/2*k,Y=p[1]-(im.height-3)*k;if(X>CW||Y>CH||X+im.width*k<0||Y+im.height*k<0)return;c.drawImage(im,Math.round(X),Math.round(Y),Math.round(im.width*k)+1,Math.round(im.height*k)+1)}]));
+ FT.forEach(t=>L.push([t.wy,t.pri||0,()=>{const p=proj(t.wx,t.wy);if(!p)return;const k=p[2],src=t.img==="swall"&&t.v===1?IMG.swallF[Math.floor(performance.now()/110)%6]:t.img?(Array.isArray(IMG[t.img])?IMG[t.img][t.v||0]:IMG[t.img]):FTREE[t.v],im=sz(src,t.img?undefined:"tree"),X=p[0]-im.width/2*k,Y=p[1]-(im.height-3)*k;if(X>CW||Y>CH||X+im.width*k<0||Y+im.height*k<0)return;c.drawImage(im,Math.round(X),Math.round(Y),Math.round(im.width*k)+1,Math.round(im.height*k)+1)}]));
  const chr=(name,dir,fr,wx,wy,fix,bob)=>{const p=proj(wx,wy);if(!p)return;const k=CS(),X=Math.round(p[0]),Y=Math.round(p[1]);if(fix)lastP=[X,Y];c.drawImage(SHADOW,X-7*k,Y-4*k,14*k,5*k);c.drawImage(sprite(name,dir,fr),X-9*k,Y-25*k-(bob||0)*k,18*k,26*k)};
  const now=performance.now(),[ppx,ppy]=[P.x+.5,P.y+.85];
  TG.forEach(([x,y])=>L.push([(y+1)*T+6,2.5,()=>{const p=proj((x+.5)*T,(y+1)*T+1);if(!p)return;const k=p[2],inT=Math.abs(ppx-x-.5)<.7&&Math.abs(ppy-y-.5)<.75&&P.moving,
@@ -3560,10 +3586,10 @@ const TREE_NIGHT={tr:"#22172c",trD:"#150d1c",trL:"#33243f",ol:"#2b1530",sh:"#552
 const SEA=()=>{const s=(ST&&ST.season)||"auto";if(s!=="auto")return s;const m=new Date().getMonth();return m===11||m<=1?"hiver":m>=8&&m<=10?"automne":"printemps"};
 const SP={
  printemps:{sky:[[110,186,240],[255,226,214]],hill:"#9fd486",gnd:[[136,206,104],[84,170,74]],far:["#f0a3bd","#ffd0de","#7a4b3a"],dot:"#f7b7cc",tuft:["#5bb85a","#3f9a45"],tree:TREE_DAY,pet:["#ff9fbf","#ffd1e0"],
-  nfar:["#5a2a57","#7d3f77","#140c1e"],ntree:TREE_NIGHT,npet:["#d58bb8","#f2b8d6"],nwater:[[20,34,84],[8,14,40]],rain:true},
+  nfar:["#5a2a57","#7d3f77","#140c1e"],ntree:TREE_NIGHT,npet:["#d58bb8","#f2b8d6"],nwater:[[20,34,84],[8,14,40]],rain:false},
  automne:{sky:[[118,160,214],[255,206,160]],hill:"#c99a46",gnd:[[196,164,82],[150,104,48]],far:["#e0772e","#f5b04a","#6b3a22"],dot:"#d9602a",tuft:["#c9a24a","#a5782e"],
   tree:{tr:"#5b3a2e",trD:"#3d251d",trL:"#80553f",ol:"#8e2a14",sh:"#c8462a",mid:"#ea7a32",li:"#ffb347",fp:"#ffd27a",fc:"#fff0b8"},pet:["#e0702a","#f5b04a"],
-  nfar:["#6b2a18","#8e4422","#140c1e"],ntree:{tr:"#22172c",trD:"#150d1c",trL:"#33243f",ol:"#3a140e",sh:"#6b2a18",mid:"#8e4422",li:"#b8652e",fp:"#d88a4a",fc:"#ffd88a"},npet:["#c8642a","#e0a050"],nwater:[[24,30,70],[10,12,34]],rain:true},
+  nfar:["#6b2a18","#8e4422","#140c1e"],ntree:{tr:"#22172c",trD:"#150d1c",trL:"#33243f",ol:"#3a140e",sh:"#6b2a18",mid:"#8e4422",li:"#b8652e",fp:"#d88a4a",fc:"#ffd88a"},npet:["#c8642a","#e0a050"],nwater:[[24,30,70],[10,12,34]],rain:false},
  hiver:{sky:[[150,184,226],[234,240,250]],hill:"#e6edf7",gnd:[[238,243,250],[196,210,232]],far:["#e8eef8","#ffffff","#6b5a52"],dot:"#ffffff",tuft:["#dfe8f4","#b8c8de"],
   tree:{tr:"#4a3a36",trD:"#2f2422",trL:"#6b5650",ol:"#8a9ab8",sh:"#c9d6ea",mid:"#e6eef8",li:"#ffffff",fp:"#ffffff",fc:"#dfe8f4"},pet:["#ffffff","#e6eef8"],
   nfar:["#7a88b0","#a8b4d6","#140c1e"],ntree:{tr:"#22172c",trD:"#150d1c",trL:"#33243f",ol:"#3a4466",sh:"#7a88b0",mid:"#a8b4d6",li:"#d6def0",fp:"#e8eef8",fc:"#ffffff"},npet:["#e8eef8","#ffffff"],nwater:[[70,84,130],[36,44,84]],rain:false}};
