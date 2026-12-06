@@ -284,6 +284,61 @@ jobs:
           print("Attaques :", len(out))
           PY
           rm -rf tmpd
+      - name: Pokémon animés du hameau (sprites du projet PMD SpriteCollab)
+        run: |
+          python3 -m pip install --quiet pillow || pip install --quiet pillow
+          mkdir -p images/promenade
+          python3 - <<'PY'
+          import json, io, urllib.request, xml.etree.ElementTree as ET
+          from PIL import Image
+          B = "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/"
+          KEYS = ["1", "12", "16", "25", "46", "55", "58", "60", "72", "118", "129", "131", "133", "143", "163", "187", "194", "195", "220", "225", "270", "278", "298", "349", "361", "363", "471", "582", "585", "585-automne", "585-hiver", "613", "615", "656", "658", "661", "666", "669", "710", "819"]
+          FORM = {"automne": "0002", "hiver": "0003"}
+          def get(url):
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as r:
+                      return r.read()
+              except Exception:
+                  return None
+          data = {}
+          for key in KEYS:
+              n, _, form = key.partition("-")
+              folders = (["%04d/%s" % (int(n), FORM[form])] if form in FORM else []) + ["%04d" % int(n)]
+              for fo in folders:
+                  xml = get(B + fo + "/AnimData.xml")
+                  if not xml:
+                      continue
+                  anims = {a.findtext("Name"): a for a in ET.fromstring(xml).iter("Anim")}
+                  out = {}
+                  for an, name in (("walk", "Walk"), ("sleep", "Sleep")):
+                      if an == "sleep" and key != "143":
+                          continue
+                      a, seen = anims.get(name), 0
+                      while a is not None and a.findtext("CopyOf") and seen < 5:
+                          a, seen = anims.get(a.findtext("CopyOf")), seen + 1
+                      if a is None or not a.findtext("FrameWidth"):
+                          continue
+                      png = get(B + fo + "/" + a.findtext("Name") + "-Anim.png")
+                      if not png:
+                          continue
+                      fw, fh = int(a.findtext("FrameWidth")), int(a.findtext("FrameHeight"))
+                      dur = [int(d.text) for d in a.iter("Duration")] or [10]
+                      im = Image.open(io.BytesIO(png)).convert("RGBA")
+                      top, bot = fh, 0
+                      for f in range(max(1, im.width // fw)):
+                          bb = im.crop((f * fw, 0, f * fw + fw, fh)).getbbox()
+                          if bb:
+                              top, bot = min(top, bb[1]), max(bot, bb[3])
+                      open("images/promenade/%s-%s.png" % (key, an), "wb").write(png)
+                      out[an] = {"w": fw, "h": fh, "d": dur, "by": bot or fh, "ty": top if top < fh else 0}
+                  if "walk" in out:
+                      data[key] = out
+                      break
+              print(key, "ok" if key in data else "pas de sprite")
+          open("images/promenade/data.js", "w", encoding="utf-8").write("window.PROMENADE=" + json.dumps(data) + ";")
+          print("Pokémon animés :", len(data), "/", len(KEYS))
+
+          PY
       - name: Enregistrer dans le dépôt
         run: |
           git config user.name "github-actions"
