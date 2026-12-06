@@ -292,7 +292,7 @@ jobs:
           import json, io, urllib.request, xml.etree.ElementTree as ET
           from PIL import Image
           B = "https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/"
-          KEYS = ["1", "25", "46", "55", "58", "60", "72", "118", "129", "131", "133", "143", "152", "194", "195", "220", "270", "298", "349", "350", "361", "363", "471", "585", "585-automne", "585-hiver", "613", "656", "658", "710", "712", "819"]
+          KEYS = ["1", "7", "25", "43", "46", "55", "58", "60", "72", "118", "120", "129", "131", "133", "143", "152", "194", "195", "220", "258", "270", "298", "349", "350", "357", "361", "363", "471", "495", "585", "585-automne", "585-hiver", "613", "656", "658", "710", "712", "819", "765", "766", "204", "511", "810", "811", "812", "190", "214", "753", "761", "222", "769", "770", "747", "748", "771", "130", "319", "318", "121", "320", "226"]
           FORM = {"automne": "0002", "hiver": "0003"}
           def get(url):
               try:
@@ -329,8 +329,16 @@ jobs:
                           bb = im.crop((f * fw, 0, f * fw + fw, fh)).getbbox()
                           if bb:
                               top, bot = min(top, bb[1]), max(bot, bb[3])
+                      # bas de chaque image, ligne par ligne : les pieds touchent toujours le sol
+                      byf = []
+                      for r in range(max(1, im.height // fh)):
+                          row = []
+                          for f in range(max(1, im.width // fw)):
+                              bb = im.crop((f * fw, r * fh, f * fw + fw, r * fh + fh)).getbbox()
+                              row.append(bb[3] if bb else fh)
+                          byf.append(row)
                       open("images/promenade/%s-%s.png" % (key, an), "wb").write(png)
-                      out[an] = {"w": fw, "h": fh, "d": dur, "by": bot or fh, "ty": top if top < fh else 0}
+                      out[an] = {"w": fw, "h": fh, "d": dur, "by": bot or fh, "ty": top if top < fh else 0, "byf": byf}
                   if "walk" in out:
                       data[key] = out
                       break
