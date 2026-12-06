@@ -250,10 +250,44 @@ jobs:
           echo "Dresseurs prêts : $(ls images/dresseurs | wc -l)"
           rm -rf tmp
           echo "Images prêtes : $(ls images/pokemon | wc -l)"
+      - name: Données de toutes les attaques (noms et descriptions en français)
+        run: |
+          mkdir -p data tmpd
+          B=https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv
+          for f in moves move_names move_flavor_text; do curl -fsSL "$B/$f.csv" -o "tmpd/$f.csv"; done
+          python3 - <<'PY'
+          import csv, json, re
+          rd = lambda f: list(csv.DictReader(open(f, encoding="utf-8")))
+          names = {r["move_id"]: r["name"] for r in rd("tmpd/move_names.csv") if r["local_language_id"] == "5"}
+          texts = {}
+          for r in rd("tmpd/move_flavor_text.csv"):
+              if r["language_id"] != "5":
+                  continue
+              t = r["flavor_text"]
+              if "ne peut pas être utilisée" in t or "ne peut plus être utilisée" in t:
+                  continue
+              vg, k = int(r["version_group_id"]), r["move_id"]
+              if k not in texts or vg > texts[k][0]:
+                  texts[k] = (vg, t)
+          def clean(t):
+              t = t.replace("\u00ad\n", "").replace("\u00ad", "").replace("\f", " ").replace("\n", " ")
+              return re.sub(r"\s+", " ", t).strip()
+          CAT = {"1": "T", "2": "P", "3": "S"}
+          out = []
+          for r in rd("tmpd/moves.csv"):
+              k, t = r["id"], int(r["type_id"] or 0)
+              if int(k) >= 10000 or not 1 <= t <= 18 or k not in names or k not in texts:
+                  continue
+              num = lambda v: int(v) if v else None
+              out.append([names[k], t - 1, CAT.get(r["damage_class_id"], "T"), num(r["power"]), num(r["accuracy"]), int(r["generation_id"]), clean(texts[k][1])])
+          open("data/attaques.js", "w", encoding="utf-8").write("window.MOVES_ALL=" + json.dumps(out, ensure_ascii=False) + ";")
+          print("Attaques :", len(out))
+          PY
+          rm -rf tmpd
       - name: Enregistrer dans le dépôt
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add images
-          git commit -m "Images Pokémon" || echo "Rien de nouveau"
+          git add images data
+          git commit -m "Images et données" || echo "Rien de nouveau"
           git push
