@@ -1973,7 +1973,7 @@ function paintTime(){const t=Math.max(0,xleft),sec=Math.ceil(t/1000),el=$("x-tim
  el.classList.toggle("low",t<=15000&&!el.classList.contains("good"))}
 function xloop(){const now=performance.now();if(xrun&&!xpaused){xleft-=now-xlast;if(xleft<=0){xleft=0;paintTime();return xend()}}xlast=now;paintTime()}
 $("x-go").onclick=()=>{if(xrun)return;xrun=true;sfx("clk");$("x-go").hidden=true;$("x-rules").hidden=true;$("x-form").hidden=false;
- if(dif.id==="f"){const pad=$("x-pad");TORDER.forEach(k=>{const b=chip(k,"button");b.type="button";b.dataset.k=k;b.onclick=()=>{const inp=$("x-in");inp.value=(inp.value.trim()+" "+TYPES[k]).trim()+" ";inp.focus()};pad.appendChild(b)})}
+ if(dif.id==="f"){const pad=$("x-pad");TORDER.forEach(k=>{const b=chip(k,"button");b.type="button";b.dataset.k=k;b.onclick=()=>{const inp=$("x-in");inp.value=xhave.size&&xcur&&xcur[3].length>1?TYPES[k]+" ":(inp.value.trim()+" "+TYPES[k]).trim()+" ";inp.focus()};pad.appendChild(b)})}
  xlast=performance.now();xtick=setInterval(xloop,50);xshow()};
 /* Image du Pokémon : images/pokemon/<n°>.webp ; forme régionale <n°>-<forme>.webp ; autre forme (Méga…) <id PokéAPI>.webp */
 const XREG={};DFORMS.forEach(p=>XREG[p[1]]=p[0]+"-"+p.form);
@@ -1998,11 +1998,16 @@ $("x-form").onsubmit=e=>{e.preventDefault();if(!xrun||xpaused||xbusy)return;cons
  const T=new Set(xcur[3]),f=dif.id;
  const all=new Set([...got,...(f==="f"?xhave:[])]),wrong=[...got].filter(k=>!T.has(k)),right=[...got].filter(k=>T.has(k));
  if(!bad.length&&!wrong.length&&all.size===T.size&&[...T].every(k=>all.has(k)))return xgood();
+ /* Facile, Pokémon à deux types dont un est déjà trouvé : il ne faut plus écrire qu’un seul type (le manquant).
+    Deux types dont un faux comptent comme une erreur, et le type déjà trouvé reste affiché. */
+ if(f==="f"&&T.size>1&&xhave.size&&!bad.length){inp.value="";
+  if(got.size===1&&xhave.has([...got][0])){$("x-fb").textContent=TYPES[[...got][0]]+" est déjà trouvé : il manque encore un type.";inp.focus();return}
+  xmiss++;xerr++;$("x-fb").textContent=got.size>1?"Il ne reste qu’un seul type à trouver : n’en écris qu’un.":"Réponse fausse.";sfx("ko");xflash("bad");inp.focus();return}
  const single=T.size===1,badTxt=bad.length?"« "+bad[0].slice(0,20)+" » n’est pas un type.":"";inp.value="";
  xmiss++;if(!(f==="f"&&!single&&right.length&&!wrong.length&&!bad.length))xerr++;
  if(f==="f"){
   if(single)$("x-fb").textContent=badTxt||"Réponse fausse.";
-  else{right.forEach(k=>xhave.add(k));paintPad();const ch=$("x-chips");ch.innerHTML="";[...xhave].forEach(k=>ch.appendChild(chip(k)));
+  else{if(right.length===1)xhave.add(right[0]);paintPad();const ch=$("x-chips");ch.innerHTML="";[...xhave].forEach(k=>ch.appendChild(chip(k)));
    if(right.length&&!wrong.length&&!bad.length){sfx("ok");xflash("part");$("x-fb").textContent=joinEt(right.map(k=>TYPES[k]))+" : c’est bon ! Il manque encore un type.";inp.focus();return}
    const msg=[];if(right.length)msg.push(joinEt(right.map(k=>TYPES[k]))+" : c’est bon !");if(badTxt)msg.push(badTxt);
    if(wrong.length)msg.push(joinEt(wrong.map(k=>TYPES[k]))+(wrong.length>1?" ne sont pas ses types.":" n’est pas un de ses types."));
@@ -3487,13 +3492,17 @@ const AMB_MAX={water:16,shore:4,land:11};
    la plage (Corayon, Bacabouh, Trépassable, Vorastérie, Prédastérie, Concombaffe…) et l’océan tout autour
    (Léviator, Sharpedo, Carvanha, Milobellus, Magicarpe, Lokhlass, Wailmer, Démanta, Stari, Staross, Tentacool) */
 const AMB_ILE={water:["129","350"],sea:["129","129","129","130","130","130","319","319","319","318","318","318","350","350","131","320","320","226","120","121","72","72","130","319","129","318","350","226"],
- shore:["222","222","769","770","747","748","771","7","258","747"],land:["766","765","204","511","810","811","812","190","214","753","761","357","1","43","152","495","25","133","766","810"]};
-const AMB_MAXI={sea:28,shore:10,land:22};
-const seaOK=(x,y)=>x>=-9&&y>=-7&&x<MW+9&&y<MH+7&&gnd(x,y)===2&&!!IDL&&IDL[(y+IPAD)*ITW+x+IPAD]>=1.9&&!(x>=26&&x<=33&&y>=19);
+ shore:["222","222","769","770","747","748","771","7","258","747"],land:["766","765","204","511","810","811","812","190","214","753","761","1","43","152","495","25","133","766","810"]};
+const AMB_MAXI={sea:70,shore:10,land:22};
+const seaOK=(x,y)=>x>=-12&&y>=-9&&x<MW+12&&y<MH+9&&gnd(x,y)===2&&!!IDL&&IDL[(y+IPAD)*ITW+x+IPAD]>=1.9&&!(x>=26&&x<=33&&y>=19);
 // toujours présents (quand la saison les accueille) ; les Pokémon de saison complètent au hasard
 const AMB_BASE=new Set(["194","195","658","25","133","58","585","585-automne","585-hiver"]);
 // taille : les Pokémon sont dessinés bien plus petits, sauf Ronflex, Amphinobi et Milobellus
-const PSC=k=>({"143":1,"658":1,"350":1}[k]||.5);
+const PSC=k=>({"143":1,"658":1,"350":.72}[k]||.5);
+/* Un Pokémon aquatique ne va que là où tout son corps reste au-dessus de l’eau : la case et ses voisines couvertes par son image
+   (largeur et hauteur réelles de son dessin) doivent toutes être de l’eau, jamais la rive ni un pont */
+function wfit(key,x,y){const m=pmeta(key,"walk");if(!m)return true;const s=PSC(key),rx=Math.max(0,Math.round(m.w*s/2/T-.3)),ry=Math.max(0,Math.round(m.h*s*.55/T-.3));
+ for(let b=-ry;b<=0;b++)for(let a=-rx;a<=rx;a++)if(gnd(x+a,y+b)!==2)return false;return true}
 const PROW={down:0,right:2,up:4,left:6},PDV={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
 let AMB=[],ambSea=null;
 // toute l’eau (les deux étangs, la rivière du haut et celle du bas) ; seules les rives de l’étang du sanctuaire pour ceux du bord de l’eau
@@ -3508,7 +3517,7 @@ const PRIV=(x,y)=>SCN==="ile"?((x>=20&&x<=26&&y>=16&&y<=20)||(x>=29&&y<=2)||(x>=
 const landOK=(x,y)=>x>=2&&y>=2&&x<MW-2&&y<MH-2&&!PRIV(x,y)&&!isSolid(x,y)&&[0,1,5,10,13].includes(G[y][x]);
 const nearPond=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].some(([a,b])=>AMB_Z.pond.has((x+a)+","+(y+b)));
 // chaque Pokémon garde son coin : il se promène autour de son point de départ (rayon), ce qui les répartit partout dans le hameau
-const AOK=(a,x,y)=>{if(a.z==="sea")return seaOK(x,y);if(a.z==="shore"&&SCN==="ile")return landOK(x,y)&&G[y][x]===10;if(a.z==="water")return x>=0&&y>=0&&x<MW&&y<MH&&AMB_Z.comp[y][x]===a.comp&&!solid[y][x];
+const AOK=(a,x,y)=>{if(a.z==="sea")return seaOK(x,y)&&wfit(a.key,x,y);if(a.z==="shore"&&SCN==="ile")return landOK(x,y)&&G[y][x]===10;if(a.z==="water")return x>=0&&y>=0&&x<MW&&y<MH&&AMB_Z.comp[y][x]===a.comp&&!solid[y][x]&&wfit(a.key,x,y);
  if(a.z==="shore")return landOK(x,y)&&nearPond(x,y);return landOK(x,y)&&Math.abs(x-a.hx)+Math.abs(y-a.hy)<=6};
 function ambBusy(x,y,me){if(Math.round(P.x)===x&&Math.round(P.y)===y)return true;if(P.mv&&P.tx===x&&P.ty===y)return true;
  return AMB.some(a=>a!==me&&((a.tx===x&&a.ty===y)||(Math.round(a.x)===x&&Math.round(a.y)===y)))}
@@ -3520,10 +3529,10 @@ function ambSpawn(){const sn=season(),L=SCN==="ile"?AMB_ILE:AMB_SEA[sn==="hiver"
  const mk1=(key,z,t,extra)=>AMB.push(Object.assign({key,z,x:t[0],y:t[1],sx:t[0],sy:t[1],tx:t[0],ty:t[1],hx:t[0],hy:t[1],t:1,dir:apick(["down","left","right","up"]),wait:arand()*3000,ph:arand()*6.28,sp:z==="water"||z==="sea"?1.1:key==="25"?2.2:1.6},extra||{}));
  // eau : chaque plan d’eau reçoit sa part (au moins 2), doublons permis (plusieurs Magicarpe, Barpau…)
  const MX=SCN==="ile"?AMB_MAXI:AMB_MAX;
- if(SCN==="ile"){const sl=L.sea.filter(k=>pmeta(k,"walk"));if(sl.length){const cand=[];for(let y=-7;y<MH+7;y++)for(let x=-9;x<MW+9;x++)if(seaOK(x,y))cand.push([x,y]);spread(cand,MX.sea,[]).forEach((t,i)=>mk1(sl[i%sl.length],"sea",t))}}
+ if(SCN==="ile"){const sl=L.sea.filter(k=>pmeta(k,"walk"));if(sl.length){const cand=[];for(let y=-9;y<MH+9;y++)for(let x=-12;x<MW+12;x++)if(seaOK(x,y))cand.push([x,y]);const tk=[];for(let i=0;i<MX.sea;i++){const k=sl[i%sl.length],c2=cand.filter(([x,y])=>wfit(k,x,y)),t=spread(c2,1,tk)[0];if(t){tk.push(t);mk1(k,"sea",t)}}}}
  const wl=SCN==="ile"?[]:L.water.filter(k=>pmeta(k,"walk"));if(wl.length){const tot=AMB_Z.comps.reduce((s,c)=>s+c.length,0);
   AMB_Z.comps.forEach((c,ci)=>{const n=Math.max(2,Math.round(AMB_MAX.water*c.length/tot)),free=c.filter(([x,y])=>!solid[y][x]);
-   spread(free,n,[]).forEach(t=>mk1(apick(wl),"water",t,{comp:ci}))})}
+   const tk=[];for(let i=0;i<n;i++){const k=apick(wl),c2=free.filter(([x,y])=>wfit(k,x,y)),t=spread(c2,1,tk)[0];if(t){tk.push(t);mk1(k,"water",t,{comp:ci})}}})}
  const sl=L.shore.filter(k=>pmeta(k,"walk")),sk=sl.filter(k=>AMB_BASE.has(k)).concat(ashuf(sl.filter(k=>!AMB_BASE.has(k)))).slice(0,MX.shore),st=[];
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(SCN==="ile"?landOK(x,y)&&G[y][x]===10:landOK(x,y)&&nearPond(x,y))st.push([x,y]);spread(st,sk.length,[]).forEach((t,i)=>mk1(sk[i],"shore",t));
  const ll=L.land.filter(k=>pmeta(k,"walk"));if(ll.length){const base=ll.filter(k=>AMB_BASE.has(k)),keys=base.concat(Array.from({length:Math.max(0,MX.land-base.length)},(_,i)=>{const ex=ll.filter(k=>!AMB_BASE.has(k));return ex.length?ex[i%ex.length]:apick(ll)}));
@@ -4105,23 +4114,22 @@ function buildIsland(){HAM=snapScene();const rr=IR(97531);
  const near=(x,y,r)=>{for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const X=x+a,Y=y+b;if(X<0||Y<0||X>=MW||Y>=MH||G[Y][X]===2)return true}return false};
  const S2=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(G[y][x]!==2&&(near(x,y,1)||(y>=19&&near(x,y,2))))S2.push([x,y]);S2.forEach(([x,y])=>G[y][x]=10);
  // nord-est : falaise, grande cascade, bassin, rivière ; corniche secrète derrière l’eau
- R(28,0,41,1,11,[13,10]);R(29,2,38,2,11,[13,10]);R(30,3,36,5,2);R(34,6,35,23,2);R(29,2,36,2,12);
+ R(28,0,41,1,11,[13,10]);R(29,2,38,2,11,[13,10]);R(30,3,36,5,2);R(34,6,35,23,2);
  // derrière les grands éléments du nord, rien n’est accessible (on ne passe jamais derrière eux)
  R(2,0,14,1,3,[13,10]);R(14,0,18,0,3,[13,10]);R(19,0,27,1,3,[13,10]);R(37,0,45,2,3,[13,10]);R(37,3,41,3,13,[3]);
  // places de pierre ancienne
  R(19,4,27,6,5);R(19,9,27,13,5);R(21,17,25,20,5);[[19,9],[27,9],[19,13],[27,13],[21,20],[25,20]].forEach(([x,y])=>G[y][x]=0);
  // sentiers de terre
- [[3,12,18,13],[22,7,24,8],[22,14,24,16],[28,10,44,11],[37,7,41,7],[37,8,37,9],[28,3,29,6],[37,12,37,19]].forEach(a=>R(a[0],a[1],a[2],a[3],1,[13,0]));
+ [[3,12,18,13],[22,7,24,8],[22,14,24,16],[28,10,44,11]].forEach(a=>R(a[0],a[1],a[2],a[3],1,[13,0]));
  // ponts de corde sur la rivière (trois passages) et ponton du belvédère
  R(34,10,35,11,6);R(34,19,35,20,6);R(29,20,30,23,4,[2]);
  // cases des épreuves : le gérant est à l’intérieur, derrière son comptoir ; un massif de jungle derrière chaque case
- const IG={devine:{at:[3,10],who:"malia",name:"Malia",lines:["Aloha ! Bienvenue dans la case aux mystères.","Ici aussi, je te donne des indices : à toi de deviner le Pokémon caché dans l’ombre."],q:"Tu veux jouer à Devine le Pokémon ?"},
-  equipe:{at:[11,10],who:"koa",name:"Koa",lines:["Salut, dresseur ! Ma case est remplie de souvenirs des plus grands combats.","Je te montre un dresseur : retrouve les Pokémon de son équipe."],q:"On joue à Recompose l’équipe ?"},
-  types:{at:[37,3],who:"leilani",name:"Leilani",lines:["Les dix-huit types sont gravés sur le mur de ma case, tu les vois ?","Donne les types de chaque Pokémon avant la fin du chrono !"],q:"Une partie de Trouve le type ?"},
-  attaque:{at:[38,16],who:"kaio",name:"Kaïo",lines:["Bienvenue dans le dojo de la jungle.","Je te décris une attaque, retrouve son nom grâce aux indices."],q:"Prêt pour Devine l’attaque ?"}};
- Object.values(IG).forEach(({at:[x,y]},i)=>{R(x-1,y-1,x+5,y+3,0,[13,1,10]);if(i===3)R(x,y-4,x+4,y-1,3,[13,0]);else if(i!==2)R(x,y-3,x+4,y-1,3,[13,0])});
+ const IG={devine:{at:[6,10],who:"malia",name:"Malia",lines:["Aloha ! Bienvenue dans la case aux mystères.","Ici aussi, je te donne des indices : à toi de deviner le Pokémon caché dans l’ombre."],q:"Tu veux jouer à Devine le Pokémon ?"},
+  equipe:{at:[12,10],who:"koa",name:"Koa",lines:["Salut, dresseur ! Ma case est remplie de souvenirs des plus grands combats.","Je te montre un dresseur : retrouve les Pokémon de son équipe."],q:"On joue à Recompose l’équipe ?"},
+  types:{at:[37,7],who:"leilani",name:"Leilani",lines:["Les dix-huit types sont gravés sur le mur de ma case, tu les vois ?","Donne les types de chaque Pokémon avant la fin du chrono !"],q:"Une partie de Trouve le type ?"},
+  attaque:{at:[29,7],who:"kaio",name:"Kaïo",lines:["Bienvenue dans le dojo de la jungle.","Je te décris une attaque, retrouve son nom grâce aux indices."],q:"Prêt pour Devine l’attaque ?"}};
+ Object.values(IG).forEach(({at:[x,y]})=>{R(x-1,y-1,x+5,y+2,0,[13,10]);R(x,y-3,x+4,y-1,3,[13,0,10])});R(28,2,29,6,3,[13,10,0]);R(26,2,27,3,3,[13,10,0]);R(37,3,41,3,3,[13,10,0]);R(36,6,36,8,3,[13,10,0]);
  // sanctuaire caché : une poche de jungle dont l’entrée est masquée par de grandes fougères
- R(4,15,10,19,3,[13,0,10]);R(5,16,9,18,0);G[15][8]=0;
  // grotte aux champignons, à l’est, derrière les rochers
  R(42,3,46,8,3,[13,10,0]);R(42,9,46,10,0,[13]);
  // devant les cabanes perchées
@@ -4139,7 +4147,7 @@ function buildIsland(){HAM=snapScene();const rr=IR(97531);
  [[19,4,0],[27,4,1],[19,6,1],[27,6,0]].forEach(([x,y,v])=>add({x,y,w:1,h:1,im:()=>IMG.ipillar[v],dx:1,dy:-20,glow:[[7,v?24:14,10,"#6ad8c0"]]}));
  [[20,3],[26,3]].forEach(([x,y])=>{if(!solid[y][x])add({x,y,w:1,h:1,im:()=>IMG.tiki[(Math.floor(performance.now()/130)+x)%4],dx:2,dy:-20,glow:[[6,5,34]]})});
  // place centrale : totem et torches
- add({x:23,y:11,w:1,h:1,im:()=>IMG.totem,dx:-7,dy:-38,glow:()=>secGot().length>=5?[[15,22,60,"#ffd86a"]]:[],talk:()=>{const n=secGot().length;say("",n>=5?["Le grand totem rayonne d’une lumière dorée.","Il reconnaît en toi un vrai gardien de l’île !"]:["Le grand totem de l’île.","On dit qu’il récompense ceux qui percent les cinq secrets de l’île… ("+n+"/5)"])}});
+ add({x:23,y:11,w:1,h:1,im:()=>IMG.totem,dx:-7,dy:-38,talk:()=>say("",["Le grand totem de l’île.","Il veille sur les dresseurs qui viennent s’entraîner ici."])});
  [[19,9],[27,9],[19,13],[27,13]].forEach(([x,y])=>add({x,y,w:1,h:1,im:()=>IMG.tiki[(Math.floor(performance.now()/130)+x+y)%4],dx:2,dy:-20,glow:[[6,5,34]]}));
  // portail : cercle de pierres fermé, une seule entrée gardée par Céleste
  add({x:22,y:18,w:3,h:2,solid:false,portal:[23.5,19]});
@@ -4148,19 +4156,14 @@ function buildIsland(){HAM=snapScene();const rr=IR(97531);
  // falaise et grande cascade (une corniche passe derrière l’eau)
  [[28,0,0],[31,0,1],[37,0,2],[40,0,3]].forEach(([x,y,v])=>add({x,y,w:3,h:2,im:()=>IMG.cliff[v],dx:0,dy:-38}));
  add({x:32,y:2,w:5,h:1,solid:false,zs:3.4*T,pri:3,im:()=>IMG.falls[Math.floor(performance.now()/90)%8],dx:0,dy:-64});
- add({x:37,y:2,w:1,h:1,im:()=>IMG.crys,dx:-3,dy:-10,glow:[[11,10,26,"#5ff0ff"]],talk:()=>secret("falls",["Derrière le rideau d’eau, des cristaux bleus scintillent dans l’ombre.","Le grondement de la cascade couvre tous les bruits du monde…"])});
- // grotte aux champignons (à l’est)
- add({x:43,y:9,w:3,h:1,im:()=>IMG.cave,dx:-6,dy:-36,glow:[[22,44,20,"#5ff0ff"],[36,42,18,"#c77dff"]],talk:()=>secret("cave",["Une grotte tapissée de champignons lumineux…","Leur lueur bleue et violette danse sur les parois. Quel endroit magique !"])});
- // sanctuaire oublié
- add({x:6,y:17,w:2,h:1,im:()=>IMG.shead,dx:1,dy:-22,glow:[[10,15,14,"#6ad8c0"],[20,15,14,"#6ad8c0"]],talk:()=>secret("shrine",["Une immense tête de pierre, couverte de mousse, te fixe de ses yeux de jade.","Des glyphes anciens racontent l’histoire des premiers dresseurs de l’île."])});
- [[5,16,1],[9,16,0]].forEach(([x,y,v])=>add({x,y,w:1,h:1,im:()=>IMG.ipillar[v],dx:1,dy:-20,glow:[[7,v?24:14,10,"#6ad8c0"]]}));
- // ponton et longue-vue du belvédère
- add({x:29,y:23,w:1,h:1,im:()=>IMG.scope,dx:0,dy:-8,talk:()=>secret("view",["Tu regardes dans la longue-vue…","L’océan s’étend à perte de vue. Au loin, des Léviator et des Sharpedo font jaillir de l’écume !"])});
- [[28,21],[28,23],[31,21],[31,23]].forEach(([x,y])=>FT.push({wx:x*T+8,wy:(y+1)*T-2,img:"ipost",pri:.5}));
+  // grotte aux champignons (à l’est)
+  // sanctuaire oublié
+   // ponton et longue-vue du belvédère
+  [[28,21],[28,23],[31,21],[31,23]].forEach(([x,y])=>FT.push({wx:x*T+8,wy:(y+1)*T-2,img:"ipost",pri:.5}));
  if(G[21][18]===10)add({x:17,y:21,w:2,h:1,im:()=>IMG.canoe,dx:-1,dy:4,talk:()=>say("",["Une pirogue tirée sur le sable.","Quelqu’un est venu d’une autre île pour s’entraîner ici."])});
  // cabanes perchées dans deux arbres géants, au bord nord (on ne passe jamais derrière), reliées par un pont suspendu
  const GT=[[5,2,0],[11,2,1]];
- GT.forEach(([x,y,v])=>{add({x,y,w:2,h:1,im:()=>IMG.giantH[v],dx:-40,dy:-140,talk:x===11?()=>secret("house",["Tu grimpes à l’échelle jusqu’à la cabane du gardien.","À l’intérieur : des cartes de l’île, des coquillages, et une vue imprenable sur la jungle !"]):()=>say("",["Une échelle de corde mène à une cabane perchée.","Quelqu’un y fait sécher des fleurs et des coquillages."])});
+ GT.forEach(([x,y,v])=>{add({x,y,w:2,h:1,im:()=>IMG.giantH[v],dx:-40,dy:-140});
   IGLOW.push([x*T-20,(y+1)*T,60,28,"#ffcf6a"],[x*T+4,(y+1)*T,70,24,"#ffcf6a"],[x*T+28,(y+1)*T,70,24,"#ffcf6a"])});
  BRIDGE.push([[6*T+38,3*T],[12*T-38,3*T],60]);LIANA.push([[6*T+30,3*T],[12*T-30,3*T],96,1],[[12*T+30,3*T],[20*T,3*T],70,2]);
  // jungle ouverte : petits arbres et buissons espacés (toujours au moins une case libre entre deux), beaucoup de passages
@@ -4180,17 +4183,16 @@ function buildIsland(){HAM=snapScene();const rr=IR(97531);
   FT.push({wx:x*T+8+((h%5)-2),wy:(y+1)*T+(g===3?2:-2),img,v:img==="fern"?h%2:img==="flw"?(h>>2)%4:img==="mush"?(h>>3)%2:0,sw:img==="fern"||img==="flw"?1:0,pri:.6});
   if(img==="mush")IGLOW.push([x*T+8,(y+1)*T,5,16,(h>>3)%2?"#c77dff":"#5ff0ff"])}
  // passages cachés derrière de grandes fougères
- [[8,15],[8,14],[29,3],[29,4],[42,10],[44,10]].forEach(([x,y],i)=>FT.push({wx:x*T+8,wy:(y+1)*T+3,img:"fern",v:i%2,sw:1,pri:4}));
  // palmiers sur les plages, rochers moussus
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const g=G[y][x],h=BD(x+3,y);if(solid[y][x])continue;
   if(g===10&&h%9===0&&!(x>=20&&x<=27&&y>=16)&&!(x>=27&&x<=32&&y>=19))FT.push({wx:x*T+8,wy:(y+1)*T,img:"palm",v:h%3});
   else if(g===0&&h%23===0&&!(x>=19&&x<=27))FT.push({wx:x*T+8,wy:(y+1)*T,img:"flw",v:h%4,sw:1})}
  // habitants de l’île
- [["keoni",27,20,"Keoni",["Aloha ! Je pêche ici depuis que je suis tout petit.","Le soir, regarde bien les vagues : l’écume brille en bleu !","Au bout du ponton, la longue-vue montre des Léviator au large…"]],
+ [["keoni",27,20,"Keoni",["Aloha ! Je pêche ici depuis que je suis tout petit.","Le soir, regarde bien les vagues : l’écume brille en bleu !","Et au large, l’eau grouille de Pokémon : Léviator, Sharpedo, Milobellus…"]],
   ["nalani",9,21,"Nalani",["Tu as vu toutes ces Vorastérie sur la plage ? Fais attention à leurs piquants !","Mon grand-père Makoa vit dans les cabanes perchées, au nord-ouest."]],
-  ["makoa",8,4,"Makoa",["Bienvenue au village perché, jeune dresseur.","Mon ami le gardien vit dans la cabane de l’arbre de droite. Grimpe à l’échelle, il ne t’en voudra pas.","Les anciens disent qu’une tête de pierre dort au sud-ouest, derrière les grandes fougères…"]],
-  ["ailani",28,6,"Ailani",["Tu entends la cascade ? Elle descend de la grande falaise.","Il paraît qu’une corniche passe juste derrière l’eau… Il faut oser se mouiller !"]],
-  ["tama",41,9,"Tama",["Je suis le gardien des rochers de l’est.","Entre les fougères, là-bas, une grotte brille la nuit. Les Pomdepik adorent s’y cacher."]],
+  ["makoa",8,4,"Makoa",["Bienvenue au village perché, jeune dresseur.","Les cases des épreuves sont toutes au bord du grand chemin : tu ne peux pas les manquer."]],
+  ["ailani",28,6,"Ailani",["Tu entends la cascade ? Elle descend de la grande falaise.","Les Magicarpe du bassin sautent si haut qu’on les voit depuis la place du totem !"]],
+  ["tama",41,9,"Tama",["Je suis le gardien des rochers de l’est.","Les Pomdepik adorent se cacher entre ces rochers."]],
   ["kalea",10,14,"Kalea",["Je tisse des paniers avec les feuilles de la jungle.","Les Ouistempo tapent sur les troncs avec leurs baguettes : écoute bien, ça fait de la musique !"]],
   ["pua",13,18,"Pua",["Coucou ! Je fais des châteaux de sable avec les Bacabouh.","Enfin… je crois que ce sont eux qui me font des châteaux !"]]].forEach(([who,x,y,name,lines])=>{if(!solid[y][x]&&G[y][x]!==2)npcs.push({x,y,dir:"down",who,name,home:"down",wander:true,talk:()=>say(name,lines)})});
  // herbes hautes
@@ -4236,16 +4238,6 @@ function iDraw(c,L,G2,now,nt){if(SCN!=="ile")return;const t=now/1000,rain=iRain(
    c.fillStyle=nt?"rgba(110,255,230,"+(al*.9).toFixed(2)+")":"rgba(255,255,255,"+al.toFixed(2)+")";let mx=0,my=0;
    for(let s=0;s<16;s+=2){if(((s+Math.floor(t*5+ph*3))%9)>6)continue;const wx=a?(a<0?x*T+d:(x+1)*T-d):x*T+s,wy=b?(b<0?y*T+d:(y+1)*T-d):y*T+s,p=proj(wx,wy);if(!p)continue;c.fillRect(Math.round(p[0]),Math.round(p[1]),u*2,u);mx=p[0];my=p[1]}
    if(nt&&w>.75&&(x+y)%3===0&&mx)G2.push([mx,my,14*S*.5,"#5ff0e0"])})}]);
- // ombres de Pokémon des profondeurs, ailerons et jets d’eau
- CREAT.forEach(o=>{const wx=23.5*T+Math.cos(o.a)*23*T*o.r,wy=11.5*T+Math.sin(o.a)*11*T*o.r;L.push([-9e5,0,()=>{const p=proj(wx,wy);if(!p||p[0]<-120||p[0]>CW+120||p[1]<-60||p[1]>CH+60)return;
-  const k=p[2],ph=(now+o.cyc)%o.per,up=ph<3600,hd=o.a+(o.sp>0?Math.PI/2:-Math.PI/2),hx=Math.cos(hd),hy=Math.sin(hd)*.55,ang=Math.atan2(hy,hx),Lb=(o.big?34:18)*k,Wb=(o.big?11:6)*k,u=Math.max(1,Math.round(k*.55));
-  c.save();c.translate(p[0],p[1]);c.rotate(ang);c.fillStyle="rgba(8,30,62,"+(up?.4:.25)+")";c.beginPath();c.ellipse(0,0,Lb/2,Wb/2,0,0,6.283);c.fill();c.beginPath();c.moveTo(-Lb/2+2,0);c.lineTo(-Lb/2-Wb,-Wb*.8);c.lineTo(-Lb/2-Wb*.7,0);c.lineTo(-Lb/2-Wb,Wb*.8);c.closePath();c.fill();
-  c.beginPath();c.ellipse(Lb*.05,-Wb*.55,Lb*.16,Wb*.3,.5,0,6.283);c.ellipse(Lb*.05,Wb*.55,Lb*.16,Wb*.3,-.5,0,6.283);c.fill();c.restore();
-  if(!up)return;const e=Math.min(1,ph/400,(3600-ph)/400),sd=hx>=0?1:-1;
-  c.fillStyle="rgba(255,255,255,"+(.55*e).toFixed(2)+")";for(let s=1;s<9;s++){const bx=p[0]-hx*s*5*k,by=p[1]-hy*s*5*k,sp=s*1.6*k;c.fillRect(Math.round(bx-hy*sp),Math.round(by+hx*sp*.5),u*2,u);c.fillRect(Math.round(bx+hy*sp),Math.round(by-hx*sp*.5),u*2,u)}
-  const fh=(o.big?10:7)*k*e;c.fillStyle="#22344a";c.beginPath();c.moveTo(p[0]-4*k*sd,p[1]+u);c.lineTo(p[0]+1*k*sd,p[1]-fh);c.lineTo(p[0]+4*k*sd,p[1]+u);c.closePath();c.fill();c.fillStyle="#3a5a78";c.fillRect(Math.round(p[0]),Math.round(p[1]-fh*.6),u,Math.round(fh*.5));
-  c.fillStyle="rgba(255,255,255,.75)";c.fillRect(Math.round(p[0]-6*k),Math.round(p[1]+u),Math.round(12*k),u);
-  if(o.spout&&ph>1100&&ph<2700){const q=(ph-1100)/1600;for(let s=0;s<16;s++){const a=s/15*Math.PI,hh=Math.sin(q*Math.PI)*(o.big?34:22)*k*(.55+.45*Math.sin(a)),sx=p[0]+Math.cos(a)*(2+q*12)*k;c.fillStyle="rgba(235,250,255,"+(.85*(1-q*.6)).toFixed(2)+")";c.fillRect(Math.round(sx),Math.round(p[1]-hh),u*2,u*2)}}}])});
  // lianes tendues entre les arbres géants
  LIANA.forEach(([a,b,h,ph])=>L.push([Math.max(a[1],b[1])+30,3.2,()=>{const p1=proj(a[0],a[1]),p2=proj(b[0],b[1]);if(!p1||!p2)return;const k=(p1[2]+p2[2])/2,u=Math.max(1,Math.round(k*.6));
   const x1=p1[0],y1=p1[1]-h*p1[2],x2=p2[0],y2=p2[1]-h*p2[2];if(Math.max(x1,x2)<-20||Math.min(x1,x2)>CW+20||Math.max(y1,y2)<-60||Math.min(y1,y2)>CH)return;const sag=(22+Math.sin(t*.7+ph)*2.5)*k,sw=Math.sin(t*.9+ph)*WIND.v*4*k,n=Math.max(12,Math.round(Math.hypot(x2-x1,y2-y1)/(u*2)));
@@ -4269,7 +4261,7 @@ function iDraw(c,L,G2,now,nt){if(SCN!=="ile")return;const t=now/1000,rain=iRain(
  SPORES.forEach(s=>{const p=proj(s.x,s.y);if(!p)return;const a=Math.min(1,s.t/800,(s.life-s.t)/800)*(.6+.4*Math.sin(t*3+s.ph));if(a<=0)return;const X=p[0],Y=p[1]-s.h*p[2];
   if(nt)G2.push([X,Y,7*p[2]*a,s.c]);(nt?SPG:SPD).push([X,Y,Math.max(1,Math.round(p[2]*.5)),a,s.c])});
  // le totem rayonne quand les cinq secrets sont trouvés
- if(!nt&&secGot().length>=5){const p=proj(23.5*T,12*T);if(p)for(let i=0;i<8;i++){const a=t*1.4+i*.785,r=(12+Math.sin(t*2+i)*3)*p[2];c.fillStyle="rgba(255,226,122,.8)";c.fillRect(Math.round(p[0]+Math.cos(a)*r),Math.round(p[1]-26*p[2]+Math.sin(a)*r*.6),Math.max(1,Math.round(p[2]*.6)),Math.max(1,Math.round(p[2]*.6)))}}}
+if(false){const p=proj(23.5*T,12*T);if(p)for(let i=0;i<8;i++){const a=t*1.4+i*.785,r=(12+Math.sin(t*2+i)*3)*p[2];c.fillStyle="rgba(255,226,122,.8)";c.fillRect(Math.round(p[0]+Math.cos(a)*r),Math.round(p[1]-26*p[2]+Math.sin(a)*r*.6),Math.max(1,Math.round(p[2]*.6)),Math.max(1,Math.round(p[2]*.6)))}}}
 const SPG=[],SPD=[];
 function iOverlay(c,nt,now){if(SCN!=="ile"){SPG.length=0;SPD.length=0;return}const rain=iRain();
  SPD.forEach(([X,Y,u,a,col])=>{c.globalAlpha=a*.5;c.fillStyle=col;c.fillRect(Math.round(X),Math.round(Y),u,u)});c.globalAlpha=1;SPD.length=0;
