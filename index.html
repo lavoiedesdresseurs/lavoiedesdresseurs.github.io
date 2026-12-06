@@ -432,6 +432,9 @@ body[data-s="world"] main{padding:0}
 .mstat b{font-size:1.15rem}
 .mstat.ty{color:#fff;background:var(--tc);text-shadow:1px 1px 0 rgba(0,0,0,.35)}
 .mstat.mcat b::before{display:none;content:"";display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;vertical-align:-1px;background:var(--cc)}
+.mstat.hid{opacity:.5;border:2px dashed rgba(127,127,127,.5);background:transparent!important;color:var(--ink)!important}.mstat.hid small,.mstat.hid b{color:var(--ink)!important}
+.mmask.first{font-family:inherit;letter-spacing:0;font-size:clamp(1.05rem,3.6vw,1.3rem)}
+.mclue{margin:2px 0 6px;text-align:center;font-weight:800;font-size:.9rem;opacity:.7}
 .mdesc{font-size:1.08rem;line-height:1.5;margin:6px 0 2px;font-weight:600}
 .wpwarn{font-size:.82rem;opacity:.85;margin:12px 0 4px;line-height:1.4}
 .cheat{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(10,8,20,.72);padding:20px}.cheat[hidden]{display:none}
@@ -775,7 +778,7 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
     <li><b>3 vies.</b> Chaque erreur te coûte une vie. À 0 vie, l’aventure s’arrête. <b>Tu regagnes une vie</b> (si tu en as perdu, 3 au maximum) à 500 m, 1 000 m et 1 500 m, puis à 3 500 m, 6 500 m, 9 500 m… et ainsi de suite tous les 3 000 m.</li>
     <li><b>Tous les 20 m, une barrière.</b> Appuie sur le bouton du pupitre pour recevoir ta question. La barrière ne s’ouvre qu’avec une bonne réponse ; après une erreur, une nouvelle question t’attend.</li>
     <li><b>Les 4 épreuves des stands tombent au hasard</b> (le même thème peut revenir deux fois de suite), et la difficulté monte : Facile jusqu’à 500 m, Moyen jusqu’à 1 000 m, puis Difficile. Le tunnel est sans fin : les questions continuent aussi loin que tu iras.</li>
-    <li><b>Devine le Pokémon</b> : une vie perdue si tu ne trouves pas après les 3 indices. <b>Recompose l’équipe</b> : il faut trouver toute l’équipe sans aucune faute, sinon une vie (une seule, quel que soit le nombre d’erreurs). <b>Trouve le type</b> : en 1 minute, trouve 15 Pokémon en Facile, 12 en Moyen et 10 en Difficile, sinon une vie. Les erreurs ne coûtent pas de temps. <b>Devine l’attaque</b> : une mauvaise réponse, une vie.</li>
+    <li><b>Devine le Pokémon</b> : une vie perdue si tu ne trouves pas après les 3 indices. <b>Recompose l’équipe</b> : il faut trouver toute l’équipe sans aucune faute, sinon une vie (une seule, quel que soit le nombre d’erreurs). <b>Trouve le type</b> : en 1 minute, trouve 15 Pokémon en Facile, 12 en Moyen et 10 en Difficile, sinon une vie. Les erreurs ne coûtent pas de temps. <b>Devine l’attaque</b> : une vie perdue si tu ne trouves pas après les 3 indices.</li>
     <li><b>Impossible de reculer</b> : on avance ou on se décale sur les côtés. Seule exception : devant une barrière fermée, tu peux reculer de 3 m au maximum pour te placer face au pupitre. Tous les 500 m, le tunnel change de style.</li>
     <li>Seules comptent la distance parcourue et le nombre de questions réussies, et seulement si tu vas au bout de la partie : abandonner ou quitter la page n’enregistre rien.</li>
   </ul>
@@ -789,6 +792,7 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
   <div class="meta"><span id="m-num"></span><span class="mstreak" id="m-streak" hidden></span><span id="m-pts"></span></div>
   <div class="card mcard" id="m-card">
     <div class="mhead"><h2>Quelle est cette attaque&nbsp;?</h2><div class="lives" id="m-lives"></div></div>
+    <p class="mclue" id="m-clue"></p>
     <div class="mstats" id="m-stats"></div>
     <p class="mdesc" id="m-desc"></p>
     <p class="mmask" id="m-mask" hidden></p>
@@ -832,10 +836,12 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
 <p class="links"><a href="#" data-legal="priv">Confidentialité</a> · <a href="#" data-legal="cgu">Conditions</a> · <a href="#" data-legal="ml">Mentions légales</a></p>
 <div class="row"><button class="primary wide" id="s-close">Fermer</button></div>
 </div></div>
-<footer><nav><a href="#" data-legal="ml">Mentions légales</a> · <a href="#" data-legal="priv">Confidentialité</a> · <a href="#" data-legal="cgu">Conditions d’utilisation</a></nav>Site de fans non officiel. Pokémon est une marque de Nintendo, Creatures Inc. et Game Freak.</footer>
+<footer><nav><a href="#" data-legal="ml">Mentions légales</a> · <a href="#" data-legal="priv">Confidentialité</a> · <a href="#" data-legal="cgu">Conditions d’utilisation</a></nav>Site de fans non officiel. Pokémon est une marque de Nintendo, Creatures Inc. et Game Freak.<span id="promcred" hidden> Pokémon animés du hameau : sprites du projet PMD SpriteCollab.</span></footer>
 
 <!-- Toutes les attaques de tous les jeux : fichier créé sur GitHub par le robot (data/attaques.js). Sans lui, le jeu garde sa liste de base. -->
 <script src="data/attaques.js"></script>
+<!-- Pokémon animés du hameau : fiche créée par le robot GitHub (images/promenade/data.js). -->
+<script src="images/promenade/data.js"></script>
 <script>
 const CATS=[
 {id:"devine",name:"Devine le Pokémon",short:"Trouve le Pokémon grâce aux indices.",desc:"Trouve le Pokémon grâce aux indices et écris son nom, en français ou en anglais. Les 1025 Pokémon de toutes les générations et 57 formes régionales (Alola, Galar, Hisui, Paldea).",info:"20 manches · note sur 20 · 1 point au 1er indice, 0,75 au 2e, 0,5 au 3e",c:"#d8352a",n:20},
@@ -1288,6 +1294,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r
 const root=document.documentElement;
 function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function storeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+addEventListener("DOMContentLoaded",()=>{const e=document.getElementById("promcred");if(e&&window.PROMENADE)e.hidden=false});
 /* Hasard : tirage cryptographique, propre à chaque joueur (chacun a un ordre différent).
    Une question peut revenir, mais seulement après un grand écart : elle reste « au repos » pendant
    que passe environ la moitié des autres questions du même jeu. Le reste du temps, c’est du pur hasard. */
@@ -1437,7 +1444,7 @@ ml:{t:"Mentions légales",h:`<p class="upd">Dernière mise à jour : 30 novembre
 <h3>Hébergeur</h3>
 <p><b>[Nom de l’hébergeur à compléter]</b><br>[Adresse postale de l’hébergeur]<br>[Téléphone de l’hébergeur]</p>
 <h3>Propriété intellectuelle</h3>
-<p>Site de fans non officiel. Pokémon est une marque de Nintendo, Creatures Inc. et Game Freak. Aucune image officielle n’est utilisée sur ce site.</p>`}};
+<p>Site de fans non officiel. Pokémon est une marque de Nintendo, Creatures Inc. et Game Freak. Les images et sprites de Pokémon appartiennent à leurs ayants droit ; les Pokémon animés du hameau utilisent les sprites du projet communautaire PMD SpriteCollab (merci à ses artistes).</p>`}};
 const TERMS_V=1;
 const BAD=["merde","pute","putain","connard","connasse","encule","salope","nique","batard","fdp","ntm","nazi","hitler","bite","couille","chatte","negr","pede","tapette","porn","sexe"];
 const clean=n=>!BAD.some(w=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g,"").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/4/g,"a").includes(w));
@@ -1769,20 +1776,34 @@ function moveMatch(v,m){const g=mnorm(v),k=mnorm(m[0]);if(!g)return 0;if(g===k)r
 const moveMask=n=>n.replace(/[\p{L}\p{N}]+/gu,w=>w[0].toUpperCase()+"_".repeat(w.length-1));
 const MODE={f:"choix",m:"initiales",d:"libre"};
 function startMoves(c,d){cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("m-title").textContent=c.name;$("m-diff").textContent=dif.name;$("m-diff").style.background=dif.c;
- const n=c.rounds||10,mix={f:[[1,n]],m:[[1,4],[2,n-4]],d:[[2,3],[3,n-3]]}[dif.id];mdeck=[];mix.forEach(([lv,k])=>{const pool=MOVES.filter(m=>m[5]===lv);mdeck=mdeck.concat(Cyc.order("attaque"+lv,pool,m=>m[0],k).slice(0,k))});mdeck=shuffle(mdeck);mi=0;score=0;found=[0,0,0,0];
+ const n=c.rounds||10;mdeck=Cyc.order("attaque",MOVES,m=>m[0]).slice(0,n);mi=0;score=0;found=[0,0,0,0];
  $("m-card").dataset.mode=MODE[dif.id];show("mplay");renderMove()}
 // Propositions logiques : des attaques du même type que la bonne réponse (le type seul ne suffit plus pour trouver)
 function moveOpts(m){const same=shuffle(MOVES.filter(x=>x!==m&&x[1]===m[1])),fill=shuffle(MOVES.filter(x=>x!==m&&x[1]!==m[1]&&x[2]===m[2]));
  const out=[];for(const x of same.concat(fill)){if(!out.includes(x[0])&&x[0]!==m[0])out.push(x[0]);if(out.length===3)break}return shuffle(out.concat([m[0]]))}
-function paintMLives(){const b=$("m-lives");b.innerHTML="";if(dif.id==="f")return;for(let k=0;k<2;k++){const x=document.createElement("i");if(k<mtries)x.className="off";b.appendChild(x)}}
-function renderMove(){mlock=false;mtries=0;const m=mcur=mdeck[mi];runMark();Cyc.mark("attaque"+m[5],m[0]);
+function paintMLives(){const b=$("m-lives");b.innerHTML="";for(let k=0;k<3;k++){const x=document.createElement("i");if(k<mtries)x.className="off";b.appendChild(x)}}
+/* Indices de Devine l’attaque : 3 essais, un indice de plus après chaque erreur.
+   Facile : beaucoup de description dès le début ; Moyen : moins ; Difficile : encore moins. */
+const MCLUE={
+ f:[{d:1,cat:1,pw:1},{d:1,cat:1,pw:1,ty:1},{d:1,cat:1,pw:1,ty:1,first:1}],
+ m:[{d:.5,cat:1},{d:1,cat:1,ty:1},{d:1,cat:1,ty:1,pw:1,mask:1}],
+ d:[{d:.3},{d:.55,cat:1},{d:.8,cat:1,ty:1,pw:1,first:1}]};
+const MGAIN=[2,1.5,1];
+function descPart(t,r){if(r>=1)return t;const w=t.split(/\s+/),k=Math.max(4,Math.ceil(w.length*r));return k>=w.length?t:w.slice(0,k).join(" ").replace(/[,;:.]$/,"")+"…"}
+function paintMoveClues(){const m=mcur,L=MCLUE[dif.id][Math.min(mtries,2)],st=$("m-stats");st.innerHTML="";
+ const box=(cls,lab,val,css,on)=>{const d=document.createElement("div");d.className="mstat "+cls+(on?"":" hid");d.innerHTML="<small></small><b></b>";d.children[0].textContent=lab;d.children[1].textContent=on?val:"?";if(on&&css)Object.entries(css).forEach(([k,v])=>d.style.setProperty(k,v));st.appendChild(d);return d};
+ box("ty","Type",TYPES[m[1]],{"--tc":TCOL[m[1]]},L.ty);box("mcat","Catégorie",MCAT[m[2]][0],{"--cc":MCAT[m[2]][1]},L.cat);
+ box("","Puissance",m[3]===null?"—":m[3],null,L.pw);box("","Précision",m[4]===null?(m[2]==="T"?"—":"Infaillible"):m[4]+" %",null,L.pw);
+ $("m-desc").textContent=descPart(m[6],L.d);
+ const mk=$("m-mask");mk.hidden=!(L.mask||L.first);mk.textContent=L.mask?moveMask(m[0]):L.first?"Elle commence par « "+m[0][0].toUpperCase()+" »":"";mk.classList.toggle("first",!L.mask);
+ const lv=$("m-clue");if(lv)lv.textContent="Indice "+(Math.min(mtries,2)+1)+" sur 3";
+ const sk=$("m-skip");if(sk)sk.textContent=mtries>=2?"Je ne sais pas":"Indice suivant"}
+function moveMiss(){mtries++;paintMLives();sfx("ko");const cv=$("m-card");cv.classList.remove("shake");void cv.offsetWidth;cv.classList.add("shake");
+ if(mtries>=3)return true;paintMoveClues();return false}
+function renderMove(){mlock=false;mtries=0;const m=mcur=mdeck[mi];runMark();Cyc.mark("attaque",m[0]);
  $("m-num").textContent="Question "+(mi+1)+" sur "+mdeck.length;$("m-pts").textContent="Note : "+fmt(score)+" / 20";$("m-fill").style.width=(mi/mdeck.length*100)+"%";
- const st=$("m-stats");st.innerHTML="";const box=(cls,lab,val,css)=>{const d=document.createElement("div");d.className="mstat "+cls;d.innerHTML="<small></small><b></b>";d.children[0].textContent=lab;d.children[1].textContent=val;if(css)Object.entries(css).forEach(([k,v])=>d.style.setProperty(k,v));st.appendChild(d);return d};
- const tb=box("ty","Type",TYPES[m[1]],{"--tc":TCOL[m[1]]}),cb=box("mcat","Catégorie",MCAT[m[2]][0],{"--cc":MCAT[m[2]][1]});
- box("","Puissance",m[3]===null?"—":m[3]);box("","Précision",m[4]===null?(m[2]==="T"?"—":"Infaillible"):m[4]+" %");
- $("m-desc").textContent=m[6];$("m-card").classList.remove("flash-ok","flash-ko");
+  paintMoveClues();$("m-card").classList.remove("flash-ok","flash-ko");
  const typed=dif.id!=="f",o=$("m-opts");o.innerHTML="";o.hidden=typed;$("m-typed").hidden=!typed;
- const mk=$("m-mask");mk.hidden=dif.id!=="m";mk.textContent=dif.id==="m"?moveMask(m[0]):"";
  if(!typed)moveOpts(m).forEach((n,k)=>{const b=document.createElement("button");b.type="button";b.className="mopt";b.textContent=n;b.dataset.k=k+1;b.onclick=()=>answerMove(b,n);o.appendChild(b)});
  else{const inp=$("m-in");inp.value="";inp.disabled=$("m-ok").disabled=$("m-skip").disabled=false;$("m-fb").textContent="";$("m-fb").className="fb"}
  paintMLives();$("m-reveal").hidden=true;$("m-next").hidden=true;const sk=$("m-streak");sk.hidden=RUN.streak<2;sk.textContent="🔥 Série de "+RUN.streak;
@@ -1797,13 +1818,14 @@ function moveDone(ok,gain,note){mlock=true;const m=mcur;runHit(ok);
  $("m-pts").textContent="Note : "+fmt(score)+" / 20";const sk=$("m-streak");sk.hidden=RUN.streak<2;sk.textContent="🔥 Série de "+RUN.streak;
  const nx=$("m-next");nx.textContent=mi===mdeck.length-1?"Voir ma note":"Attaque suivante";if(window.TUNQ){TUNQ.ok=ok;TUNQ.lost=ok?0:1;nx.textContent="Retour au tunnel"}nx.hidden=false;nx.focus()}
 function answerMove(b,n){if(mlock)return;const m=mcur,ok=n===m[0];
- document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.textContent===m[0])x.classList.add("good");else if(x!==b)x.classList.add("dim")});
- if(!ok)b.classList.add("bad");moveDone(ok,2)}
+ if(!ok){b.classList.add("bad");b.disabled=true;if(!moveMiss())return}
+ document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.textContent===m[0])x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim")});
+ moveDone(ok,MGAIN[Math.min(mtries,2)])}
 $("m-form").onsubmit=e=>{e.preventDefault();if(mlock)return;const v=$("m-in").value.trim();if(!v)return;const r=moveMatch(v,mcur),fb=$("m-fb");
- if(r){moveDone(true,mtries?1:2,r===1?"Bonne réponse ! (petite faute de frappe acceptée)":mtries?"Bonne réponse au 2e essai !":"Bonne réponse !");fb.textContent="";return}
- mtries++;paintMLives();sfx("ko");const cv=$("m-card");cv.classList.remove("shake");void cv.offsetWidth;cv.classList.add("shake");
- if(mtries>=(window.TUNQ?1:2)){fb.textContent="";moveDone(false,0)}else{fb.className="fb ko";fb.textContent=MKEYS.has(mnorm(v))?"« "+MKEYS.get(mnorm(v))+" » existe bien, mais ce n’est pas celle-ci. Encore un essai !":"Ce n’est pas ça. Encore un essai, pour 1 point !";$("m-in").select()}};
-$("m-skip").onclick=()=>{if(!mlock){$("m-fb").textContent="";moveDone(false,0)}};
+ if(r){moveDone(true,MGAIN[Math.min(mtries,2)],r===1?"Bonne réponse ! (petite faute de frappe acceptée)":mtries?"Bonne réponse avec "+(mtries+1)+" indices !":"Bonne réponse du premier coup !");fb.textContent="";return}
+ if(moveMiss()){fb.textContent="";moveDone(false,0);return}
+ fb.className="fb ko";fb.textContent=(MKEYS.has(mnorm(v))?"« "+MKEYS.get(mnorm(v))+" » existe bien, mais ce n’est pas celle-ci.":"Ce n’est pas ça.")+" Voici un nouvel indice !";$("m-in").select()};
+$("m-skip").onclick=()=>{if(mlock)return;$("m-fb").textContent="";if(mtries>=2){moveDone(false,0);return}moveMiss();const i=$("m-in");if(i&&!i.disabled)i.focus()};
 $("m-next").onclick=()=>{if(window.TUNQ)return Tunnel.result(TUNQ.ok,TUNQ.lost);mi++;if(mi<mdeck.length)renderMove();else{$("m-fill").style.width="100%";endScreen(score,20,[["Bonnes réponses",found[0],"#17855a"],["Ratées",found[3],"#b3261e"],["Meilleure série",RUN.best,"#e8701c"]])}};
 $("b-mplay").onclick=()=>enterWorld();
 addEventListener("keydown",e=>{if(scr!=="mplay"||mlock||dif.id!=="f")return;const k=+e.key;if(k>=1&&k<=4){const b=document.querySelector('#m-opts .mopt[data-k="'+k+'"]');if(b){e.preventDefault();b.click()}}});
@@ -2177,7 +2199,7 @@ function ask(){const k=near();if(!k||window.TUNQ)return;const th=nextTheme(),dif
  const cc=Object.assign({},c,{n:1,rounds:1});start(cc,dif0);
  if(th==="devine"){deck=deck.slice(0,1);render()}
  else if(th==="equipe"){tdeck=tdeck.slice(0,1);renderTeam()}
- else if(th==="attaque"){const lv={f:1,m:2,d:3}[dif0.id],pool=MOVES.filter(m=>m[5]===lv);mdeck=Cyc.order("attaque"+lv,pool,m=>m[0],1).slice(0,1);mi=0;renderMove()}
+ else if(th==="attaque"){mdeck=Cyc.order("attaque",MOVES,m=>m[0]).slice(0,1);mi=0;renderMove()}
  else if(th==="types"){const need=TGOAL[dif0.id];window.TUNQ.need=need;xleft=60000;paintTime();$("x-rules").textContent="Épreuve du tunnel : tu as 1 minute pour donner le ou les types de "+need+" Pokémon. Si tu n’en trouves pas "+need+", tu perds une vie. Les erreurs ne coûtent pas de temps."}
  paintHud()}
 function result(ok,lost){const q=window.TUNQ;if(!q)return;window.TUNQ=null;document.body.classList.remove("tunq");try{xstop()}catch(e){}
@@ -2771,9 +2793,8 @@ IMG.tunnel=(()=>{const W=72,H=62,t=mk(W,H),c=t.getContext("2d");
  const cx=36,ow=30,oh=34,top=H-oh;
  for(let y=top;y<H;y++){const k=y-top,half=k<ow/2?Math.round(Math.sqrt(Math.max(0,(ow/2)**2-(ow/2-k)**2))):ow/2;for(let x=cx-half;x<cx+half;x++){const d=(y-top)/oh;px(c,x,y,d<.3?"#05040a":d<.65?"#0d0b16":"#17131f")}
   if(half>0){px(c,cx-half-1,y,"#b3ab9f");px(c,cx+half,y,"#4e4a47")}}
- // panneau et barrière
+ // panneau des règles (plus de barrière : l’entrée est ouverte)
  box(c,cx-1,H-13,2,12,RAMP.wood);box(c,cx-9,H-25,18,12,["#6b3f22","#93592f","#b87a45"]);c.fillStyle="#f1e3c2";c.fillRect(cx-7,H-23,14,8);c.fillStyle="#d8352a";c.fillRect(cx-1,H-22,2,4);c.fillRect(cx-1,H-17,2,1);
- [H-11,H-6].forEach(y=>{for(let x=cx-ow/2+1;x<cx+ow/2-1;x++)px(c,x,y,((x>>2)%2)?"#f4f4f4":"#d8352a")});box(c,cx-ow/2+1,H-13,2,12,RAMP.wood);box(c,cx+ow/2-3,H-13,2,12,RAMP.wood);
  // lanternes suspendues
  [[8,16],[W-14,16]].forEach(([x,y])=>{c.fillStyle="#2a1a10";c.fillRect(x+3,y,1,2);ell(c,x,y+2,7,8,["#8e1f16","#c0392b","#ee5a44","#ffb08a"])});
  outline(t,"#15131c");return t})();
@@ -2812,7 +2833,7 @@ const TG=[];[[2,16],[3,16],[4,16],[2,17],[3,17],[4,17],[2,18],[3,18],[6,16],[7,1
   talk:k==="crates"?()=>say("",["Des caisses pleines de Poké Balls en bois et de baies.","Sans doute la réserve des stands du festival."]):k==="pot"?()=>say("",["De jolies fleurs, bien arrosées."]):k==="barrel"?()=>say("",["Un tonneau rempli de baies Oran et de baies Ceriz."]):null})});
 [[23,17],[31,17],[31,18]].forEach(([x,y])=>{if(G[y]&&G[y][x]===0&&!solid[y][x])add({x,y,w:1,h:1,im:()=>IMG.reeds,dx:1,dy:-5,solid:false})});
 // papillons (jour) : petits vols autour des fleurs
-const BF=[...Array(7)].map((_,i)=>({x:(4+rnd()*26)*T,y:(3+rnd()*18)*T,h:10+rnd()*10,a:rnd()*6.28,s:.018+rnd()*.012,c:["#ffffff","#fff4a8","#ffb6d0","#a8d8ff"][i%4],ph:rnd()*6}));
+const BF=[...Array(0)].map((_,i)=>({x:(4+rnd()*26)*T,y:(3+rnd()*18)*T,h:10+rnd()*10,a:rnd()*6.28,s:.018+rnd()*.012,c:["#ffffff","#fff4a8","#ffb6d0","#a8d8ff"][i%4],ph:rnd()*6}));
 function bfUpdate(dt){BF.forEach(b=>{b.a+=(Math.sin(b.ph+=dt*.0017)*.9+(rnd()-.5)*.6)*dt*.004;b.x+=Math.cos(b.a)*b.s*dt;b.y+=Math.sin(b.a)*b.s*dt*.6;b.h=12+Math.sin(b.ph*2.3)*5;
  if(b.x<3*T||b.x>(MW-3)*T)b.a=Math.PI-b.a;if(b.y<3*T||b.y>(MH-3)*T)b.a=-b.a;b.x=Math.max(3*T,Math.min((MW-3)*T,b.x));b.y=Math.max(3*T,Math.min((MH-3)*T,b.y))})}
 // Stands des jeux + PNJ
@@ -2848,7 +2869,7 @@ add({x:29,y:11,w:1,h:1,im:()=>IMG.signpost,dx:-7,dy:-10,talk:()=>say("",["→ Pr
 add({x:14,y:11,w:5,h:2,im:()=>IMG.fountain[Math.floor(performance.now()/120)%8],dx:-4,dy:-38,glow:[[44,40,40]].concat(FLED.map(([x,y])=>[x,y,9])),talk:()=>say("",["La fontaine du festival.","On dit qu’un vœu murmuré ici aide à battre son record."])});
 npcs.push({x:44,y:9,dir:"left",who:"sora",name:"Sora",home:"left",talk:()=>say("Sora",["Bienvenue sur la Promenade des Champions !","Ton nom apparaîtra sur le grand tableau dès que tu auras gagné des Points de Parc avec un compte."])});
 npcs.push({x:7,y:15,dir:"right",who:"kid",name:"Taro",wander:true,talk:()=>say("Taro",["Moi, je m’entraîne tous les jours à Trouve le type !","Mon record ? Euh… c’est un secret."])});
-npcs.push({x:22,y:18,dir:"right",who:"fish",name:"Le pêcheur",home:"right",talk:()=>say("Le pêcheur",["Chut… ça mord, je le sens.","On raconte que les carpes de cet étang finissent par devenir des dragons. Je n’en ai jamais vu, moi."])});
+npcs.push({x:22,y:18,dir:"right",who:"fish",name:"Le pêcheur",home:"right",talk:()=>say("Le pêcheur",["Chut… ça mord, je le sens.","On raconte que les Magicarpe de cet étang finissent par devenir des Léviator. Je n’en ai jamais vu, moi."])});
 /* ---------- Promenade des Champions : passerelle, grand tableau des scores, podium ---------- */
 IMG.board2=[0,1,2,3].map(f=>{const t=mk(104,116),c=t.getContext("2d");
  for(const x of [0,90]){box(c,x+1,26,12,82,RAMP.stone);c.fillStyle="#5d6270";for(let y=34;y<104;y+=10)c.fillRect(x+1,y,12,1);box(c,x,20,14,7,GOLD);box(c,x-1,104,16,6,RAMP.stone)}
@@ -3044,7 +3065,7 @@ const addFree=o=>{if(freeT(o.x,o.y,o.w,o.h,o.okG))add(o)};
 addFree({x:27,y:3,w:2,h:2,im:()=>IMG.maple,dx:-5,dy:-14,tree:1});
 addFree({x:29,y:5,w:2,h:1,im:()=>IMG.well,dx:-1,dy:-30,talk:()=>say("",["Un vieux puits de pierre.","Tu te penches… et ton reflet te fait un clin d’œil. Bizarre."])});
 addFree({x:4,y:15,w:3,h:1,solid:false,im:()=>IMG.laundry[Math.floor(performance.now()/650)%3],dx:-2,dy:-20});
-[[30,6],[12,15]].forEach(([x,y])=>addFree({x,y,w:1,h:1,im:()=>IMG.mailbox,dx:2,dy:-6,talk:()=>say("",["Une boîte aux lettres. Une carte postale dépasse : « Gros bisous du bord du lac, on a vu les carpes ! »"])}));
+[[30,6],[12,15]].forEach(([x,y])=>addFree({x,y,w:1,h:1,im:()=>IMG.mailbox,dx:2,dy:-6,talk:()=>say("",["Une boîte aux lettres. Une carte postale dépasse : « Gros bisous du bord du lac, on a vu des Magicarpe ! »"])}));
 // fleurs et arbustes dans les coins du hameau
 [[2,12,0],[8,14,1],[22,15,0],[34,10,1],[19,19,0],[32,17,1],[3,18,0],[44,22,1],[44,26,0],[39,30,1]].forEach(([x,y,k])=>addFree({x,y,w:1,h:1,im:()=>IMG.hydra[k],dx:-3,dy:-2}));
 [[31,15],[20,21],[44,16]].forEach(([x,y])=>addFree({x,y,w:2,h:2,im:()=>IMG.maple,dx:-5,dy:-14,tree:1}));
@@ -3080,7 +3101,7 @@ VILL.forEach(v=>{if(!freeT(v.x,v.y,1,1,[0,1,4,5,6,8]))return;npcs.push({x:v.x,y:
 // habitants du bord du lac
 HERO.npc_ume=JSON.parse(JSON.stringify(HERO.npc_hana));Object.assign(HERO.npc_ume.p,{h:"#b8b8c4",H:"#8a8a98",l:"#e0e0ea",v:"#f4f4fa",i:"#2f8a5a",I:"#1f6a42",k:"#2f6b4a",K:"#1f4a34",x:"#2f6b4a",X:"#1f4a34",y:"#2f6b4a",Y:"#1f4a34",w:"#efe8d8",W:"#c9bfa8"});
 HERO.npc_akira=JSON.parse(JSON.stringify(HERO.npc_kenta));Object.assign(HERO.npc_akira.p,{h:"#5a3a22",H:"#3a2414",l:"#7a5030",j:"#c0392b",J:"#8e2418",i:"#ee5a44",b:"#f4f4f8",B:"#c9cbd6",y:"#f4f4f8",Y:"#c9cbd6",v:"#ffffff"});
-false&&npcs.push({x:8,y:35,dir:"up",who:"ume",name:"Mamie Ume",home:"up",talk:()=>say("Mamie Ume",["Bienvenue au bord du lac, mon petit. C’est le coin le plus paisible du hameau.","Assieds-toi un instant. Écoute l’eau, regarde les carpes… Les meilleures réponses viennent quand l’esprit est calme.","Le soir, quand les lanternes s’allument, le hameau devient magique."])});
+false&&npcs.push({x:8,y:35,dir:"up",who:"ume",name:"Mamie Ume",home:"up",talk:()=>say("Mamie Ume",["Bienvenue au bord du lac, mon petit. C’est le coin le plus paisible du hameau.","Assieds-toi un instant. Écoute l’eau, regarde les Pokémon de l’étang… Les meilleures réponses viennent quand l’esprit est calme.","Le soir, quand les lanternes s’allument, le hameau devient magique."])});
 npcs.push({x:33,y:18,dir:"left",who:"akira",name:"Akira",home:"left",talk:()=>say("Akira",["Chut… je peins le sanctuaire de l’étang.","La lumière change à chaque saison : les cerisiers au printemps, les érables en automne, la neige en hiver.","Reviens me voir à une autre saison, le tableau ne sera jamais le même !"])});
 
 /* ---------- Enceinte du hameau : murs décorés tout autour, et paysage au-delà (toits, pagodes, château) ---------- */
@@ -3201,10 +3222,10 @@ const sz=(cv,mode)=>seasonize(cv,mode);
 const WIND={v:.3,g:0,gt:9000};
 function windUpdate(dt,t){WIND.gt-=dt;if(WIND.gt<=0){WIND.g=1;WIND.gt=9000+Math.random()*9000}WIND.g=Math.max(0,WIND.g-dt/2600);WIND.v=.25+.18*Math.sin(t/7300)+.7*Math.sin(Math.min(1,WIND.g)*Math.PI)}
 const FLOCK=[];let flockT=4000;
-const PIG=[...Array(6)].map((_,i)=>({x:(12+Math.random()*9)*T,y:(9.6+Math.random()*1.2+(i%2)*3.6)*T,h:0,st:"g",t:Math.random()*800,vx:0,vy:0,dir:Math.random()<.5?-1:1,rt:0}));
+const PIG=[...Array(0)].map((_,i)=>({x:(12+Math.random()*9)*T,y:(9.6+Math.random()*1.2+(i%2)*3.6)*T,h:0,st:"g",t:Math.random()*800,vx:0,vy:0,dir:Math.random()<.5?-1:1,rt:0}));
 const FISH=[];let fishT=2500;const SMOKE=[];let smokeT=0;const STARS=[];let starT=6000;
 function lifeUpdate(dt){const t=performance.now();windUpdate(dt,t);
- if(!night()&&season()!=="hiver"&&(flockT-=dt)<=0){flockT=12000+Math.random()*14000;const dir=Math.random()<.5?1:-1,n=3+Math.floor(Math.random()*4),y0=(P.y+1.5+Math.random()*3.5)*T,x0=dir>0?(P.x-16)*T:(P.x+16)*T,h=80+Math.random()*30,sp=.055+Math.random()*.03;
+ if(false&&(flockT-=dt)<=0){flockT=12000+Math.random()*14000;const dir=Math.random()<.5?1:-1,n=3+Math.floor(Math.random()*4),y0=(P.y+1.5+Math.random()*3.5)*T,x0=dir>0?(P.x-16)*T:(P.x+16)*T,h=80+Math.random()*30,sp=.055+Math.random()*.03;
   for(let k=0;k<n;k++){const row=Math.ceil(k/2),side=k%2?1:-1;FLOCK.push({x:x0-dir*row*12,y:y0+side*row*8,h:h+row*2,vx:dir*sp,ph:Math.random()*4,life:0})}}
  for(let i=FLOCK.length-1;i>=0;i--){const b=FLOCK[i];b.x+=b.vx*dt;b.y+=Math.sin((t+b.ph*900)/900)*.004*dt;b.life+=dt;if(b.life>22000)FLOCK.splice(i,1)}
  PIG.forEach(p=>{p.t+=dt;const dx=p.x-(P.x*T+8),dy=p.y-(P.y+1)*T,d=Math.hypot(dx,dy);
@@ -3213,7 +3234,7 @@ function lifeUpdate(dt){const t=performance.now();windUpdate(dt,t);
   else if(p.st==="f"){p.x+=p.vx*dt;p.y+=p.vy*dt;p.h+=.07*dt;if(p.h>140){p.st="a";p.rt=7000+Math.random()*7000}}
   else if(p.st==="a"){p.rt-=dt;if(p.rt<=0){p.st="l";p.x=(12+Math.random()*9)*T;p.y=(9.6+Math.random()*1.2+(Math.random()<.5?0:3.6))*T;p.h=130;p.dir=Math.random()<.5?-1:1}}
   else if(p.st==="l"){p.h-=.08*dt;if(p.h<=0){p.h=0;p.st="g";p.t=0}}});
- if(season()!=="hiver"&&(fishT-=dt)<=0){fishT=2200+Math.random()*4200;for(let k=0;k<20;k++){const fx=24+Math.floor(Math.random()*15),fy=3+Math.floor(Math.random()*18);if(G[fy]&&G[fy][fx]===2&&gnd(fx+1,fy)===2&&gnd(fx-1,fy)===2){FISH.push({x:fx*T+8,y:fy*T+10,t:0,dir:Math.random()<.5?-1:1,c:Math.random()<.5?"#f08a3a":"#f4f4f4"});break}}}
+ if(false&&(fishT-=dt)<=0){fishT=2200+Math.random()*4200;for(let k=0;k<20;k++){const fx=24+Math.floor(Math.random()*15),fy=3+Math.floor(Math.random()*18);if(G[fy]&&G[fy][fx]===2&&gnd(fx+1,fy)===2&&gnd(fx-1,fy)===2){FISH.push({x:fx*T+8,y:fy*T+10,t:0,dir:Math.random()<.5?-1:1,c:Math.random()<.5?"#f08a3a":"#f4f4f4"});break}}}
  for(let i=FISH.length-1;i>=0;i--){FISH[i].t+=dt;if(FISH[i].t>1500)FISH.splice(i,1)}
  if((smokeT-=dt)<=0){smokeT=420;HOUSES.forEach(([hx2,hy])=>SMOKE.push({x:hx2*T+47,y:(hy+4)*T+1,h:80,t:0,s:.8+Math.random()*.5}))}
  for(let i=SMOKE.length-1;i>=0;i--){const s=SMOKE[i];s.t+=dt;s.h+=.018*dt;s.x+=(.004+WIND.v*.012)*dt;if(s.t>3200)SMOKE.splice(i,1)}
@@ -3264,9 +3285,9 @@ const KOI=[],MIST=[],GLINT=[],FLIES=[],DRAG=[],STEPS=[];let glintT=0,stepK=-1;
 const wet=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);return gnd(tx,ty)===2};
 (function(){const spots=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(G[y][x]===2&&[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>gnd(x+a,y+b)===2||gnd(x+a,y+b)===4||gnd(x+a,y+b)===6))spots.push([x,y]);
  const KC=[["#f08a3a","#f7f3ea"],["#f7f3ea","#e8452c"],["#f6c445","#fff0b0"],["#2a2433","#f08a3a"],["#f7f3ea","#f08a3a"]];
- for(let k=0;k<26&&spots.length;k++){const [x,y]=spots[Math.floor(Math.random()*spots.length)];KOI.push({x:x*T+4+Math.random()*8,y:y*T+4+Math.random()*8,a:Math.random()*6.28,v:.004+Math.random()*.006,c:KC[k%KC.length],ph:Math.random()*6,sf:0,big:k%5===0})}
- for(let k=0;k<4;k++)DRAG.push({x:(24+Math.random()*8)*T,y:(15.5+Math.random()*4.5)*T,tx:0,ty:0,t:0,h:18+Math.random()*10,c:["#2f8ad8","#e04a3a","#2fa37a","#7a5cff"][k]});
- for(let k=0;k<34;k++){const zone=k<20?[22,14,12,8]:[3,3,40,18];FLIES.push({x:(zone[0]+Math.random()*zone[2])*T,y:(zone[1]+Math.random()*zone[3])*T,ph:Math.random()*6.28,h:6+Math.random()*16,s:.5+Math.random()})}})();
+ for(let k=0;k<0&&spots.length;k++){const [x,y]=spots[Math.floor(Math.random()*spots.length)];KOI.push({x:x*T+4+Math.random()*8,y:y*T+4+Math.random()*8,a:Math.random()*6.28,v:.004+Math.random()*.006,c:KC[k%KC.length],ph:Math.random()*6,sf:0,big:k%5===0})}
+ for(let k=0;k<0;k++)DRAG.push({x:(24+Math.random()*8)*T,y:(15.5+Math.random()*4.5)*T,tx:0,ty:0,t:0,h:18+Math.random()*10,c:["#2f8ad8","#e04a3a","#2fa37a","#7a5cff"][k]});
+ for(let k=0;k<0;k++){const zone=k<20?[22,14,12,8]:[3,3,40,18];FLIES.push({x:(zone[0]+Math.random()*zone[2])*T,y:(zone[1]+Math.random()*zone[3])*T,ph:Math.random()*6.28,h:6+Math.random()*16,s:.5+Math.random()})}})();
 function valleyUpdate(dt){const now=performance.now(),sn=season();
  if(sn!=="hiver")KOI.forEach(f=>{f.a+=Math.sin(now/1900+f.ph)*.0009*dt;const sp=f.v*(1+.6*Math.max(0,Math.sin(now/2300+f.ph*3))),nx=f.x+Math.cos(f.a)*sp*dt,ny=f.y+Math.sin(f.a)*sp*dt,lx=f.x+Math.cos(f.a)*7,ly=f.y+Math.sin(f.a)*7;
   if(wet(nx,ny)&&wet(lx,ly)){f.x=nx;f.y=ny}else f.a+=Math.PI*(.5+Math.random()*.5)*(Math.random()<.5?-1:1);
@@ -3308,7 +3329,7 @@ if(false){const p=proj(3*T,17.8*T);if(p){const k=p[2],R=2*T*k,X=p[0],Y=p[1]-1.2*
  if(nt&&sn!=="hiver")FLIES.forEach(f=>{const x=f.x+Math.sin(now/1700*f.s+f.ph)*22,y=f.y+Math.cos(now/2100*f.s+f.ph*2)*14,a=Math.max(0,Math.sin(now/600*f.s+f.ph));if(a<.05)return;
   L.push([y+250,4,()=>{const p=proj(x,y);if(!p)return;const k=p[2],u=Math.max(1,Math.round(k*.45)),X=Math.round(p[0]),Y=Math.round(p[1]-f.h*k);c.fillStyle="rgba(200,255,120,"+(.18*a)+")";c.fillRect(X-2*u,Y-2*u,5*u,5*u);c.fillStyle="rgba(230,255,150,"+a+")";c.fillRect(X,Y,u,u)}])});
  // grenouilles sur les nénuphars
- if(sn!=="hiver")[[25,19],[31,16]].forEach(([tx,ty],k)=>L.push([ty*T+8,.6,()=>{const p=proj(tx*T+8,ty*T+9);if(!p)return;const u=Math.max(1,Math.round(p[2]*.5)),X=Math.round(p[0]),Y=Math.round(p[1]),cr=Math.floor(now/180+k*7)%26<3;
+ if(false)[[25,19],[31,16]].forEach(([tx,ty],k)=>L.push([ty*T+8,.6,()=>{const p=proj(tx*T+8,ty*T+9);if(!p)return;const u=Math.max(1,Math.round(p[2]*.5)),X=Math.round(p[0]),Y=Math.round(p[1]),cr=Math.floor(now/180+k*7)%26<3;
   c.fillStyle="#2f6b3a";c.fillRect(X-3*u,Y-2*u,6*u,3*u);c.fillStyle="#5fae5a";c.fillRect(X-2*u,Y-3*u,4*u,2*u);c.fillStyle="#1b1726";c.fillRect(X-2*u,Y-3*u,u,u);c.fillRect(X+u,Y-3*u,u,u);
   if(cr){c.fillStyle="#d8f0a0";c.fillRect(X-u,Y-u,2*u,2*u)}}]));
  // chat endormi : petits « z »
@@ -3324,6 +3345,83 @@ const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const HB={l:.22,r:.78,t:.58,b:.96};
 function blocked(x,y){const x0=Math.floor(x+HB.l),x1=Math.floor(x+HB.r-1e-6),y0=Math.floor(y+HB.t),y1=Math.floor(y+HB.b-1e-6);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(isSolid(tx,ty))return true;return false}
+/* ---------- Pokémon du hameau : sprites animés (projet communautaire PMD SpriteCollab), récupérés par le robot GitHub
+   dans images/promenade/ avec leur fiche data.js. Sans ces fichiers, aucun Pokémon n’apparaît (pas d’erreur). ---------- */
+const arand=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}},apick=a=>a[Math.floor(arand()*a.length)],ashuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(arand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PROM=(typeof window!=="undefined"&&window.PROMENADE)||null,PDIR="images/promenade/",PIMG={};
+function pimg(key,an){const k=key+"-"+an;if(!PIMG[k]){const im=new Image();im.decoding="async";im.src=PDIR+k+".png";PIMG[k]=im}return PIMG[k]}
+const pmeta=(key,an)=>PROM&&PROM[key]&&PROM[key][an];
+// Qui vit où, selon la saison (le printemps vaut aussi pour l’été)
+const AMB_SEA={
+ printemps:{water:["129","129","349","72","60","118","270"],shore:["194","195","658","656","298"],land:["25","133","58","1","669","585"],air:["16","661","278","666","187","12"]},
+ automne:{water:["129","129","349","72","60","118","55"],shore:["194","195","658","46"],land:["25","133","58","585-automne","819","710"],air:["16","661","278","666","163"]},
+ hiver:{water:["129","129","349","72","118","363","131"],shore:["194","195","658","220"],land:["25","133","58","585-hiver","361","613","471","582"],air:["16","661","278","225","615"]}};
+const AMB_MAX={water:7,shore:4,land:6,air:6};
+// toujours présents (quand la saison les accueille) ; les Pokémon de saison complètent au hasard
+const AMB_BASE=new Set(["129","349","72","60","118","194","195","658","25","133","58","585","585-automne","585-hiver","16","661","278","666"]);
+const PROW={down:0,right:2,up:4,left:6},PDV={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
+let AMB=[],ambSea=null;
+// toute l’eau (étangs et rivière) pour les Pokémon aquatiques ; seules les rives de l’étang du sanctuaire pour ceux du bord de l’eau
+const AMB_Z=(()=>{const comp=[...Array(MH)].map(()=>Array(MW).fill(-1)),cs=[];let id=0;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(G[y][x]===2&&comp[y][x]<0){const st=[[x,y]],tiles=[];comp[y][x]=id;while(st.length){const [a,b]=st.pop();tiles.push([a,b]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=a+dx,Y=b+dy;if(X>=0&&Y>=0&&X<MW&&Y<MH&&G[Y][X]===2&&comp[Y][X]<0){comp[Y][X]=id;st.push([X,Y])}})}cs.push(tiles);id++}
+ const span=t=>{const xs=t.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)+1};
+ const lakes=cs.filter(t=>span(t)>=4),pond=lakes.slice().sort((a,b)=>b.length-a.length)[0]||[],pondSet=new Set(pond.map(p=>p[0]+","+p[1]));
+ return {lake:new Set(cs.flat().map(p=>p[0]+","+p[1])),pond:pondSet}})();
+const landOK=(x,y)=>x>=2&&y>=2&&x<MW-2&&y<MH-2&&!isSolid(x,y)&&[0,1,5].includes(G[y][x]);
+const nearPond=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].some(([a,b])=>AMB_Z.pond.has((x+a)+","+(y+b)));
+const ZOK={water:(x,y)=>AMB_Z.lake.has(x+","+y)&&!solid[y][x],shore:(x,y)=>landOK(x,y)&&nearPond(x,y),land:landOK};
+function ambBusy(x,y,me){if(Math.round(P.x)===x&&Math.round(P.y)===y)return true;if(P.mv&&P.tx===x&&P.ty===y)return true;
+ return AMB.some(a=>a!==me&&a.z!=="air"&&((a.tx===x&&a.ty===y)||(Math.round(a.x)===x&&Math.round(a.y)===y)))}
+// perchoirs : faîtes des toits des maisons et des stands
+let PERCH=null;
+function perches(){if(PERCH)return PERCH;PERCH=[];objs.forEach(o=>{if(!o.im||!(o.keeper||/houseI/.test(String(o.im))))return;let im;try{im=o.im()}catch(e){return}if(!im||!im.width)return;
+ const sc=o.sc||1,bx=(o.x+o.w/2)*T,by=(o.y+o.h)*T,ax=bx-(o.x*T+o.dx),ay=by-(o.y*T+o.dy);
+ PERCH.push({x:bx+(-ax+im.width/2)*sc,y:by,z:(ay-4)*sc,d:by+.5,used:null})});return PERCH}
+function ambSpawn(){const sn=season(),L=AMB_SEA[sn==="hiver"?"hiver":sn==="automne"?"automne":"printemps"];AMB=[];ambSea=sn;PERCH=null;if(!PROM)return;
+ const tiles=z=>{const out=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(ZOK[z](x,y))out.push([x,y]);return out};
+ ["water","shore","land"].forEach(z=>{const free=ashuf(tiles(z)),ok=L[z].filter(k=>pmeta(k,"walk")),keys=ok.filter(k=>AMB_BASE.has(k)).concat(ashuf(ok.filter(k=>!AMB_BASE.has(k)))).slice(0,AMB_MAX[z]);
+  keys.forEach((key,i)=>{const t=free[i];if(!t)return;AMB.push({key,z,x:t[0],y:t[1],sx:t[0],sy:t[1],tx:t[0],ty:t[1],t:1,dir:apick(["down","left","right","up"]),wait:arand()*3000,ph:arand()*6.28,sp:z==="water"?1.1:key==="25"?2.2:1.6})})});
+ (()=>{const ok=L.air.filter(k=>pmeta(k,"walk"));return ok.filter(k=>AMB_BASE.has(k)).concat(ashuf(ok.filter(k=>!AMB_BASE.has(k))))})().slice(0,AMB_MAX.air).forEach(key=>{const x=(4+arand()*(MW-8))*T,y=(4+arand()*(MH-8))*T;AMB.push({key,z:"air",x,y,h:40+arand()*30,vx:0,vy:0,st:"fly",gx:x,gy:y,gh:50,t:0,ph:arand()*6.28,perch:null})});
+ if(pmeta("143","sleep"))AMB.push({key:"143",z:"sleep",x:31,y:12})}
+// Ronflex dort au pied de l’érable, au bord de la grande allée (on ne peut pas le traverser, mais on peut lui parler)
+if(pmeta("143","sleep")&&!solid[12][30]&&!solid[12][31])add({x:30,y:12,w:2,h:1,im:null,talk:()=>say("Ronflex",["Ronflex dort profondément…","Zzz… Zzz…","Il a l’air si bien qu’on n’ose pas le réveiller."])});
+function ambUpdate(dt){if(!PROM)return;if(season()!==ambSea)ambSpawn();const now=performance.now();
+ AMB.forEach(a=>{if(a.z==="sleep")return;
+  if(a.z==="air"){const dx=a.gx-a.x,dy=a.gy-a.y,d=Math.hypot(dx,dy),pd=Math.hypot(a.x-(P.x*T+8),a.y-(P.y+1)*T);
+   if(a.st==="perch"){a.t-=dt;if(a.t<=0||pd<26){a.st="fly";if(a.perch)a.perch.used=null;a.perch=null;a.gx=(3+arand()*(MW-6))*T;a.gy=(3+arand()*(MH-6))*T;a.gh=45+arand()*35;if(pd<26)a.vy-=.02}return}
+   const sp=.045;if(d>2){a.vx+=(dx/d*sp-a.vx)*Math.min(1,dt/500);a.vy+=(dy/d*sp-a.vy)*Math.min(1,dt/500)}else{a.vx*=.9;a.vy*=.9}
+   a.x+=a.vx*dt;a.y+=a.vy*dt;a.h+=(a.gh+Math.sin(now/600+a.ph)*4-a.h)*Math.min(1,dt/700);
+   if(d<6){if(a.perch){a.st="perch";a.t=4000+arand()*8000;a.x=a.gx;a.y=a.gy;a.h=a.gh;a.vx=a.vy=0;return}
+    const ps=perches().filter(p=>!p.used);if(ps.length&&arand()<.45){const p=apick(ps);p.used=a;a.perch=p;a.gx=p.x;a.gy=p.y;a.gh=p.z}else{a.gx=(3+arand()*(MW-6))*T;a.gy=(3+arand()*(MH-6))*T;a.gh=40+arand()*40}}
+   if(Math.abs(a.vx)+Math.abs(a.vy)>.005){const an=Math.atan2(a.vy,a.vx);a.row=[2,1,0,7,6,5,4,3][((Math.round(an/(Math.PI/4))%8)+8)%8]}return}
+  if(a.t<1){a.t=Math.min(1,a.t+dt/(1000/a.sp));a.x=a.sx+(a.tx-a.sx)*a.t;a.y=a.sy+(a.ty-a.sy)*a.t;return}
+  a.wait-=dt;if(a.wait>0)return;
+  const dirs=ashuf(["down","left","right","up"]);if(arand()<.55)dirs.unshift(a.dir);
+  for(const dn of dirs){const [ddx,ddy]=PDV[dn],nx=a.x+ddx,ny=a.y+ddy;if(ZOK[a.z](nx,ny)&&!ambBusy(nx,ny,a)){a.dir=dn;a.sx=a.x;a.sy=a.y;a.tx=nx;a.ty=ny;a.t=0;break}}
+  a.wait=arand()<.25?2500+arand()*4500:arand()<.5?0:300+arand()*1600;if(a.t>=1&&arand()<.4)a.dir=apick(["down","left","right","up"])})}
+// dessine une image de l’animation (frame selon le temps), ancrée sur les pieds
+function pdraw(c,key,an,row,now,X,Y,k,opt){const m=pmeta(key,an),im=pimg(key,an);if(!m||!im.complete||!im.naturalWidth)return false;
+ const rows=Math.max(1,Math.round(im.naturalHeight/m.h)),r=Math.min(row,rows-1),tot=m.d.reduce((s,v)=>s+v,0)*1000/60;let t=(now+(opt&&opt.ph||0)*500)%tot,f=0;
+ for(;f<m.d.length-1;f++){t-=m.d[f]*1000/60;if(t<0)break}
+ const w=m.w,h=m.h,dx=Math.round(X-w/2*k),dy=Math.round(Y-m.by*k+(opt&&opt.sink||0)*k);
+ if(opt&&opt.clip!==undefined){c.save();c.beginPath();c.rect(dx-2,dy-2,w*k+4,opt.clip-dy+2);c.clip()}
+ c.drawImage(im,f*w,r*h,w,h,dx,dy,Math.round(w*k),Math.round(h*k));if(opt&&opt.clip!==undefined)c.restore();return true}
+function ambDraw(c,L,now){if(!PROM)return;
+ AMB.forEach(a=>{
+  if(a.z==="sleep"){L.push([(a.y+1)*T,1,()=>{const p=proj(a.x*T,(a.y+1)*T-2);if(!p)return;const k=p[2];c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1]-2*k,16*k,4*k,0,0,6.28);c.fill();
+    if(pdraw(c,"143","sleep",0,now,p[0],p[1],k)){const zt=(now/1400)%1;c.font="800 "+Math.round(7*k)+"px sans-serif";c.fillStyle="rgba(255,255,255,"+(1-zt)+")";c.strokeStyle="rgba(40,50,80,"+(1-zt)*.6+")";c.lineWidth=Math.max(1,k*.6);
+     const zx=p[0]+8*k+zt*6*k,zy=p[1]-30*k-zt*14*k;c.strokeText("z",zx,zy);c.fillText("z",zx,zy);c.font="800 "+Math.round(5*k)+"px sans-serif";c.strokeText("z",zx+6*k,zy-7*k);c.fillText("z",zx+6*k,zy-7*k)}}]);return}
+  if(a.z==="air"){const perched=a.st==="perch",gx=a.x,gy=a.y;
+   if(!perched)L.push([gy-1,.4,()=>{const p=proj(gx,gy);if(!p)return;const k=p[2];c.fillStyle="rgba(20,30,40,"+Math.max(.06,.2-a.h/500)+")";c.beginPath();c.ellipse(p[0],p[1],6*k,2*k,0,0,6.28);c.fill()}]);
+   L.push([perched&&a.perch?a.perch.d+1:1e9,perched?.7:9,()=>{const p=proj(gx,gy);if(!p)return;const k=p[2];pdraw(c,a.key,"walk",perched?0:(a.row||0),perched?now*.5:now,p[0],p[1]-a.h*k+(perched?0:Math.sin(now/300+a.ph)*2*k),k,{ph:a.ph})}]);return}
+  const wx=(a.x+.5)*T,wy=(a.y+.5)*T+4,mv=a.t<1;
+  L.push([wy+(a.z==="water"?-8:0),a.z==="water"?.35:1.5,()=>{const p=proj(wx,wy);if(!p)return;const k=p[2],m=pmeta(a.key,"walk");if(!m)return;
+   if(a.z==="water"){const bob=Math.sin(now/520+a.ph)*1.2,body=Math.max(6,m.by-(m.ty||0)),sink=body*.42+bob;
+    pdraw(c,a.key,"walk",PROW[a.dir],mv?now:now*.35,p[0],p[1],k,{sink,clip:p[1],ph:a.ph});
+    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=Math.max(1,k*.6);const rr=(7+Math.sin(now/400+a.ph)*1.5)*k;c.beginPath();c.ellipse(p[0],p[1],rr,rr*.3,0,0,6.28);c.stroke();return}
+   c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1],7*k,2.4*k,0,0,6.28);c.fill();
+   pdraw(c,a.key,"walk",PROW[a.dir],mv?now:0,p[0],p[1],k,{ph:a.ph})}])})}
+
 function update(dt){water+=dt;if(water>520){water=0;wt^=1}
  npcs.forEach(n=>{if(n.inside)return;if(n.walk){n.t+=dt/420;n.wd+=dt/420;const e=Math.min(1,n.t);n.fx=n.sx+(n.tx-n.sx)*e;n.fy=n.sy+(n.ty-n.sy)*e;
    if(n.t>=1){solid[n.sy][n.sx]=false;n.x=n.tx;n.y=n.ty;n.walk=false;n.fx=n.fy=undefined}return}
@@ -3359,7 +3457,7 @@ function update(dt){water+=dt;if(water>520){water=0;wt^=1}
  if(P.mv||moved){const [dx,dy]=D[P.dir];P.vx=dx*spd;P.vy=dy*spd;P.dist+=dt*spd}else{P.vx=P.vy=0}
  if(!P.mv&&!(want&&P.chain&&!bumping)){if(!want||bumping)P.chain=false}
  if(!P.mv&&!want)P.chain=false;
- fxUpdate(dt);if(!night())bfUpdate(dt);lifeUpdate(dt);valleyUpdate(dt);if(mode==="walk"&&!P.mv&&zoneOf(P.x)!==zoneNow)banner();
+ fxUpdate(dt);if(!night())bfUpdate(dt);lifeUpdate(dt);valleyUpdate(dt);ambUpdate(dt);if(mode==="walk"&&!P.mv&&zoneOf(P.x)!==zoneNow)banner();
  if(bumping&&mode==="walk"){if(!P.bump){P.bump=1;P.bt=0;P.bs=0}P.bt+=dt;if(P.bt>=P.bs*260){if(P.bs%2===0&&typeof sfx==="function")sfx("bump");P.bs++}}else if(!want)P.bump=0}
 /* Effet de vitesse : traits derrière le joueur quand il court, petits nuages de poussière à chaque foulée */
 const PFX=[];let pfxT=0,lastPh=-1;
@@ -3427,7 +3525,7 @@ function render(){const c=wg,nt=night(),[px,py]=pos();
   c.fillStyle="rgba(20,30,40,.18)";c.fillRect(X-u,Math.round(p[1])-u,u*3,u);
   c.fillStyle="#2a2433";c.fillRect(X,Y,u,u*2);c.fillStyle=b.c;if(op){c.fillRect(X-u*2,Y-u,u*2,u*2);c.fillRect(X+u,Y-u,u*2,u*2);c.fillStyle="rgba(0,0,0,.18)";c.fillRect(X-u*2,Y,u,u);c.fillRect(X+u*2,Y,u,u)}
   else{c.fillRect(X-u,Y-u,u,u*2);c.fillRect(X+u,Y-u,u,u*2)}}]));
- lifeDraw(c,L,G2,now,nt);valleyDraw(c,L,now,nt,G2);
+ lifeDraw(c,L,G2,now,nt);valleyDraw(c,L,now,nt,G2);ambDraw(c,L,now);
  npcs.forEach((n,k)=>{if(n.inside)return;const wx=n.fx!==undefined?n.fx:n.x,wy=n.fy!==undefined?n.fy:n.y,nm=HERO["npc_"+n.who]?"npc_"+n.who:n.who;
   let fr=0,bob=0;if(n.walk){const ph=Math.floor(n.wd/.42)%4,cy=CYC(nm,n.dir);fr=(cy||[1,0,2,0])[ph];bob=cy?0:ph%2}else fr=n.talking?(now%640>400?3:0):idleFr(now,k*977);
   L.push([(wy+1)*T,1,()=>chr(nm,n.dir,fr,wx*T+8,(wy+1)*T,1,bob)])});fxDraw(c,L);
@@ -3532,7 +3630,7 @@ const zoneOf=x=>ZONES.reduce((z,q)=>x>=q[0]?q[1]:z,ZONES[0][1]);
 function banner(){const b=$("w-loc");zoneNow=zoneOf(P.x);b.textContent=zoneNow+" · "+{printemps:"Printemps",automne:"Automne",hiver:"Hiver"}[season()];b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
 function enter(panelCat){show("world");wStart();if(!entered){entered=true;P.x=16;P.y=21;P.vx=P.vy=0;P.dir="up";P.mv=false;P.chain=false;const h=$("w-help");h.classList.add("show");setTimeout(()=>h.classList.remove("show"),6000)}banner();if(panelCat)openPanel(panelCat)}
 function leave(fn){iris(()=>{stop();fn()})}
-return {stallFrame,banner,reach(){const sx=16,sy=21,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(G[Y][X]===2||G[Y][X]===3||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(G[y][x]!==2&&G[y][x]!==3&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):".~W:"[v]===undefined?"?":(v===0?(FL[y][x]?"*":"."):v===1?"=":v===2?"~":"^")}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
+return {amb:()=>AMB.map(a=>({k:a.key,z:a.z,st:a.st,x:+(+a.x).toFixed(1),y:+(+a.y).toFixed(1),h:a.h})),perch:()=>perches().map(p=>[p.x,p.y,p.z]),stallFrame,banner,reach(){const sx=16,sy=21,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(G[Y][X]===2||G[Y][X]===3||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(G[y][x]!==2&&G[y][x]!==3&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):".~W:"[v]===undefined?"?":(v===0?(FL[y][x]?"*":"."):v===1?"=":v===2?"~":"^")}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
 })();
 
 /* Transition : cercle noir pixelisé qui se ferme puis se rouvre */
