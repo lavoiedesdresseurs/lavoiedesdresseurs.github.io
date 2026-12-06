@@ -2386,7 +2386,7 @@ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(x<2||x>=MW-2||y<2||y>=MH-2)G[y][x]=
 fill(15,4,17,MH-1,1);fill(7,9,28,14,1);fill(32,7,33,11,1);fill(10,20,17,20,1);fill(4,7,5,12,1);fill(4,11,7,12,1);
 fill(24,16,30,20,2);[[24,16],[30,16],[24,20],[30,20]].forEach(([x,y])=>G[y][x]=0);
 // Est : route, rivière, passerelle et Promenade des Champions
-fill(29,12,35,13,1);fill(36,2,38,MH-3,2);fill(36,12,38,13,4);fill(39,3,45,16,5);fill(39,12,39,13,5);fill(41,17,42,MH-3,1);
+fill(29,12,35,13,1);fill(36,2,38,MH-3,2);fill(36,12,38,13,4);fill(39,3,45,16,5);fill(39,12,39,13,5);fill(41,17,43,MH-3,1);
 // Vallée des Cascades : lisière, falaise boisée, lac, île, pont rouge, promenade, jardin zen
 // Ouest : falaise rocheuse et cascade qui tombe dans un bassin ; étang agrandi avec son île et son pont rouge
 fill(2,17,6,20,2);G[17][6]=0;G[20][6]=0;
@@ -2857,6 +2857,27 @@ Object.entries(GAMES).forEach(([id,g])=>{if(IMG.mat[id])add({x:g.st[0]+1,y:g.st[
 const scoresYes={q:"Tu veux voir le classement complet et tes records ?",yes:()=>leave(()=>{setAccent("#d8352a");showScores()})};
 add({x:40,y:3,w:5,h:2,im:()=>IMG.board2[Math.floor(performance.now()/260)%4],dx:-12,dy:-76,board:true,glow:[[52,56,70],[7,12,22],[97,12,22]],talk:()=>say("",["Le grand tableau du Parc.","Les meilleurs dresseurs y sont classés selon leurs Points de Parc. Chaque partie en rapporte : difficulté, séries de bonnes réponses, performance et bonus du jour."],scoresYes)});
 add({x:41,y:5,w:3,h:1,im:()=>IMG.podium,dx:-6,dy:-16,podium:true,talk:()=>say("",["Le podium des champions du Parc.","Les trois meilleurs dresseurs y ont leur nom gravé."],scoresYes)});
+// ---------- Le portail de téléportation (en bas de la Promenade des Champions) et sa gardienne ----------
+IMG.warp=[0,1,2,3,4,5,6,7].map(f=>{const W=50,H=32,t=mk(W,H),c=t.getContext("2d"),cx=25,cy=16,R=24;
+ // socle de pierre en anneau
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x+.5-cx)/R,dy=(y+.5-cy)/(R*.72),d=Math.hypot(dx,dy);if(d>1)continue;
+  if(d>.78)px(c,x,y,d>.94?"#4a4658":dy<0?"#a49cb8":"#7a7290");
+  else{const g=d/.78;px(c,x,y,g<.35?"#e8f6ff":g<.6?"#8fd8ff":g<.82?"#6a7cf0":"#4a2ea8")}}
+ // runes qui tournent sur l’anneau
+ for(let k=0;k<12;k++){const a=k/12*6.283+f/8*6.283/12,x=Math.round(cx+Math.cos(a)*R*.87-.5),y=Math.round(cy+Math.sin(a)*R*.72*.87-.5);px(c,x,y,k%2?"#ffe27a":"#b8f0ff")}
+ // étoile au centre qui pulse
+ const s=1+(f%4<2?1:0);c.fillStyle="#ffffff";c.fillRect(cx-s,cy,s*2,1);c.fillRect(cx-1,cy-s+1,2,s*2-1);
+ return t});
+IMG.warpFx=[0,1,2,3,4,5,6,7].map(f=>{const W=58,H=46,t=mk(W,H),c=t.getContext("2d");
+ // petites lumières qui montent du portail
+ for(let k=0;k<10;k++){const y=H-6-((f*3+k*7)%36),x=9+((k*11+f)%40),a=y/H;c.fillStyle=k%2?"rgba(184,240,255,"+(.35+a*.6)+")":"rgba(255,226,122,"+(.3+a*.6)+")";c.fillRect(x,y,1,k%3?1:2)}
+ // deux cristaux qui flottent de chaque côté
+ [[2,0],[53,4]].forEach(([x,o])=>{const y=14+Math.round(Math.sin((f+o)/8*6.283)*2);px(c,x+1,y,"#e8f6ff");c.fillStyle="#8fd8ff";c.fillRect(x,y+1,3,3);c.fillStyle="#5a3cc8";c.fillRect(x+1,y+4,1,2);px(c,x,y+1,"#ffffff")});
+ return t});
+add({x:41,y:20,w:3,h:2,solid:false,mat:1,im:()=>IMG.warp[Math.floor(performance.now()/140)%8],dx:-1,dy:-6,glow:[[25,16,56]]});
+add({x:41,y:21,w:3,h:1,solid:false,im:()=>IMG.warpFx[Math.floor(performance.now()/120)%8],dx:-5,dy:-34});
+HERO.npc_celeste=JSON.parse(JSON.stringify(HERO.npc_hana));Object.assign(HERO.npc_celeste.p,{h:"#d9d2ff",H:"#a89ae0",l:"#f4f0ff",v:"#ffffff",i:"#6a4ae0",I:"#43289a",k:"#2a1d5c",K:"#1a1240",x:"#2a1d5c",X:"#1a1240",y:"#2a1d5c",Y:"#1a1240",w:"#ffd66b",W:"#c9a040"});
+if(!solid[20][44])npcs.push({x:44,y:20,dir:"left",who:"celeste",name:"Céleste",home:"left",talk:()=>say("Céleste",["Bonjour, dresseur. Je suis Céleste, la gardienne du portail.","Ce cercle de lumière peut t’emmener très loin d’ici, là où d’autres dresseurs t’attendent pour s’affronter…","Mais le portail dort encore. Reviens bientôt : je t’y ferai passer dès qu’il sera prêt."])});
 [[39,4],[45,4]].forEach(([x,y],k)=>add({x,y,w:1,h:1,im:()=>IMG.brazier[(Math.floor(performance.now()/140)+k)%4],dx:0,dy:-18,glow:[[8,6,30]]}));
 [[39,8,0],[45,8,1],[39,15,2],[45,15,3]].forEach(([x,y,col])=>add({x,y,w:1,h:1,im:()=>IMG.banner[Math.floor(performance.now()/240+col)%4][col],dx:-1,dy:-34}));
 add({x:36,y:11,w:3,h:1,im:()=>IMG.rail,dx:-1,dy:0,solid:false});add({x:36,y:13.25,w:3,h:1,im:()=>IMG.rail,dx:-1,dy:-4,solid:false});
@@ -2864,7 +2885,7 @@ add({x:36,y:11,w:3,h:1,im:()=>IMG.rail,dx:-1,dy:0,solid:false});add({x:36,y:13.2
 add({x:29,y:11,w:1,h:1,im:()=>IMG.signpost,dx:-7,dy:-10,talk:()=>say("",["→ Promenade des Champions","Traverse la passerelle pour rejoindre le grand tableau des scores."])});
 [[40,14],[43,14]].forEach(([x,y])=>add({x,y,w:2,h:1,im:()=>IMG.bench,dx:0,dy:-2,talk:()=>say("",["Un banc face au tableau des champions. On y rêve de voir son nom tout en haut."])}));
 [[39,16],[45,16],[45,11]].forEach(([x,y])=>{if(!solid[y][x])add({x,y,w:1,h:1,im:()=>IMG.pot,dx:1,dy:-4})});
-[[38,17],[43,18]].forEach(([x,y])=>{if(G[y][x]===0&&G[y][x+1]===0)add({x,y,w:2,h:2,im:()=>IMG.tree,dx:-5,dy:-14,tree:1})});
+[[38,17],[44,18]].forEach(([x,y])=>{if(G[y][x]===0&&G[y][x+1]===0)add({x,y,w:2,h:2,im:()=>IMG.tree,dx:-5,dy:-14,tree:1})});
 // Fontaine du festival
 add({x:14,y:11,w:5,h:2,im:()=>IMG.fountain[Math.floor(performance.now()/120)%8],dx:-4,dy:-38,glow:[[44,40,40]].concat(FLED.map(([x,y])=>[x,y,9])),talk:()=>say("",["La fontaine du festival.","On dit qu’un vœu murmuré ici aide à battre son record."])});
 npcs.push({x:44,y:9,dir:"left",who:"sora",name:"Sora",home:"left",talk:()=>say("Sora",["Bienvenue sur la Promenade des Champions !","Ton nom apparaîtra sur le grand tableau dès que tu auras gagné des Points de Parc avec un compte."])});
@@ -3042,7 +3063,7 @@ add({x:27,y:17,w:2,h:1,sc:.8,im:()=>IMG.shrine,dx:-1,dy:-22,talk:()=>say("",["Un
 // bambous près de la rivière
 [[35,2],[34,8]].forEach(([x,y],k)=>{if(G[y]&&G[y][x]===0&&!solid[y][x])add({x,y,w:1,h:1,im:()=>IMG.bamboo[(Math.floor(performance.now()/500)+k)%3],dx:-7,dy:-56})});
 // jardin au sud de la Promenade des Champions
-[[39,18,1],[44,20,0]].forEach(([x,y,k])=>add({x,y,w:1,h:1,im:()=>IMG.hydra[k],dx:-3,dy:-2}));
+[[39,18,1],[45,21,0]].forEach(([x,y,k])=>add({x,y,w:1,h:1,im:()=>IMG.hydra[k],dx:-3,dy:-2}));
 /* ---------- Le hameau s’anime : décors supplémentaires et nombreux habitants ---------- */
 IMG.well=(()=>{const t=mk(34,44),c=t.getContext("2d");box(c,6,14,3,22,RAMP.wood);box(c,25,14,3,22,RAMP.wood);
  for(let y=4;y<14;y++){const ins=Math.round((14-y)*.9);for(let x=2+ins;x<32-ins;x++)px(c,x,y,(y-4)%3===2?"#7a1f14":(x+y)%4===0?"#e0583a":"#b8321f")}c.fillStyle="#5a1a12";c.fillRect(1,13,32,2);
@@ -3071,7 +3092,7 @@ addFree({x:4,y:15,w:3,h:1,solid:false,im:()=>IMG.laundry[Math.floor(performance.
 [[31,15],[20,21],[44,16]].forEach(([x,y])=>addFree({x,y,w:2,h:2,im:()=>IMG.maple,dx:-5,dy:-14,tree:1}));
 addFree({x:22,y:18,w:2,h:2,im:()=>IMG.willow[Math.floor(performance.now()/600)%3],dx:-8,dy:-28,leaf:1});
 addFree({x:43,y:28,w:2,h:2,im:()=>IMG.willow[(Math.floor(performance.now()/600)+2)%3],dx:-8,dy:-28,leaf:1});
-[[40,20],[43,24],[40,32]].forEach(([x,y])=>addFree({x,y,w:1,h:1,im:()=>IMG.lant[night()?1:0],dx:0,dy:-13,glow:[[8,10,40]]}));
+[[39,20],[43,24],[40,32]].forEach(([x,y])=>addFree({x,y,w:1,h:1,im:()=>IMG.lant[night()?1:0],dx:0,dy:-13,glow:[[8,10,40]]}));
 // habitants : apparences variées (mêmes gabarits soignés que les autres personnages)
 const npcClone=(base,id,over)=>{HERO["npc_"+id]=JSON.parse(JSON.stringify(HERO["npc_"+base]));Object.assign(HERO["npc_"+id].p,over)};
 npcClone("yuki","lina",{h:"#f08ab8",H:"#c0568a",l:"#ffc0dc",w:"#1f9e8c",W:"#137366",g:"#4cc4b2",i:"#ffffff",I:"#c8ccd8",z:"#1f9e8c",E:"#2f6fd6"});
@@ -3351,53 +3372,55 @@ const arand=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/429496
 const PROM=(typeof window!=="undefined"&&window.PROMENADE)||null,PDIR="images/promenade/",PIMG={};
 function pimg(key,an){const k=key+"-"+an;if(!PIMG[k]){const im=new Image();im.decoding="async";im.src=PDIR+k+".png";PIMG[k]=im}return PIMG[k]}
 const pmeta=(key,an)=>PROM&&PROM[key]&&PROM[key][an];
-// Qui vit où, selon la saison (le printemps vaut aussi pour l’été)
+// Qui vit où, selon la saison (le printemps vaut aussi pour l’été). Plus de Pokémon volants : tout le monde reste au sol ou dans l’eau.
 const AMB_SEA={
- printemps:{water:["129","129","349","72","60","118","270"],shore:["194","195","658","656","298"],land:["25","133","58","1","669","585"],air:["16","661","278","666","187","12"]},
- automne:{water:["129","129","349","72","60","118","55"],shore:["194","195","658","46"],land:["25","133","58","585-automne","819","710"],air:["16","661","278","666","163"]},
- hiver:{water:["129","129","349","72","118","363","131"],shore:["194","195","658","220"],land:["25","133","58","585-hiver","361","613","471","582"],air:["16","661","278","225","615"]}};
-const AMB_MAX={water:7,shore:4,land:6,air:6};
+ printemps:{water:["129","129","129","349","349","72","60","118","350","270"],shore:["194","195","658","656","298"],land:["25","133","58","585","1","152"]},
+ automne:{water:["129","129","129","349","349","72","60","118","350","55"],shore:["194","195","658","46"],land:["25","133","58","585-automne","819","710"]},
+ hiver:{water:["129","129","129","349","349","72","118","350","363","131"],shore:["194","195","658","220"],land:["25","133","58","585-hiver","361","613","471","712"]}};
+const AMB_MAX={water:16,shore:4,land:11};
 // toujours présents (quand la saison les accueille) ; les Pokémon de saison complètent au hasard
-const AMB_BASE=new Set(["129","349","72","60","118","194","195","658","25","133","58","585","585-automne","585-hiver","16","661","278","666"]);
+const AMB_BASE=new Set(["194","195","658","25","133","58","585","585-automne","585-hiver"]);
+// taille : les Pokémon sont dessinés bien plus petits, sauf Ronflex, Amphinobi et Milobellus
+const PSC=k=>({"143":1,"658":1,"350":1}[k]||.5);
 const PROW={down:0,right:2,up:4,left:6},PDV={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
 let AMB=[],ambSea=null;
-// toute l’eau (étangs et rivière) pour les Pokémon aquatiques ; seules les rives de l’étang du sanctuaire pour ceux du bord de l’eau
+// toute l’eau (les deux étangs, la rivière du haut et celle du bas) ; seules les rives de l’étang du sanctuaire pour ceux du bord de l’eau
 const AMB_Z=(()=>{const comp=[...Array(MH)].map(()=>Array(MW).fill(-1)),cs=[];let id=0;
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(G[y][x]===2&&comp[y][x]<0){const st=[[x,y]],tiles=[];comp[y][x]=id;while(st.length){const [a,b]=st.pop();tiles.push([a,b]);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const X=a+dx,Y=b+dy;if(X>=0&&Y>=0&&X<MW&&Y<MH&&G[Y][X]===2&&comp[Y][X]<0){comp[Y][X]=id;st.push([X,Y])}})}cs.push(tiles);id++}
  const span=t=>{const xs=t.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)+1};
  const lakes=cs.filter(t=>span(t)>=4),pond=lakes.slice().sort((a,b)=>b.length-a.length)[0]||[],pondSet=new Set(pond.map(p=>p[0]+","+p[1]));
- return {lake:new Set(cs.flat().map(p=>p[0]+","+p[1])),pond:pondSet}})();
+ return {comps:cs,comp,pond:pondSet}})();
 const landOK=(x,y)=>x>=2&&y>=2&&x<MW-2&&y<MH-2&&!isSolid(x,y)&&[0,1,5].includes(G[y][x]);
 const nearPond=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].some(([a,b])=>AMB_Z.pond.has((x+a)+","+(y+b)));
-const ZOK={water:(x,y)=>AMB_Z.lake.has(x+","+y)&&!solid[y][x],shore:(x,y)=>landOK(x,y)&&nearPond(x,y),land:landOK};
+// chaque Pokémon garde son coin : il se promène autour de son point de départ (rayon), ce qui les répartit partout dans le hameau
+const AOK=(a,x,y)=>{if(a.z==="water")return x>=0&&y>=0&&x<MW&&y<MH&&AMB_Z.comp[y][x]===a.comp&&!solid[y][x];
+ if(a.z==="shore")return landOK(x,y)&&nearPond(x,y);return landOK(x,y)&&Math.abs(x-a.hx)+Math.abs(y-a.hy)<=6};
 function ambBusy(x,y,me){if(Math.round(P.x)===x&&Math.round(P.y)===y)return true;if(P.mv&&P.tx===x&&P.ty===y)return true;
- return AMB.some(a=>a!==me&&a.z!=="air"&&((a.tx===x&&a.ty===y)||(Math.round(a.x)===x&&Math.round(a.y)===y)))}
-// perchoirs : faîtes des toits des maisons et des stands
-let PERCH=null;
-function perches(){if(PERCH)return PERCH;PERCH=[];objs.forEach(o=>{if(!o.im||!(o.keeper||/houseI/.test(String(o.im))))return;let im;try{im=o.im()}catch(e){return}if(!im||!im.width)return;
- const sc=o.sc||1,bx=(o.x+o.w/2)*T,by=(o.y+o.h)*T,ax=bx-(o.x*T+o.dx),ay=by-(o.y*T+o.dy);
- PERCH.push({x:bx+(-ax+im.width/2)*sc,y:by,z:(ay-4)*sc,d:by+.5,used:null})});return PERCH}
-function ambSpawn(){const sn=season(),L=AMB_SEA[sn==="hiver"?"hiver":sn==="automne"?"automne":"printemps"];AMB=[];ambSea=sn;PERCH=null;if(!PROM)return;
- const tiles=z=>{const out=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(ZOK[z](x,y))out.push([x,y]);return out};
- ["water","shore","land"].forEach(z=>{const free=ashuf(tiles(z)),ok=L[z].filter(k=>pmeta(k,"walk")),keys=ok.filter(k=>AMB_BASE.has(k)).concat(ashuf(ok.filter(k=>!AMB_BASE.has(k)))).slice(0,AMB_MAX[z]);
-  keys.forEach((key,i)=>{const t=free[i];if(!t)return;AMB.push({key,z,x:t[0],y:t[1],sx:t[0],sy:t[1],tx:t[0],ty:t[1],t:1,dir:apick(["down","left","right","up"]),wait:arand()*3000,ph:arand()*6.28,sp:z==="water"?1.1:key==="25"?2.2:1.6})})});
- (()=>{const ok=L.air.filter(k=>pmeta(k,"walk"));return ok.filter(k=>AMB_BASE.has(k)).concat(ashuf(ok.filter(k=>!AMB_BASE.has(k))))})().slice(0,AMB_MAX.air).forEach(key=>{const x=(4+arand()*(MW-8))*T,y=(4+arand()*(MH-8))*T;AMB.push({key,z:"air",x,y,h:40+arand()*30,vx:0,vy:0,st:"fly",gx:x,gy:y,gh:50,t:0,ph:arand()*6.28,perch:null})});
+ return AMB.some(a=>a!==me&&((a.tx===x&&a.ty===y)||(Math.round(a.x)===x&&Math.round(a.y)===y)))}
+// tirage « bien réparti » : chaque nouvelle place est la plus éloignée possible de celles déjà prises
+function spread(cands,n,taken){const out=[],all=taken.slice();for(let i=0;i<n&&cands.length;i++){let best=null,bd=-1;
+ for(let s=0;s<60;s++){const c=apick(cands);const d=all.length?Math.min(...all.map(t=>Math.abs(t[0]-c[0])+Math.abs(t[1]-c[1]))):arand();if(d>bd){bd=d;best=c}}
+ out.push(best);all.push(best);cands=cands.filter(c=>c!==best)}return out}
+function ambSpawn(){const sn=season(),L=AMB_SEA[sn==="hiver"?"hiver":sn==="automne"?"automne":"printemps"];AMB=[];ambSea=sn;if(!PROM)return;
+ const mk1=(key,z,t,extra)=>AMB.push(Object.assign({key,z,x:t[0],y:t[1],sx:t[0],sy:t[1],tx:t[0],ty:t[1],hx:t[0],hy:t[1],t:1,dir:apick(["down","left","right","up"]),wait:arand()*3000,ph:arand()*6.28,sp:z==="water"?1.1:key==="25"?2.2:1.6},extra||{}));
+ // eau : chaque plan d’eau reçoit sa part (au moins 2), doublons permis (plusieurs Magicarpe, Barpau…)
+ const wl=L.water.filter(k=>pmeta(k,"walk"));if(wl.length){const tot=AMB_Z.comps.reduce((s,c)=>s+c.length,0);
+  AMB_Z.comps.forEach((c,ci)=>{const n=Math.max(2,Math.round(AMB_MAX.water*c.length/tot)),free=c.filter(([x,y])=>!solid[y][x]);
+   spread(free,n,[]).forEach(t=>mk1(apick(wl),"water",t,{comp:ci}))})}
+ const sl=L.shore.filter(k=>pmeta(k,"walk")),sk=sl.filter(k=>AMB_BASE.has(k)).concat(ashuf(sl.filter(k=>!AMB_BASE.has(k)))).slice(0,AMB_MAX.shore),st=[];
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landOK(x,y)&&nearPond(x,y))st.push([x,y]);spread(st,sk.length,[]).forEach((t,i)=>mk1(sk[i],"shore",t));
+ const ll=L.land.filter(k=>pmeta(k,"walk"));if(ll.length){const base=ll.filter(k=>AMB_BASE.has(k)),keys=base.concat(Array.from({length:Math.max(0,AMB_MAX.land-base.length)},(_,i)=>{const ex=ll.filter(k=>!AMB_BASE.has(k));return ex.length?ex[i%ex.length]:apick(ll)}));
+  const lt=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landOK(x,y)&&!nearPond(x,y))lt.push([x,y]);
+  spread(lt,keys.length,[[31,12]]).forEach((t,i)=>mk1(keys[i],"land",t))}
  if(pmeta("143","sleep"))AMB.push({key:"143",z:"sleep",x:31,y:12})}
 // Ronflex dort au pied de l’érable, au bord de la grande allée (on ne peut pas le traverser, mais on peut lui parler)
 if(pmeta("143","sleep")&&!solid[12][30]&&!solid[12][31])add({x:30,y:12,w:2,h:1,im:null,talk:()=>say("Ronflex",["Ronflex dort profondément…","Zzz… Zzz…","Il a l’air si bien qu’on n’ose pas le réveiller."])});
-function ambUpdate(dt){if(!PROM)return;if(season()!==ambSea)ambSpawn();const now=performance.now();
+function ambUpdate(dt){if(!PROM)return;if(season()!==ambSea)ambSpawn();
  AMB.forEach(a=>{if(a.z==="sleep")return;
-  if(a.z==="air"){const dx=a.gx-a.x,dy=a.gy-a.y,d=Math.hypot(dx,dy),pd=Math.hypot(a.x-(P.x*T+8),a.y-(P.y+1)*T);
-   if(a.st==="perch"){a.t-=dt;if(a.t<=0||pd<26){a.st="fly";if(a.perch)a.perch.used=null;a.perch=null;a.gx=(3+arand()*(MW-6))*T;a.gy=(3+arand()*(MH-6))*T;a.gh=45+arand()*35;if(pd<26)a.vy-=.02}return}
-   const sp=.045;if(d>2){a.vx+=(dx/d*sp-a.vx)*Math.min(1,dt/500);a.vy+=(dy/d*sp-a.vy)*Math.min(1,dt/500)}else{a.vx*=.9;a.vy*=.9}
-   a.x+=a.vx*dt;a.y+=a.vy*dt;a.h+=(a.gh+Math.sin(now/600+a.ph)*4-a.h)*Math.min(1,dt/700);
-   if(d<6){if(a.perch){a.st="perch";a.t=4000+arand()*8000;a.x=a.gx;a.y=a.gy;a.h=a.gh;a.vx=a.vy=0;return}
-    const ps=perches().filter(p=>!p.used);if(ps.length&&arand()<.45){const p=apick(ps);p.used=a;a.perch=p;a.gx=p.x;a.gy=p.y;a.gh=p.z}else{a.gx=(3+arand()*(MW-6))*T;a.gy=(3+arand()*(MH-6))*T;a.gh=40+arand()*40}}
-   if(Math.abs(a.vx)+Math.abs(a.vy)>.005){const an=Math.atan2(a.vy,a.vx);a.row=[2,1,0,7,6,5,4,3][((Math.round(an/(Math.PI/4))%8)+8)%8]}return}
   if(a.t<1){a.t=Math.min(1,a.t+dt/(1000/a.sp));a.x=a.sx+(a.tx-a.sx)*a.t;a.y=a.sy+(a.ty-a.sy)*a.t;return}
   a.wait-=dt;if(a.wait>0)return;
   const dirs=ashuf(["down","left","right","up"]);if(arand()<.55)dirs.unshift(a.dir);
-  for(const dn of dirs){const [ddx,ddy]=PDV[dn],nx=a.x+ddx,ny=a.y+ddy;if(ZOK[a.z](nx,ny)&&!ambBusy(nx,ny,a)){a.dir=dn;a.sx=a.x;a.sy=a.y;a.tx=nx;a.ty=ny;a.t=0;break}}
+  for(const dn of dirs){const [ddx,ddy]=PDV[dn],nx=a.x+ddx,ny=a.y+ddy;if(AOK(a,nx,ny)&&!ambBusy(nx,ny,a)){a.dir=dn;a.sx=a.x;a.sy=a.y;a.tx=nx;a.ty=ny;a.t=0;break}}
   a.wait=arand()<.25?2500+arand()*4500:arand()<.5?0:300+arand()*1600;if(a.t>=1&&arand()<.4)a.dir=apick(["down","left","right","up"])})}
 // dessine une image de l’animation (frame selon le temps), ancrée sur les pieds
 function pdraw(c,key,an,row,now,X,Y,k,opt){const m=pmeta(key,an),im=pimg(key,an);if(!m||!im.complete||!im.naturalWidth)return false;
@@ -3411,15 +3434,12 @@ function ambDraw(c,L,now){if(!PROM)return;
   if(a.z==="sleep"){L.push([(a.y+1)*T,1,()=>{const p=proj(a.x*T,(a.y+1)*T-2);if(!p)return;const k=p[2];c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1]-2*k,16*k,4*k,0,0,6.28);c.fill();
     if(pdraw(c,"143","sleep",0,now,p[0],p[1],k)){const zt=(now/1400)%1;c.font="800 "+Math.round(7*k)+"px sans-serif";c.fillStyle="rgba(255,255,255,"+(1-zt)+")";c.strokeStyle="rgba(40,50,80,"+(1-zt)*.6+")";c.lineWidth=Math.max(1,k*.6);
      const zx=p[0]+8*k+zt*6*k,zy=p[1]-30*k-zt*14*k;c.strokeText("z",zx,zy);c.fillText("z",zx,zy);c.font="800 "+Math.round(5*k)+"px sans-serif";c.strokeText("z",zx+6*k,zy-7*k);c.fillText("z",zx+6*k,zy-7*k)}}]);return}
-  if(a.z==="air"){const perched=a.st==="perch",gx=a.x,gy=a.y;
-   if(!perched)L.push([gy-1,.4,()=>{const p=proj(gx,gy);if(!p)return;const k=p[2];c.fillStyle="rgba(20,30,40,"+Math.max(.06,.2-a.h/500)+")";c.beginPath();c.ellipse(p[0],p[1],6*k,2*k,0,0,6.28);c.fill()}]);
-   L.push([perched&&a.perch?a.perch.d+1:1e9,perched?.7:9,()=>{const p=proj(gx,gy);if(!p)return;const k=p[2];pdraw(c,a.key,"walk",perched?0:(a.row||0),perched?now*.5:now,p[0],p[1]-a.h*k+(perched?0:Math.sin(now/300+a.ph)*2*k),k,{ph:a.ph})}]);return}
-  const wx=(a.x+.5)*T,wy=(a.y+.5)*T+4,mv=a.t<1;
-  L.push([wy+(a.z==="water"?-8:0),a.z==="water"?.35:1.5,()=>{const p=proj(wx,wy);if(!p)return;const k=p[2],m=pmeta(a.key,"walk");if(!m)return;
+  const wx=(a.x+.5)*T,wy=(a.y+.5)*T+4,mv=a.t<1,s=PSC(a.key);
+  L.push([wy+(a.z==="water"?-8:0),a.z==="water"?.35:1.5,()=>{const p=proj(wx,wy);if(!p)return;const k=p[2]*s,m=pmeta(a.key,"walk");if(!m)return;
    if(a.z==="water"){const bob=Math.sin(now/520+a.ph)*1.2,body=Math.max(6,m.by-(m.ty||0)),sink=body*.42+bob;
     pdraw(c,a.key,"walk",PROW[a.dir],mv?now:now*.35,p[0],p[1],k,{sink,clip:p[1],ph:a.ph});
-    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=Math.max(1,k*.6);const rr=(7+Math.sin(now/400+a.ph)*1.5)*k;c.beginPath();c.ellipse(p[0],p[1],rr,rr*.3,0,0,6.28);c.stroke();return}
-   c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1],7*k,2.4*k,0,0,6.28);c.fill();
+    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=Math.max(1,p[2]*.5);const rr=(Math.max(8,m.w*.35)+Math.sin(now/400+a.ph)*1.5)*k;c.beginPath();c.ellipse(p[0],p[1],rr,rr*.3,0,0,6.28);c.stroke();return}
+   c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1],Math.max(8,m.w*.3)*k,Math.max(3,m.w*.1)*k,0,0,6.28);c.fill();
    pdraw(c,a.key,"walk",PROW[a.dir],mv?now:0,p[0],p[1],k,{ph:a.ph})}])})}
 
 function update(dt){water+=dt;if(water>520){water=0;wt^=1}
@@ -3630,7 +3650,7 @@ const zoneOf=x=>ZONES.reduce((z,q)=>x>=q[0]?q[1]:z,ZONES[0][1]);
 function banner(){const b=$("w-loc");zoneNow=zoneOf(P.x);b.textContent=zoneNow+" · "+{printemps:"Printemps",automne:"Automne",hiver:"Hiver"}[season()];b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
 function enter(panelCat){show("world");wStart();if(!entered){entered=true;P.x=16;P.y=21;P.vx=P.vy=0;P.dir="up";P.mv=false;P.chain=false;const h=$("w-help");h.classList.add("show");setTimeout(()=>h.classList.remove("show"),6000)}banner();if(panelCat)openPanel(panelCat)}
 function leave(fn){iris(()=>{stop();fn()})}
-return {amb:()=>AMB.map(a=>({k:a.key,z:a.z,st:a.st,x:+(+a.x).toFixed(1),y:+(+a.y).toFixed(1),h:a.h})),perch:()=>perches().map(p=>[p.x,p.y,p.z]),stallFrame,banner,reach(){const sx=16,sy=21,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(G[Y][X]===2||G[Y][X]===3||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(G[y][x]!==2&&G[y][x]!==3&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):".~W:"[v]===undefined?"?":(v===0?(FL[y][x]?"*":"."):v===1?"=":v===2?"~":"^")}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
+return {amb:()=>AMB.map(a=>({k:a.key,z:a.z,x:+(+a.x).toFixed(1),y:+(+a.y).toFixed(1)})),stallFrame,banner,reach(){const sx=16,sy=21,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(G[Y][X]===2||G[Y][X]===3||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(G[y][x]!==2&&G[y][x]!==3&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):".~W:"[v]===undefined?"?":(v===0?(FL[y][x]?"*":"."):v===1?"=":v===2?"~":"^")}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
 })();
 
 /* Transition : cercle noir pixelisé qui se ferme puis se rouvre */
