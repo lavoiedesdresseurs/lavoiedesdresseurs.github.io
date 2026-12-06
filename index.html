@@ -6,14 +6,14 @@
 <title>La Voie des Dresseurs</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
 <style>
-:root{--ink:#14224a;--mute:#4a5578;--card:rgba(255,255,255,.88);--line:rgba(20,34,74,.18);--ok:#17703f;--okbg:#d9f3e3;--ko:#b3261e;--kobg:#fbe0dd;
+:root{--signbg:rgba(255,255,255,.55);--signc:#c8322a;--ink:#14224a;--mute:#4a5578;--card:rgba(255,255,255,.88);--line:rgba(20,34,74,.18);--ok:#17703f;--okbg:#d9f3e3;--ko:#b3261e;--kobg:#fbe0dd;
 --sky:linear-gradient(#7cc6ff,#cfeaff 55%,#fff1cf);--stars:none;--clouds:radial-gradient(ellipse 240px 55px at 18% 16%,rgba(255,255,255,.9),transparent),radial-gradient(ellipse 300px 65px at 78% 28%,rgba(255,255,255,.8),transparent),radial-gradient(ellipse 200px 45px at 48% 8%,rgba(255,255,255,.7),transparent);
 --h1:#79c96b;--h2:#4fae5c;--accent:#d8352a;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f2f0ff;--mute:#b6b9dd;--card:rgba(24,28,72,.82);--line:rgba(190,195,255,.22);--ok:#6fe0a0;--okbg:#17382f;--ko:#ff9b92;--kobg:#472634;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--signbg:rgba(14,18,52,.62);--signc:#ff8a7a;--ink:#f2f0ff;--mute:#b6b9dd;--card:rgba(24,28,72,.82);--line:rgba(190,195,255,.22);--ok:#6fe0a0;--okbg:#17382f;--ko:#ff9b92;--kobg:#472634;
 --sky:linear-gradient(#070b26,#1a1553 65%,#4a1a48);--stars:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#ffe9b0,transparent),radial-gradient(1px 1px at 130px 170px,#cfd6ff,transparent);--clouds:radial-gradient(ellipse 500px 260px at 85% 100%,rgba(239,90,78,.35),transparent);
 --h1:#1b3158;--h2:#12234a;color-scheme:dark}}
-:root[data-theme="dark"]{--ink:#f2f0ff;--mute:#b6b9dd;--card:rgba(24,28,72,.82);--line:rgba(190,195,255,.22);--ok:#6fe0a0;--okbg:#17382f;--ko:#ff9b92;--kobg:#472634;
+:root[data-theme="dark"]{--signbg:rgba(14,18,52,.62);--signc:#ff8a7a;--ink:#f2f0ff;--mute:#b6b9dd;--card:rgba(24,28,72,.82);--line:rgba(190,195,255,.22);--ok:#6fe0a0;--okbg:#17382f;--ko:#ff9b92;--kobg:#472634;
 --sky:linear-gradient(#070b26,#1a1553 65%,#4a1a48);--stars:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#ffe9b0,transparent),radial-gradient(1px 1px at 130px 170px,#cfd6ff,transparent);--clouds:radial-gradient(ellipse 500px 260px at 85% 100%,rgba(239,90,78,.35),transparent);
 --h1:#1b3158;--h2:#12234a;color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
@@ -71,11 +71,14 @@ body[data-s="home"] .brand{visibility:hidden}
 #s-home{min-height:calc(100vh - 170px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px;padding:0}
 #s-home h1{font-size:clamp(2.4rem,11vw,6.4rem);margin:0;padding:0 56px;text-wrap:balance}
 .play{font-size:1.5rem;padding:18px 60px}
+#s-home .sign{margin:-12px 0 0;padding:5px 16px;border-radius:999px;background:var(--signbg);backdrop-filter:blur(2px);font-size:clamp(1rem,1.5vw,1.3rem);font-weight:600;font-style:italic;letter-spacing:.03em;color:var(--ink);}
+#s-home .sign b{font-style:normal;font-weight:800;letter-spacing:.05em;color:var(--ink)}
 #s-home .hint{font-size:.9rem;margin:0;color:var(--ink);opacity:.75;max-width:none}
 .gear{order:-1;width:46px;height:46px;padding:0;display:grid;place-items:center}
 #modal{position:fixed;inset:0;z-index:10;background:rgba(5,8,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .mbox{width:100%;max-width:420px;max-height:88vh;overflow:auto;backdrop-filter:blur(16px)}
 .set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:2px solid var(--line);font-weight:700}
+@media (max-height:820px){.set{padding:7px 0}.mbox{max-height:95vh}}
 .set input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 .set input[type=range]{width:150px;accent-color:var(--accent)}
 .set select{font:inherit;color:#14224a;background:#fffdf6;border:2px solid var(--line);border-radius:10px;padding:6px 10px}
@@ -112,17 +115,17 @@ footer nav{margin-bottom:4px;font-size:.85rem}
 .legal h3{font-size:1.1rem;margin:22px 0 6px}
 .legal p{color:var(--ink);opacity:.92}
 .legal .upd{font-size:.88rem;opacity:.7}
-.menu{display:grid;gap:14px}
-.mtitle{text-align:center;font-size:clamp(2.6rem,11vw,4.5rem);margin:0 0 26px}
+
+
 .mcard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center;text-align:left;color:var(--ink);background:var(--card);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:20px;padding:20px;backdrop-filter:blur(8px);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
 .mcard:hover{border-color:var(--c)}
 .mcard:active{transform:translate(3px,3px);box-shadow:3px 3px 0 rgba(0,0,0,.35)}
 .mcard b{font-size:1.4rem;font-weight:800}
 .mcard>span:last-child{grid-column:2;color:var(--mute);font-size:.95rem}
-.mi{grid-row:span 2;width:56px;height:56px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem}
-.mi.big{width:72px;height:72px;font-size:1.5rem;margin:0 auto 14px;border-radius:20px}
-.soon{text-align:center}
-.soon p{color:var(--ink)}
+
+
+
+
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .sum div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;backdrop-filter:blur(8px)}
 .sum b{display:block;font-size:1.6rem;font-weight:800}
@@ -206,8 +209,8 @@ html.noanim .reveal.gold,html.noanim .reveal.gold .gain,html.noanim .reveal.gold
 .answer .fb{margin:0;min-height:0;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;backdrop-filter:blur(8px)}
 .answer .fb:empty{display:none}
 .answer .next{margin:0;font-size:1.15rem;padding:15px 34px}
-#s-cats>h2{text-align:center;font-size:clamp(1.8rem,7vw,2.4rem);font-weight:800;margin:6px 0 22px}
-#s-cats .grid{grid-template-columns:1fr;max-width:560px;margin:0 auto}
+
+
 .cat{text-align:center!important;border-left-width:2px!important;border-top:8px solid var(--c)!important;padding:26px 22px!important}
 .cat>b{display:inline-block!important;font-size:clamp(1.7rem,7.5vw,2.4rem)!important;font-weight:800;color:#fff;background:var(--c);padding:10px 24px;border-radius:16px;border:3px solid #fff;box-shadow:4px 4px 0 rgba(0,0,0,.3);transform:rotate(-1.5deg);margin:0 0 16px!important;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
 .cat em{font-size:1rem!important}
@@ -258,6 +261,10 @@ html.noanim .clues li.new{animation:none}
 .cat small{display:block;color:var(--mute);font-size:.85rem;margin-top:6px;font-weight:700}
 #s-home .who{margin:0;font-weight:700;color:var(--ink);min-height:1.5em}
 .back{padding:8px 16px;font-size:.95rem;margin-bottom:16px;background:var(--card);backdrop-filter:blur(6px)}
+/* Grand écran : le bouton Retour / Quitter de chaque page est rangé dans la barre du haut, à droite de la roue, comme « Accueil » dans le parc */
+.hback{display:none}
+@media (min-width:900px){.hback:not([hidden]){display:inline-flex;align-items:center;gap:6px;order:-1;height:46px;margin:0 auto 0 12px;padding:0 18px;font-size:.95rem;background:var(--card);backdrop-filter:blur(6px)}main .back{display:none!important}}
+body.tunq .hback{display:none!important}
 h1{font-weight:800;letter-spacing:-.01em;text-shadow:3px 3px 0 var(--line)}
 [hidden]{display:none!important}
 
@@ -467,6 +474,7 @@ body[data-s="world"] main{padding:0}
 .mstreak{font-weight:900;color:#d9822b;animation:mpop .4s}
 .mcard.flash-ok{box-shadow:0 0 0 4px #17855a,0 0 28px rgba(23,133,90,.45)}
 .mcard.flash-ko{box-shadow:0 0 0 4px #b3261e,0 0 28px rgba(179,38,30,.4)}
+@media (min-width:641px){.mstats{flex-wrap:nowrap}.mstat{min-width:0;flex:0 1 auto;padding:6px 10px}}
 @media (max-width:640px){.mopts{grid-template-columns:1fr}.mtime{flex-basis:70px}.mstat{min-width:70px;padding:5px 8px}}
 /* Points de Parc */
 .ppbox{margin:12px auto 6px;max-width:460px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,rgba(255,210,63,.18),rgba(232,112,28,.12));border:2px solid rgba(212,160,23,.5);text-align:center}
@@ -483,7 +491,7 @@ body[data-s="world"] main{padding:0}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
-.lbt{margin:22px 0 2px}.lbs{margin:0 0 10px;opacity:.75;font-size:.9rem}
+.lbt{margin:22px 0 4px;display:table;padding:3px 12px;border-radius:10px;background:var(--signbg)}.lbs{margin:0 0 10px;font-size:.9rem;display:table;padding:3px 12px;border-radius:10px;background:var(--signbg)}
 .lboard{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lboard li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--card,#fff);box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .lboard li .lr{font-weight:900;font-size:1.2rem;text-align:center}
@@ -596,11 +604,13 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
 <header>
   <button class="brand" id="home" aria-label="Retour à l’accueil"><span class="ball"></span>La Voie des Dresseurs</button>
   <button class="tg gear" id="gear" aria-label="Paramètres"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6" stroke-width="3.2"/><path stroke-width="3.6" stroke-linecap="butt" d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M5.3 18.7l2.3-2.3M16.4 7.6l2.3-2.3"/></svg></button>
+  <button class="ghost hback" id="hback" type="button" hidden></button>
 </header>
 <nav class="socials" aria-label="Mes réseaux"><a class="soc" id="soc-tiktok" style="--sc:#111" target="_blank" rel="noopener noreferrer" title="Mon TikTok" aria-label="Mon TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5l11-2v13.2a2.8 2.8 0 1 1-2-2.7V7.2l-7 1.3v9.2a2.8 2.8 0 1 1-2-2.7z"/></svg></a><a class="soc" id="soc-twitch" style="--sc:#9146ff" target="_blank" rel="noopener noreferrer" title="Ma chaîne Twitch" aria-label="Ma chaîne Twitch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="11" r="1.6" fill="currentColor" stroke="none"/></svg></a><a class="soc" id="soc-discord" style="--sc:#5865f2" target="_blank" rel="noopener noreferrer" title="Mon serveur Discord" aria-label="Mon serveur Discord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v2.5L17 18h-4"/></svg></a></nav>
 <main>
 <section id="s-home" class="hero">
   <h1>La Voie des Dresseurs</h1>
+  <p class="sign">créé par <b>Xolbor_XYZ</b></p>
   
   <button class="primary play" id="go">Jouer</button>
   <p class="hint" id="hint">Touche l’écran pour lancer la musique</p>
@@ -636,26 +646,6 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
   <article class="card legal"><h2 id="legal-t"></h2><div id="legal-body"></div></article>
 </section>
 
-<section id="s-menu" hidden>
-  <button class="ghost back" id="b-menu">← Retour</button>
-  <h1 class="mtitle">La Voie des Dresseurs</h1>
-  <div class="menu">
-    <button class="mcard" id="m-solo" style="--c:#d8352a"><span class="mi">1P</span><b>Solo</b><span>Choisis une catégorie et bats tes records.</span></button>
-    <button class="mcard" id="m-multi" style="--c:#2f6fd6"><span class="mi">VS</span><b>Multijoueur</b><span>Affronte tes amis avec un code de salle.</span></button>
-    <button class="mcard" id="m-scores" style="--c:#17855a"><span class="mi">★</span><b>Scores</b><span>Tous tes records, jeu par jeu.</span></button>
-  </div>
-</section>
-
-<section id="s-multi" hidden>
-  <button class="ghost back" id="b-multi">← Retour</button>
-  <div class="card soon">
-    <span class="mi big" style="--c:#2f6fd6">VS</span>
-    <h2>Multijoueur</h2>
-    <p>Bientôt disponible ! Tu pourras créer une salle, partager son code à tes amis et répondre aux mêmes questions en même temps, avec un classement en direct.</p>
-    <button class="primary" id="multi-solo">En attendant, jouer en solo</button>
-  </div>
-</section>
-
 <section id="s-scores" hidden>
   <button class="ghost back" id="b-scores">← Retour</button>
   <h2>Mes scores</h2>
@@ -673,23 +663,6 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
     <p class="sg-info" id="sg-info"></p>
     <div class="scrows" id="sg-rows"></div>
     <div class="row sg-actions"><button class="primary" id="sg-play">Jouer à ce jeu</button></div>
-  </div>
-</section>
-
-<section id="s-cats" hidden>
-  <button class="ghost back" id="b-cats">← Retour</button>
-  <h2>Choisis ton jeu</h2>
-  <div class="grid" id="grid"></div>
-</section>
-
-<section id="s-game" hidden>
-  <button class="ghost back" id="b-game">← Retour</button>
-  <div class="gwrap"><h1 class="gtitle" id="gd-title"></h1></div>
-  <div class="card gd">
-    <p id="gd-desc"></p>
-    <p class="gd-info" id="gd-info"></p>
-    <h2 class="pick">Choisis ta difficulté</h2>
-    <div class="diffs" id="gd-diffs"></div>
   </div>
 </section>
 
@@ -790,7 +763,7 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
     <div class="tnstats"><div><b id="tno-d">0 m</b><small>parcourus</small></div><div><b id="tno-q">0</b><small>questions réussies</small></div></div>
     <p class="tnz">Zone atteinte : <span id="tno-z"></span></p>
     <p class="tnnote" id="tno-note"></p><p class="tnnote" id="tno-top"></p>
-    <div class="tnbtns"><button class="primary" id="tno-again" type="button">Recommencer</button><button class="ghost" id="tno-home" type="button">Retour au hameau</button></div>
+    <div class="tnbtns"><button class="primary" id="tno-again" type="button">Rejouer</button><button class="ghost" id="tno-home" type="button">Retour au hameau</button></div>
   </div>
 </section>
 <div class="tnhud px" id="tn-hud"><span class="tnh" id="tn-hearts"></span><b id="tn-dist">0 m</b><span id="tn-q">0 question</span><span class="tndif" id="tn-dif">Facile</span></div>
@@ -838,7 +811,7 @@ html.noanim .pkc{display:none}html.noanim .pkimg,html.noanim .pkcard{opacity:1;a
     <div class="breakdown" id="breakdown"></div>
     <p class="endnote" id="endnote"></p>
     <p id="newbest"></p>
-    <div class="row"><button class="primary" id="again">Rejouer</button><button class="ghost" id="other">Changer de jeu</button><button class="ghost" id="b-end">Menu</button></div>
+    <div class="row"><button class="primary" id="again">Rejouer</button><button class="ghost" id="other">Retour au hameau</button></div>
   </div>
 </section>
 </main>
@@ -1391,12 +1364,17 @@ function applyS(){
  window.setMotion&&setMotion(ST.anim);window.redraw&&redraw();
 }
 const modal=$("modal");
-function openSet(){paintAcct();{const b=$("s-treset");delete b.dataset.c;b.textContent="Effacer mon record du tunnel"}$("s-charrow").hidden=!(scr==="world"&&Auth.char());$("s-music").checked=ST.music;$("s-sfx").checked=ST.sfx;$("s-vol").value=ST.vol*100;$("s-theme").value=ST.theme;$("s-season").value=ST.season||"auto";$("s-anim").checked=ST.anim;$("s-big").checked=ST.big;modal.hidden=false;$("s-close").focus()}
+function openSet(){paintAcct();{const b=$("s-treset");delete b.dataset.c;b.textContent="Effacer mon record du tunnel"}$("s-charrow").hidden=!(scr==="world"&&Auth.char());$("s-music").checked=ST.music;$("s-sfx").checked=ST.sfx;$("s-vol").value=ST.vol*100;$("s-theme").value=ST.theme;$("s-season").value=ST.season||"auto";$("s-anim").checked=ST.anim;$("s-big").checked=ST.big;modal.hidden=false;fitModal();$("s-close").focus({preventScroll:true})}
+/* La fenêtre des paramètres tient toujours dans l’écran sans défiler : on la réduit juste assez (pas en dessous de 75 %, sinon on garde le défilement). */
+function fitModal(){const m=modal.querySelector(".mbox");if(!m||modal.hidden)return;m.style.zoom="";m.style.maxHeight="none";m.style.overflow="visible";m.scrollTop=0;
+ const z0=parseFloat(getComputedStyle(m).zoom)||1,hgt=m.getBoundingClientRect().height,room=innerHeight-24;
+ if(hgt>room){const f=Math.max(.75,room/hgt);m.style.zoom=z0*f;if(room/hgt<.75){m.style.maxHeight=(room/(z0*f))+"px";m.style.overflow="auto"}}}
+addEventListener("resize",()=>{if(!modal.hidden)fitModal()});
 const closeSet=()=>{modal.hidden=true;$("gear").focus()};
 $("gear").onclick=openSet;$("s-close").onclick=closeSet;
 modal.addEventListener("click",e=>{if(e.target===modal)closeSet()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeSet()});
-[["s-music","music","checked"],["s-sfx","sfx","checked"],["s-anim","anim","checked"],["s-big","big","checked"],["s-theme","theme","value"],["s-season","season","value"],["s-vol","vol","value"]].forEach(([id,k,p])=>$(id).addEventListener("input",()=>{const v=$(id)[p];ST[k]=k==="vol"?v/100:v;saveST();applyS();if(k==="season"&&window.World&&World.running)World.banner()}));
+[["s-music","music","checked"],["s-sfx","sfx","checked"],["s-anim","anim","checked"],["s-big","big","checked"],["s-theme","theme","value"],["s-season","season","value"],["s-vol","vol","value"]].forEach(([id,k,p])=>$(id).addEventListener("input",()=>{const v=$(id)[p];ST[k]=k==="vol"?v/100:v;saveST();applyS();if(k==="big")requestAnimationFrame(fitModal);if(k==="season"&&window.World&&World.running)World.banner()}));
 let rt;$("s-reset").onclick=()=>{const b=$("s-reset");if(b.dataset.c){Auth.setRec({});delete b.dataset.c;b.textContent="Scores effacés";clearTimeout(rt)}else{b.dataset.c=1;b.textContent="Confirmer ?";rt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mes scores"},3000)}};
 let rtt=0;$("s-treset").onclick=()=>{const b=$("s-treset");if(!Auth.cur){b.textContent="Aucun record en mode invité";clearTimeout(rtt);rtt=setTimeout(()=>{b.textContent="Effacer mon record du tunnel"},2500);return}
  if(b.dataset.c){const u=Auth.users(),me=u[Auth.cur];if(me){delete me.tun;Auth.save(u)}delete b.dataset.c;b.textContent="Record du tunnel effacé";clearTimeout(rtt)}else{b.dataset.c=1;b.textContent="Confirmer ?";clearTimeout(rtt);rtt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mon record du tunnel"},3000)}};
@@ -1470,27 +1448,11 @@ const Auth={
 Auth.load();
 /* Navigation */
 let scr="home",prevScr="home";
-function show(id){if(id==="legal"&&scr!=="legal")prevScr=scr;if(id!=="xplay"&&xrun)xstop();if(id==="xplay"&&!xrun&&xdeck&&$("x-go").hidden)return startTypes(cat,dif);if(id!=="world"&&window.World&&World.running)World.stop();["home","auth","legal","menu","multi","scores","cats","game","scoregame","play","tplay","xplay","mplay","end","world","char","tunnel"].forEach(s=>$("s-"+s).hidden=s!==id);scr=id;document.body.dataset.s=id;window.scrollTo(0,0);syncMusic();if(typeof fitScreen==="function")fitScreen()}
+function syncBack(id){const hb=$("hback"),sb=document.querySelector("#s-"+id+" .back");if(!hb)return;
+ if(sb&&!sb.hidden){hb.innerHTML=sb.innerHTML;hb.onclick=()=>sb.click();hb.hidden=false}else{hb.hidden=true;hb.onclick=null}}
+function show(id){if(id==="legal"&&scr!=="legal")prevScr=scr;if(id!=="xplay"&&xrun)xstop();if(id==="xplay"&&!xrun&&xdeck&&$("x-go").hidden)return startTypes(cat,dif);if(id!=="world"&&window.World&&World.running)World.stop();["home","auth","legal","scores","scoregame","play","tplay","xplay","mplay","end","world","char","tunnel"].forEach(s=>$("s-"+s).hidden=s!==id);scr=id;document.body.dataset.s=id;syncBack(id);window.scrollTo(0,0);syncMusic();if(typeof fitScreen==="function")fitScreen()}
 function setAccent(c){root.style.setProperty("--accent",c)}
-function showCats(){
-  setAccent("#d8352a");const g=$("grid");g.innerHTML="";
-  CATS.forEach(c=>{const b=document.createElement("button");b.className="gitem";b.style.setProperty("--c",c.c);
-    b.innerHTML="<span class=\"gtx\"><b></b><span></span></span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg>";
-    b.querySelector("b").textContent=c.name;b.querySelector(".gtx span").textContent=c.short;
-    b.onclick=()=>showGame(c);g.appendChild(b)});
-  show("cats");
-}
 const recTxt=(c,v)=>c.open?fmt(v)+" "+c.unit+(v>1&&c.unit!=="Pokémon"?"s":""):fmt(v)+" / "+c.n;
-function showGame(c){
-  cat=c;setAccent(c.c);const r=Auth.rec();
-  $("gd-title").textContent=c.name;$("gd-desc").textContent=c.desc;$("gd-info").textContent=c.info;
-  const box=$("gd-diffs");box.innerHTML="";
-  DIFFS.forEach(d=>{const k=c.id+"-"+d.id,x=document.createElement("button");x.className="diff";x.style.setProperty("--d",d.c);
-    x.innerHTML="<b></b><span></span><em></em>";x.children[0].textContent=d.name;x.children[1].textContent=(c.dd&&c.dd[d.id])||d.d;
-    x.children[2].textContent=!Auth.cur?"Mode invité":r[k]!==undefined?"Record : "+recTxt(c,r[k]):"Pas encore joué";
-    x.onclick=()=>start(c,d);box.appendChild(x)});
-  show("game");
-}
 /* Devine le Pokémon */
 const norm=v=>v.toLowerCase().replace(/♀/g,"f").replace(/♂/g,"m").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]/g,"");
 const baseKeys=p=>[norm(BY[p[0]][1]),norm(BY[p[0]][2]),...(ALIAS[p[0]]||[])];
@@ -2303,8 +2265,8 @@ $("c-ok").onclick=()=>{if(!cPick)return;Auth.setChar(cPick);sfx("ok");enterWorld
 $("b-char").onclick=()=>{cChange?enterWorld():goHome()};
 $("set-char").onclick=()=>{closeSet();World.leave(()=>openChar(true))};
 
-$("home").onclick=$("b-menu").onclick=goHome;$("b-cats").onclick=$("b-end").onclick=$("b-multi").onclick=$("b-scores").onclick=showMenu;$("b-play").onclick=()=>enterWorld();$("b-game").onclick=()=>enterWorld();$("b-scoregame").onclick=()=>{setAccent("#d8352a");showScores()};
-$("m-solo").onclick=$("multi-solo").onclick=showCats;$("m-multi").onclick=()=>show("multi");$("m-scores").onclick=showScores;
+$("home").onclick=goHome;$("b-scores").onclick=showMenu;$("b-play").onclick=()=>enterWorld();$("b-scoregame").onclick=()=>{setAccent("#d8352a");showScores()};
+
 function scoreRows(c,box){const rec=Auth.rec(),st=Auth.stats();box.innerHTML="";
  DIFFS.forEach(df=>{const k=c.id+"-"+df.id,n=c.n,b=rec[k],s=st[k];
   const d=document.createElement("div");d.className="sc";d.style.setProperty("--c",df.c);
@@ -2777,6 +2739,8 @@ function tunBoardText(c,X,Y,k){const R=window.tunRecords?window.tunRecords():{},
  if(R.top)lbl(c,R.top.d+" m · "+R.top.q+" q.",X+28*k,Y+22.5*k,"#ffd23f",fs,"center");
  lbl(c,R.me?"Toi : "+R.me.d+" m · "+R.me.q+" q.":"Toi : —",X+28*k,Y+28*k,"#9fe0ff",fs,"center");c.restore()}
 add({x:20,y:2,w:3,h:1,im:()=>IMG.tboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.",(R.top?"Record du tunnel : "+R.top.name+", "+R.top.d+" m et "+R.top.q+" question"+(R.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R.me?"Ton record : "+R.me.d+" m et "+R.me.q+" question"+(R.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")])}});
+// petit lampadaire qui éclaire le tableau des records du tunnel la nuit
+[[23,3],[23,2],[24,3]].some(([x,y])=>{if(G[y]&&G[y][x]===0&&!solid[y][x]){add({x,y,w:1,h:1,im:()=>IMG.lpost[night()?1:0],dx:1,dy:-22,glow:[[7,4,30]]});return true}});
 // Tunnel (fermé pour l’instant), avec un panneau à l’intérieur
 IMG.tunnel=(()=>{const W=72,H=62,t=mk(W,H),c=t.getContext("2d");
  // porche assorti à l’enceinte : grand toit de tuiles, enduit, soubassement de pierre et voûte
@@ -2794,7 +2758,10 @@ IMG.tunnel=(()=>{const W=72,H=62,t=mk(W,H),c=t.getContext("2d");
  // lanternes suspendues
  [[8,16],[W-14,16]].forEach(([x,y])=>{c.fillStyle="#2a1a10";c.fillRect(x+3,y,1,2);ell(c,x,y+2,7,8,["#8e1f16","#c0392b","#ee5a44","#ffb08a"])});
  outline(t,"#15131c");return t})();
-add({x:14,y:2,w:5,h:2,im:()=>IMG.tunnel,dx:4,dy:-30,sign:()=>signImg("Tunnel infini","#6a3cc8"),signY:2,talk:()=>{if(!window.Tunnel)return say("",["Tunnel en travaux, bientôt disponible."]);mode="ext";held.length=0;Tunnel.intro(()=>{mode="walk"})}});
+// la nuit, les deux lanternes rouges de part et d’autre de l’entrée s’allument
+IMG.tunnelLit=(()=>{const s=IMG.tunnel,t=mk(s.width,s.height),c=t.getContext("2d");c.drawImage(s,0,0);
+ [[8,16],[s.width-14,16]].forEach(([x,y])=>{ell(c,x+1,y+3,5,6,["#d8402a","#ff7a4a","#ffb070","#fff2c8"]);c.fillStyle="#fff8dc";c.fillRect(x+3,y+5,1,2)});return t})();
+add({x:14,y:2,w:5,h:2,im:()=>night()?IMG.tunnelLit:IMG.tunnel,dx:4,dy:-30,glow:[[11.5,22,26],[61.5,22,26]],sign:()=>signImg("Tunnel infini","#6a3cc8"),signY:2,talk:()=>{if(!window.Tunnel)return say("",["Tunnel en travaux, bientôt disponible."]);mode="ext";held.length=0;Tunnel.intro(()=>{mode="walk"})}});
 [[13,3],[19,3],[14,16],[18,16],[14,19],[18,19],[6,8],[31,8]].forEach(([x,y])=>add({x,y,w:1,h:1,im:()=>IMG.lant[night()?1:0],dx:0,dy:-13,glow:[[8,10,40]],talk:()=>say("",[night()?"La lanterne de pierre éclaire doucement le chemin.":"Une lanterne de pierre. Elle s’allumera à la nuit tombée."])}));
 add({x:18,y:21,w:1,h:1,im:()=>IMG.sign,dx:0,dy:-6,talk:()=>say("",["« Hameau des Cerisiers »","Parle aux habitants pour lancer un jeu. Au sud : retour à l’accueil."])});
 [[10,15],[21,15]].forEach(([x,y])=>add({x,y,w:2,h:1,im:()=>IMG.bench,dx:0,dy:-2,talk:()=>say("",["Un banc en bois. Parfait pour réviser ses types."])}));
@@ -2860,7 +2827,7 @@ add({x:29,y:11,w:1,h:1,im:()=>IMG.signpost,dx:-7,dy:-10,talk:()=>say("",["→ Pr
 [[38,17],[43,18]].forEach(([x,y])=>{if(G[y][x]===0&&G[y][x+1]===0)add({x,y,w:2,h:2,im:()=>IMG.tree,dx:-5,dy:-14,tree:1})});
 // Fontaine du festival
 add({x:14,y:11,w:5,h:2,im:()=>IMG.fountain[Math.floor(performance.now()/120)%8],dx:-4,dy:-38,glow:[[44,40,40]].concat(FLED.map(([x,y])=>[x,y,9])),talk:()=>say("",["La fontaine du festival.","On dit qu’un vœu murmuré ici aide à battre son record."])});
-npcs.push({x:44,y:9,dir:"left",who:"sora",name:"Sora",home:"left",talk:()=>say("Sora",["Bienvenue sur la Promenade des Champions !","Ton nom apparaîtra sur le grand tableau dès que tu auras gagné des Points de Parc avec un compte.","Et bientôt, on pourra jouer à plusieurs avec un code de salle !"])});
+npcs.push({x:44,y:9,dir:"left",who:"sora",name:"Sora",home:"left",talk:()=>say("Sora",["Bienvenue sur la Promenade des Champions !","Ton nom apparaîtra sur le grand tableau dès que tu auras gagné des Points de Parc avec un compte."])});
 npcs.push({x:7,y:15,dir:"right",who:"kid",name:"Taro",wander:true,talk:()=>say("Taro",["Moi, je m’entraîne tous les jours à Trouve le type !","Mon record ? Euh… c’est un secret."])});
 npcs.push({x:22,y:18,dir:"right",who:"fish",name:"Le pêcheur",home:"right",talk:()=>say("Le pêcheur",["Chut… ça mord, je le sens.","On raconte que les carpes de cet étang finissent par devenir des dragons. Je n’en ai jamais vu, moi."])});
 /* ---------- Promenade des Champions : passerelle, grand tableau des scores, podium ---------- */
@@ -3034,14 +3001,8 @@ add({x:27,y:17,w:2,h:1,sc:.8,im:()=>IMG.shrine,dx:-1,dy:-22,talk:()=>say("",["Un
 [[27,19,-2],[27,19,12],[27,20,-2],[27,20,12]].forEach(([x,y,dx])=>add({x,y,w:1,h:1,solid:false,im:()=>IMG.post,dx,dy:-6}));
 // bambous près de la rivière
 [[35,2],[34,8]].forEach(([x,y],k)=>{if(G[y]&&G[y][x]===0&&!solid[y][x])add({x,y,w:1,h:1,im:()=>IMG.bamboo[(Math.floor(performance.now()/500)+k)%3],dx:-7,dy:-56})});
-// objet caché dans les herbes hautes, au bord de la rivière
-let pballFound=false;
-add({x:34,y:20,w:1,h:1,im:()=>pballFound?EMPTY:IMG.pball[Math.floor(performance.now()/180)%14===0?1:0],dx:3,dy:4,talk:()=>{if(pballFound)return say("",["Il n’y a plus rien ici… mais quelle belle vue sur l’étang."]);pballFound=true;if(typeof sfx==="function")sfx("top");say("",["Tu as trouvé une Poké Ball cachée dans les herbes hautes !","Un vrai dresseur remarque chaque détail. Il paraît qu’il y a d’autres secrets dans le hameau…"])}});
 // jardin au sud de la Promenade des Champions
 [[39,18,1],[44,20,0]].forEach(([x,y,k])=>add({x,y,w:1,h:1,im:()=>IMG.hydra[k],dx:-3,dy:-2}));
-// trèfle à quatre feuilles caché près de la lisière
-let cloverFound=false;IMG.clover=[0,1].map(f=>{const t=mk(9,8),c=t.getContext("2d");[[2,1],[5,1],[2,4],[5,4]].forEach(([x,y])=>{disc(c,x+1,y+1,1,"#3fae4a");px(c,x+1,y+1,"#7ed86a")});c.fillStyle="#2b6b3a";c.fillRect(4,5,1,3);if(f){px(c,1,0,"#ffffff");px(c,7,2,"#ffffff")}return t});
-add({x:2,y:21,w:1,h:1,im:()=>cloverFound?EMPTY:IMG.clover[Math.floor(performance.now()/200)%12===0?1:0],dx:4,dy:6,talk:()=>{if(cloverFound)return say("",["Juste de l’herbe… le trèfle porte-bonheur est déjà dans ta poche."]);cloverFound=true;if(typeof sfx==="function")sfx("top");say("",["Un trèfle à quatre feuilles !","On dit qu’il porte chance aux dresseurs qui jouent en Difficile. Bonne chance !"])}});
 /* ---------- Le hameau s’anime : décors supplémentaires et nombreux habitants ---------- */
 IMG.well=(()=>{const t=mk(34,44),c=t.getContext("2d");box(c,6,14,3,22,RAMP.wood);box(c,25,14,3,22,RAMP.wood);
  for(let y=4;y<14;y++){const ins=Math.round((14-y)*.9);for(let x=2+ins;x<32-ins;x++)px(c,x,y,(y-4)%3===2?"#7a1f14":(x+y)%4===0?"#e0583a":"#b8321f")}c.fillStyle="#5a1a12";c.fillRect(1,13,32,2);
@@ -3089,7 +3050,7 @@ const VILL=[
  {x:13,y:12,who:"lina",name:"Lina",wander:true,l:["Tu as vu les guirlandes de la fontaine ? La nuit, elles clignotent comme des étoiles !","Moi, je joue toujours en Moyen à Devine l’attaque : on écrit le nom avec juste la première lettre. Ça fait travailler la mémoire !"]},
  {x:20,y:12,who:"hugo",name:"Hugo",route:[[20,12],[34,12],[43,12],[43,15],[34,13],[20,13]],l:["Je fais le tour du hameau tous les matins : la fontaine, le pont, la Promenade… et retour !","Un jour, mon nom sera tout en haut du grand tableau. Tu verras."]},
  {x:31,y:19,who:"genji",name:"Papi Genji",home:"left",l:["Dans mon jeune temps, il n’y avait que 151 Pokémon… Aujourd’hui, il y en a plus de mille !","En Difficile, à Devine le Pokémon, ils ne te donnent que des Pokémon récents. Même moi, je sèche."]},
- {x:21,y:16,who:"leo",name:"Léo",wander:true,l:["Chut ! Je cherche des secrets. Il paraît qu’il y a un trèfle à quatre feuilles quelque part près de la lisière…","Et une Poké Ball cachée près des bambous, au bord du lac !"]},
+ {x:21,y:16,who:"leo",name:"Léo",wander:true,l:["J’adore me promener dans le hameau, il y a toujours quelque chose de joli à regarder.","Tu as vu la fontaine ? La nuit, ses lumières brillent de toutes les couleurs !"]},
  {x:8,y:13,who:"nora",name:"Nora",wander:true,l:["J’adore ce hameau en automne, quand les feuilles tourbillonnent.","Tu peux changer la saison dans les réglages, tu savais ?"]},
  {x:33,y:12,who:"yuto",name:"Yuto",wander:true,l:["Le pont de bois mène à la Promenade des Champions. Les meilleurs dresseurs y ont leur nom !","Tes points ne dépendent pas de ta vitesse : prends le temps de bien réfléchir."]},
  {x:40,y:9,who:"emi",name:"Emi",wander:true,l:["Regarde le podium ! Un jour, j’y monterai.","Le mode Difficile rapporte deux fois plus de Points de Parc. Ça vaut le coup de tenter !"]},
@@ -3255,8 +3216,9 @@ function lifeDraw(c,L,G2,now,nt){const sn=season();
  GARL.forEach(([a,b,h,ph])=>L.push([Math.max(a[1],b[1])+2,3.5,()=>{const p1=proj(a[0],a[1]),p2=proj(b[0],b[1]);if(!p1||!p2)return;const k=(p1[2]+p2[2])/2,u=Math.max(1,Math.round(k*.5));
   const x1=p1[0],y1=p1[1]-h*p1[2],x2=p2[0],y2=p2[1]-h*p2[2],sag=10*k,sw=Math.sin(now/1300+ph)*WIND.v*3*k,n=26;c.fillStyle="#2a2433";
   for(let i=0;i<=n;i++){const t2=i/n,bow=4*t2*(1-t2),x=x1+(x2-x1)*t2+sw*bow,y=y1+(y2-y1)*t2+sag*bow;c.fillRect(Math.round(x),Math.round(y),u,u)}
-  for(let i=1;i<8;i++){const t2=i/8,bow=4*t2*(1-t2),x=x1+(x2-x1)*t2+sw*bow,y=y1+(y2-y1)*t2+sag*bow,col=["#d8352a","#ffd23f","#ffffff","#2f6fd6","#e8701c","#7b45c9","#17855a"][(i+ph)%7];
-   c.fillStyle="#1c1820";c.fillRect(Math.round(x-2*u),Math.round(y+u),4*u,5*u);c.fillStyle=col;c.fillRect(Math.round(x-u),Math.round(y+u*2),2*u,3*u);if(nt)G2.push([x,y+3*u,14*k])}}]))}
+  const nL=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/8));// une lanterne tous les ~8 px du monde (2 sur les petites guirlandes)
+  for(let i=1;i<=nL;i++){const t2=i/(nL+1),bow=4*t2*(1-t2),x=x1+(x2-x1)*t2+sw*bow,y=y1+(y2-y1)*t2+sag*bow,col=["#d8352a","#ffd23f","#ffffff","#2f6fd6","#e8701c","#7b45c9","#17855a"][(i+ph)%7];
+   c.fillStyle="#1c1820";c.fillRect(Math.round(x-2*u),Math.round(y+u),4*u,5*u);c.fillStyle=col;c.fillRect(Math.round(x-u),Math.round(y+u*2),2*u,3*u);if(nt)G2.push([x,y+3*u,5.5*k])}}]))}
 const GARL=[[[15.3*T,9.05*T],[19*T,9.05*T],56,0],[[35.5*T,11.9*T],[39.5*T,11.9*T],34,2],[[35.5*T,14.9*T],[39.5*T,14.9*T],34,4],[[11.05*T,9.05*T],[12*T,9.05*T],40,1],[[22.05*T,9.05*T],[23*T,9.05*T],40,3]];
 function skyDraw(c,nt,now){if(!nt)return;STARS.forEach(s=>{const tt=s.t/900,x=s.x*CW+s.dx*tt*CW*.25,y=s.y*CH+tt*CH*.12,u=Math.max(1,Math.round(S*.5));
  for(let i=0;i<14;i++){const a=(1-i/14)*(1-tt)*.9;c.fillStyle="rgba(255,250,220,"+a.toFixed(3)+")";c.fillRect(Math.round(x-s.dx*i*u*1.6),Math.round(y-i*u*.75),u,u)}})}
