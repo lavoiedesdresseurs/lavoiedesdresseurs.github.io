@@ -313,7 +313,7 @@ jobs:
                   out = {}
                   # Pokémon volants du Sommet : on prend aussi leur animation de vol si elle existe (sinon on garde la marche)
                   fly = next((nm for nm in ("Fly", "Hover", "Float", "FlapAround", "Glide") if nm in anims), None)
-                  for an, name in (("walk", "Walk"), ("sleep", "Sleep"), ("fly", fly)):
+                  for an, name in (("walk", "Walk"), ("idle", "Idle"), ("sleep", "Sleep"), ("fly", fly)):
                       if an == "sleep" and key != "143":
                           continue
                       if an == "fly" and (not name or key not in FLYERS):
