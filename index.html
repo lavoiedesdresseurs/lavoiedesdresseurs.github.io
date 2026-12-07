@@ -4005,30 +4005,33 @@ function sunRays(c,now){const sn=season(),col=sn==="hiver"?"236,244,255":sn==="a
  c.restore()}
 function ambUpdate(dt){if(!PROM)return;if(season()!==ambSea)ambSpawn();
  AMB.forEach(a=>{if(a.z==="sleep")return;
-  if(a.t<1){a.t=Math.min(1,a.t+dt/(1000/a.sp));a.x=a.sx+(a.tx-a.sx)*a.t;a.y=a.sy+(a.ty-a.sy)*a.t;return}
+  if(a.t<1){a.t=Math.min(1,a.t+dt/(1000/a.sp));a.x=a.sx+(a.tx-a.sx)*a.t;a.y=a.sy+(a.ty-a.sy)*a.t;a.lm=performance.now();return}
   a.wait-=dt;if(a.wait>0)return;
-  const dirs=ashuf(["down","left","right","up"]);if(arand()<.55)dirs.unshift(a.dir);
+  const dirs=ashuf(["down","left","right","up"]);if(arand()<.8)dirs.unshift(a.dir);
   for(const dn of dirs){const [ddx,ddy]=PDV[dn],nx=a.x+ddx,ny=a.y+ddy;if(AOK(a,nx,ny)&&!ambBusy(nx,ny,a)){a.dir=dn;a.sx=a.x;a.sy=a.y;a.tx=nx;a.ty=ny;a.t=0;break}}
-  a.wait=arand()<.25?2500+arand()*4500:arand()<.5?0:300+arand()*1600;if(a.t>=1&&arand()<.4)a.dir=apick(["down","left","right","up"])})}
+  a.wait=a.t<1?(arand()<.18?1800+arand()*3500:arand()<.75?0:250+arand()*900):900+arand()*2200;if(a.t>=1&&a.wait>2000&&arand()<.25)a.dir=apick(["down","left","right","up"])})}
 // dessine une image de l’animation (frame selon le temps), ancrée sur les pieds
 function pdraw(c,key,an,row,now,X,Y,k,opt){const m=pmeta(key,an),im=pimg(key,an);if(!m||!im.complete||!im.naturalWidth)return false;
  const rows=Math.max(1,Math.round(im.naturalHeight/m.h)),r=Math.min(row,rows-1),tot=m.d.reduce((s,v)=>s+v,0)*1000/60;let t=(now+(opt&&opt.ph||0)*500)%tot,f=0;
  for(;f<m.d.length-1;f++){t-=m.d[f]*1000/60;if(t<0)break}
- const w=m.w,h=m.h,by=(m.byf&&m.byf[r]&&m.byf[r][f])||m.by,dx=Math.round(X-w/2*k),dy=Math.round(Y-by*k+(opt&&opt.sink||0)*k);
+ const w=m.w,h=m.h,by=(m.byf&&m.byf[r]&&(m.byr=m.byr||{},m.byr[r]=m.byr[r]||Math.max(...m.byf[r])))||m.by,dx=Math.round((X-w/2*k)*2)/2,dy=Math.round((Y-by*k+(opt&&opt.sink||0)*k)*2)/2;
  if(opt&&opt.clip!==undefined){c.save();c.beginPath();c.rect(dx-2,dy-2,w*k+4,opt.clip-dy+2);c.clip()}
- c.drawImage(im,f*w,r*h,w,h,dx,dy,Math.round(w*k),Math.round(h*k));if(opt&&opt.clip!==undefined)c.restore();return true}
+ const N=Math.max(1,Math.min(4,Math.ceil(k))),src=pup(im,N),sm=c.imageSmoothingEnabled;if(Math.abs(k-N)>.02){c.imageSmoothingEnabled=true;try{c.imageSmoothingQuality="high"}catch(e){}}
+ c.drawImage(src,f*w*N,r*h*N,w*N,h*N,dx,dy,Math.round(w*k),Math.round(h*k));c.imageSmoothingEnabled=sm;if(opt&&opt.clip!==undefined)c.restore();return true}
+/* planche agrandie ×N en pixels nets, puis réduite en douceur à la taille voulue : pas de pixels qui « sautent » pendant le mouvement */
+const PUP=new Map();function pup(im,N){if(N===1)return im;const key=im.src+"|"+N;let cv=PUP.get(key);if(cv)return cv;cv=document.createElement("canvas");cv.width=im.naturalWidth*N;cv.height=im.naturalHeight*N;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0,cv.width,cv.height);PUP.set(key,cv);return cv}
 function ambDraw(c,L,now){if(!PROM)return;
  AMB.forEach(a=>{
   if(a.z==="sleep"){L.push([(a.y+1)*T,1,()=>{const p=proj(a.x*T,(a.y+1)*T-2);if(!p)return;const k=p[2];c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1]-2*k,16*k,4*k,0,0,6.28);c.fill();
     if(pdraw(c,"143","sleep",0,now,p[0],p[1],k)){const zt=(now/1400)%1;c.font="800 "+Math.round(7*k)+"px sans-serif";c.fillStyle="rgba(255,255,255,"+(1-zt)+")";c.strokeStyle="rgba(40,50,80,"+(1-zt)*.6+")";c.lineWidth=Math.max(1,k*.6);
      const zx=p[0]+8*k+zt*6*k,zy=p[1]-30*k-zt*14*k;c.strokeText("z",zx,zy);c.fillText("z",zx,zy);c.font="800 "+Math.round(5*k)+"px sans-serif";c.strokeText("z",zx+6*k,zy-7*k);c.fillText("z",zx+6*k,zy-7*k)}}]);return}
-  const wx=(a.x+.5)*T,wy=(a.y+.5)*T+4,mv=a.t<1,s=PSC(a.key);
+  const wx=(a.x+.5)*T,wy=(a.y+.5)*T+4,mv=a.t<1||now-(a.lm||0)<220,s=PSC(a.key);
   const sw=a.z==="water"||a.z==="sea";L.push([wy+(sw?-8:0),sw?.35:1.5,()=>{const p=proj(wx,wy);if(!p||p[0]<-90||p[0]>CW+90||p[1]<-90||p[1]>CH+140)return;const k=p[2]*s,m=pmeta(a.key,"walk");if(!m)return;
    if(sw){const bob=Math.sin(now/520+a.ph)*1.2,body=Math.max(6,m.by-(m.ty||0)),sink=body*.42+bob;
     pdraw(c,a.key,"walk",PROW[a.dir],mv?now:now*.35,p[0],p[1],k,{sink,clip:p[1],ph:a.ph});
     c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=Math.max(1,p[2]*.5);const rr=(Math.max(8,m.w*.35)+Math.sin(now/400+a.ph)*1.5)*k;c.beginPath();c.ellipse(p[0],p[1],rr,rr*.3,0,0,6.28);c.stroke();return}
    c.fillStyle="rgba(20,30,40,.22)";c.beginPath();c.ellipse(p[0],p[1],Math.max(8,m.w*.3)*k,Math.max(3,m.w*.1)*k,0,0,6.28);c.fill();
-   pdraw(c,a.key,"walk",PROW[a.dir],mv?now:0,p[0],p[1],k,{ph:a.ph})}])})}
+   if(mv||!pmeta(a.key,"idle")||!pdraw(c,a.key,"idle",PROW[a.dir],now,p[0],p[1],k,{ph:a.ph}))pdraw(c,a.key,"walk",PROW[a.dir],mv?now:0,p[0],p[1],k,{ph:a.ph})}])})}
 
 function update(dt){water+=dt;if(water>520){water=0;wt^=1}
  npcs.forEach(n=>{if(n.inside)return;if(n.walk){n.t+=dt/420;n.wd+=dt/420;const e=Math.min(1,n.t);n.fx=n.sx+(n.tx-n.sx)*e;n.fy=n.sy+(n.ty-n.sy)*e;
@@ -4058,7 +4061,7 @@ function update(dt){water+=dt;if(water>520){water=0;wt^=1}
   if(P.turn>0){P.turn-=rem;rem=0;if(P.turn>0)break;rem=-P.turn;P.turn=0}
   P.dir=want;const [dx,dy]=D[want],tx=Math.round(P.x)+dx,ty=Math.round(P.y)+dy;
   if(ty>=MH){if(!P.home&&SCN==="hameau"){P.home=1;askHome()}break}
-  if(isSolid(tx,ty)){bumping=true;break}
+  if(isSolid(tx,ty)||gateLocked(tx,ty)){bumping=true;break}
   P.mv=true;P.st=0;P.sx=Math.round(P.x);P.sy=Math.round(P.y);P.tx=tx;P.ty=ty;
   if(!P.chain){P.leg^=1;P.dist=P.leg?1.0001:.0001}P.chain=true}
  const moved=stepped;P.moving=P.mv||moved&&!!want;
@@ -5034,6 +5037,9 @@ function iOverlay(c,nt,now){if(SCN!=="ile"){SPG.length=0;SPD.length=0;return}con
    compte à rebours de 3 s, charge d’énergie, envol, arrivée de l’autre côté (où l’autre Céleste s’est écartée pour nous laisser sortir) ---------- */
 let TP=null;const GATE={ile:{A:[23,16],M:[23,17],C:[23,18]},arene:{A:[23,19],M:[23,20],C:[23,21]},hameau:{A:[42,18],C:[42,19]}};
 const gateNpc=()=>npcs.find(n=>n.gate);
+/* le portail est fermé tant qu’on n’a pas parlé à Céleste : impossible d’entrer dans le cercle à pied, même en le contournant */
+const inGate=(g,x,y)=>!!g&&((x===g.C[0]&&y===g.C[1])||(g.M&&x===g.M[0]&&y===g.M[1]));
+function gateLocked(x,y){if(TP)return false;const g=GATE[SCN];if(!inGate(g,x,y))return false;return !inGate(g,Math.round(P.x),Math.round(P.y))}
 function npcStep(n,tx,ty){solid[ty][tx]=n;n.walk=true;n.t=0;n.wd=n.wd||0;n.sx=n.x;n.sy=n.y;n.tx=tx;n.ty=ty;n.dir=tx>n.x?"right":tx<n.x?"left":ty>n.y?"down":"up"}
 function npcPlace(n,x,y,dir){if(n.walk){solid[n.ty][n.tx]=false;n.walk=false;n.fx=n.fy=undefined}if(solid[n.y][n.x]===n)solid[n.y][n.x]=false;n.x=x;n.y=y;solid[y][x]=n;n.dir=dir;n.home=dir}
 function asideOf(g,avoid){for(const s of [1,-1]){const x=g.A[0]+s,y=g.A[1];if(!(avoid&&avoid[0]===x&&avoid[1]===y)&&!isSolid(x,y))return [x,y]}return null}
