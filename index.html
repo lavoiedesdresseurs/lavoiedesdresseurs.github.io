@@ -1498,7 +1498,8 @@ let lastAuto="";setInterval(()=>{try{const k=(ST.theme==="auto"?autoDark():"")+"
 applyTheme();
 /* Audio : musique d’ambiance générée par le navigateur (aucun fichier, donc libre de droits) */
 /* Niveaux réglés pour que la musique du hameau et celle du tunnel sonnent aussi fort l’une que l’autre (même volume ressenti) : le curseur Volume règle les deux. */
-const VG=2.6,HG=.25;
+/* Niveaux mesurés (sonie pondérée, moyenne des passages les plus forts) : les quatre musiques sonnent au même volume ressenti, environ −19 dB */
+const VG=1.4,HG=.17,IA=.6;
 const AU={ctx:null,unlocked:false,want:false,timer:0,next:0,bar:0};
 const CH=[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]],PENT=[69,72,74,76,79,81];
 const fq=m=>440*Math.pow(2,(m-69)/12);
@@ -1550,12 +1551,12 @@ function schedVillage(t){if(AU.bar%8===0)CH[(AU.bar/8|0)%4].forEach((m,i)=>tone(
  if(Math.random()<.5)tone(PENT[Math.random()*6|0],t,2.6,"sine",.08,.03)}
 /* Trois ambiances : le hameau, l’île (si on y est, ou si on s’y était arrêté) et le Tunnel infini */
 function sched(){const C=AU.ctx,hm=document.body.classList.contains("tunon"),md=hm?"h":document.body.classList.contains("arene")?"a":document.body.classList.contains("ile")?"i":"v";
- if(md!==AU.md){const n=C.currentTime;AU.md=md;AU.gV.gain.setTargetAtTime(md==="v"?VG:0,n,.5);AU.gH.gain.setTargetAtTime(md==="h"?HG:0,n,md==="h"?.25:.5);AU.gI.gain.setTargetAtTime(md==="i"||md==="a"?IG:0,n,.5);AU.gA.gain.setTargetAtTime(md==="i"?1:0,n,.8);if(md==="h"&&!AU.hm){AU.hbar=0;horrorSting()}AU.hm=md==="h"}
+ if(md!==AU.md){const n=C.currentTime;AU.md=md;AU.gV.gain.setTargetAtTime(md==="v"?VG:0,n,.5);AU.gH.gain.setTargetAtTime(md==="h"?HG:0,n,md==="h"?.25:.5);AU.gI.gain.setTargetAtTime(md==="i"?IG:md==="a"?IA:0,n,.5);AU.gA.gain.setTargetAtTime(md==="i"?1:0,n,.8);if(md==="h"&&!AU.hm){AU.hbar=0;horrorSting()}AU.hm=md==="h"}
  while(AU.next<C.currentTime+2){const t=AU.next;if(md==="h")schedHorror(t);else if(md==="i")schedIsle(t);else if(md==="a")schedArena(t);else schedVillage(t);AU.bar++;AU.next+=1}}
 /* Musique de l’Île de l’Entraînement : tambours tribaux (boum grave, tom aigu, roulements), claves et shaker,
    marimba en gamme pentatonique, basse pincée et flûte de bambou. Ambiance : vagues, vent, pluie, cascade, cris de Pokémon.
    Tout est composé en direct par le navigateur (aucun fichier, libre de droits). Niveau réglé sur celui du hameau. */
-const IG=.7;
+const IG=.61;
 const ISC=[50,53,55,57,60,62,65,67,69,72,74,77],IBAS=[38,41,36,33],IMOT=[[0,2,4,2],[5,4,2,3],[4,2,1,2],[0,1,2,0]];
 function isleInit(){const C=AU.ctx;AU.gI=C.createGain();AU.gI.gain.value=0;try{const cp=C.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.2;AU.gI.connect(cp);cp.connect(AU.mus)}catch(e){AU.gI.connect(AU.mus)}
  AU.ib=C.createBiquadFilter();AU.ib.type="lowpass";AU.ib.frequency.value=4200;const d=C.createDelay(),fb=C.createGain(),dl=C.createBiquadFilter();d.delayTime.value=.375;fb.gain.value=.26;dl.type="lowpass";dl.frequency.value=2000;
@@ -2420,7 +2421,7 @@ $("b-duels").onclick=()=>{sfx("clk");enterWorld()};
 window.TUNQ=null;
 const Tunnel=(()=>{
 const T=16,TW=11,X0=2,X1=8,TX=5,GAP=20,THEMES=["devine","equipe","types","attaque"];
-const ZN0=["Galerie abandonnée","Mine restaurée","Galerie de pierre","Temple ancien","Hall de marbre","Tunnel moderne","Couloir du futur"],JZN=["Galerie des racines","Mine envahie","Grotte moussue","Temple englouti","Sanctuaire de jade","Tunnel des lianes","Couloir des esprits"];let ZN=ZN0;
+const ZN0=["Galerie abandonnée","Mine restaurée","Galerie de pierre","Temple ancien","Hall de marbre","Tunnel moderne","Couloir du futur"],AZN=["Couloir des vestiaires","Galerie des supporters","Tunnel des champions","Hall des trophées","Allée de la gloire","Couloir des projecteurs","Tunnel des légendes"],JZN=["Galerie des racines","Mine envahie","Grotte moussue","Temple englouti","Sanctuaire de jade","Tunnel des lianes","Couloir des esprits"];let ZN=ZN0;
 const cv=$("tn-cv"),cx=cv.getContext("2d");let CW=0,CH=0,S=3,raf=0,last=0,on=false;
 let P,lives,qDone,maxD,open,anim,shut,camY,order,oi,banner,msg,over,zoneSeen,dust,healI=0;
  /* Vies regagnées : 500, 1 000, 1 500 m, puis 3 500, 6 500, 9 500 m… (tous les 3 000 m) */
@@ -2498,7 +2499,7 @@ function floorDeco(z,v){const k="o"+z+v;if(TC[k])return TC[k];const t=mk(16,16),
 const HW=72,CAMH=52,DP=74,IN0=X0*T,IN1=(X1+1)*T,INW=IN1-IN0,AL=INW-4;
 let F=300,YH=0,CXs=0,camX=TW*T/2,camU=0,DMIN=20,DMAX=36*T,LST=1,yTop=null,yBot=0,texKey="";
 const FL=mk(INW,8),fl=FL.getContext("2d"),CL=mk(INW,8),cl=CL.getContext("2d"),WL=mk(8,HW),wl=WL.getContext("2d"),WR=mk(8,HW),wr=WR.getContext("2d"),GC=mk(140,150),gc=GC.getContext("2d"),DC=mk(32,30),dc=DC.getContext("2d");
-const FOG0=["#060508","#0e0a08","#0d0e12","#140808","#efe8da","#0a0d12","#07040f"],FOGJ=["#06120a","#0a160c","#0b140e","#101408","#dfe8d0","#081210","#060a10"],FOG=new Proxy([],{get:(a,k)=>(JNG?FOGJ:FOG0)[k]}),FRC=[null,"#6b4428","#5a5d68","#a8321f","#e2b33c","#3ee8ff","#ff4dd8"];
+const FOG0=["#060508","#0e0a08","#0d0e12","#140808","#efe8da","#0a0d12","#07040f"],FOGJ=["#06120a","#0a160c","#0b140e","#101408","#dfe8d0","#081210","#060a10"],FOGA=["#0a0c1c","#100e1c","#0c1020","#160a14","#e8e4f0","#0a1020","#0a0618"],FOG=new Proxy([],{get:(a,k)=>(JNG?FOGJ:ARN?FOGA:FOG0)[k]}),FRC=[null,"#6b4428","#5a5d68","#a8321f","#e2b33c","#3ee8ff","#ff4dd8"];
 const PX=(xw,D)=>CXs+(xw-camX)*F/D,PH=(hh,D)=>YH+(CAMH-hh)*F/D;
 function armTex(z){const k="arm"+z;if(TC[k])return TC[k];const t=mk(AL,8),c=t.getContext("2d"),R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  if(z===0){for(let x=0;x<AL;x++){const pl=Math.floor(x/14),base=["#5a4632","#4e3d2c","#64503a"][pl%3];for(let y=0;y<8;y++){let col=y===0?"#7a6448":y===7?"#2a2018":base;if(hash(x,y,pl)<.12)col="#3a2e22";if(hash(x>>1,y,7)<.05)col="#4a5a2a";R(x,y,1,1,col)}if(x%14===0)R(x,0,1,8,"#1e1712")}
@@ -2532,6 +2533,34 @@ function ceilTile(z){const k="cl"+z;if(TC[k])return TC[k];const t=mk(T,T),c=t.ge
   else if(z===5){col=(i===7||i===8)?"#bff8ff":(i%8===0?"#1c2026":"#2a2f37")}
   else{col=(i%8===0||j%8===0)?"#3a2a66":"#0e0a1c"}
   px(c,i,j,col)}return TC[k]=t}
+/* ---------- Variante stade (quand on entre depuis le Sommet des Champions) : bandes de piste au sol, bandeaux lumineux aux couleurs des équipes,
+   panneaux d’affichage, fanions suspendus, rampes de projecteurs au plafond, faisceaux qui balaient, confettis. Rien ne gêne le passage. ---------- */
+let ARN=false;const ATC=["#e8452c","#2f6fd6","#ffd23f","#7b45c9","#1f9e8c","#ff7a2a"];
+function arenaRow(r,o){const hs=(a,b)=>hash(a,r,b);
+ [wl,wr].forEach((w,s)=>{// bandeau LED aux couleurs des équipes, à mi-hauteur
+  for(let x=0;x<T;x++){const col=ATC[(((r*T+x)>>3)+s*3)%6];for(let y=HW-30;y<HW-26;y++)px(w,o+x,y,y===HW-30?"#ffffff":col)}
+  // panneau d’affichage (une rangée sur trois)
+  if(((r%3)+3)%3===s){w.fillStyle="#0a1020";w.fillRect(o+1,HW-52,T-2,14);w.fillStyle="#f0c64a";w.fillRect(o+1,HW-52,T-2,1);w.fillRect(o+1,HW-39,T-2,1);const k=Math.floor(hs(1,61+s)*3);
+   if(k===0){w.fillStyle="#e8452c";w.fillRect(o+5,HW-49,6,3);w.fillStyle="#1c1820";w.fillRect(o+5,HW-46,6,1);w.fillStyle="#f4f4f8";w.fillRect(o+5,HW-45,6,3)}
+   else if(k===1){w.fillStyle="#f0c64a";w.fillRect(o+6,HW-49,4,4);w.fillRect(o+7,HW-45,2,3);w.fillRect(o+5,HW-42,6,1)}
+   else{w.fillStyle="#8fd8ff";for(let i=0;i<3;i++)w.fillRect(o+3,HW-49+i*3,4+i*2,1)}}
+  // plinthe blanche et rouge
+  for(let x=0;x<T;x++){px(w,o+x,HW-3,"#f4f4f8");px(w,o+x,HW-2,"#c0442e");px(w,o+x,HW-1,"#8a2a1a")}
+  // fanion suspendu
+  if(hs(2,63+s)<.45){const x=o+4+Math.floor(hs(3,64+s)*(T-8)),col=ATC[Math.floor(hs(4,65+s)*6)];for(let y=0;y<14;y++)px(w,x+3,y,"#9aa4b8");for(let j=0;j<10;j++)for(let i=0;i<7-Math.floor(j*.6);i++)px(w,x+i+Math.floor(j*.3),14+j,j===0?"#ffffff":col)}
+  w.fillStyle="rgba(30,40,90,.12)";w.fillRect(o,0,T,HW)});
+ // sol : deux couloirs de piste rouge le long des murs, lignes blanches, numéros de couloir
+ for(let y=0;y<T;y++)for(let x=0;x<INW;x++){const e=Math.min(x,INW-1-x);if(e<14){px(fl,x,o+y,e===0||e===7?"#ffffff":hash(x,r*T+y,71)<.12?"#d8604a":"#b8402c")}else if(e===14)px(fl,x,o+y,"#f4f4f8")}
+ if(((r%4)+4)%4===0){fl.fillStyle="#ffffff";[[2,"1"],[INW-12,"2"]].forEach(([x])=>{fl.fillRect(x+2,o+4,3,1);fl.fillRect(x+3,o+4,1,7);fl.fillRect(x+2,o+10,3,1)})}
+ // plafond : rampe de projecteurs
+ if(((r%3)+3)%3===1)for(let x=6;x<INW-6;x+=10){cl.fillStyle="#5c6476";cl.fillRect(x,o+5,8,6);cl.fillStyle="#fff6c8";cl.fillRect(x+1,o+6,6,4);cl.fillStyle="#ffffff";cl.fillRect(x+2,o+7,2,1)}}
+function arenaExtras(O,now){const t=now/1000;for(let r=Math.min(0,yBot);r>=yTop;r--){if(((r%7)+7)%7!==3)continue;const D=-(r*T+8)-camU;if(D<DMIN||D>DMAX)continue;
+  // banderole tendue au-dessus du passage, aux couleurs des équipes
+  O.push({D,f:D=>{const kk=F/D,x0=PX(IN0+2,D),x1=PX(IN1-2,D),y=PH(HW-8,D),u=Math.max(1,Math.round(kk*.8)),n=12;for(let i=0;i<n;i++){const xa=x0+(x1-x0)*i/n,xb=x0+(x1-x0)*(i+1)/n,sag=Math.sin(i/n*Math.PI)*6*kk+Math.sin(t*1.4+i+r)*kk*.6;cx.fillStyle=ATC[(i+r)%6];cx.beginPath();cx.moveTo(xa,y+sag);cx.lineTo(xb,y+sag);cx.lineTo((xa+xb)/2,y+sag+5*kk);cx.closePath();cx.fill()}cx.fillStyle="#d8dce6";cx.fillRect(Math.round(x0),Math.round(y),Math.round(x1-x0),u)}})}}
+function arenaLight(now){const t=now/1000;cx.save();cx.globalCompositeOperation="lighter";
+ for(let r=Math.min(0,yBot);r>=yTop;r--){if(((r%6)+6)%6!==1)continue;const D=-(r*T+8)-camU;if(D<DMIN*1.2||D>DMAX*.9)continue;[0,1].forEach(s=>{const sw=Math.sin(t*.9+r*.7+s*2)*.35,xw=s?IN1-4:IN0+4,x0=PX(xw,D),y0=PH(HW-2,D),xt=PX(IN0+INW/2+sw*INW,D),yt=PH(0,D),w=PX(IN0+12,D)-PX(IN0,D),a=(.08+.04*Math.sin(t*2+r))*Math.min(1,(DMAX-D)/(DMAX*.4));
+  const g=cx.createLinearGradient(x0,y0,xt,yt);g.addColorStop(0,"rgba(255,246,200,"+(a*1.8).toFixed(3)+")");g.addColorStop(1,"rgba(255,246,200,0)");cx.fillStyle=g;cx.beginPath();cx.moveTo(x0-2,y0);cx.lineTo(x0+2,y0);cx.lineTo(xt+w,yt);cx.lineTo(xt-w,yt);cx.closePath();cx.fill()})}
+ cx.restore()}
 /* ---------- Variante jungle (quand on entre depuis l’île) : mousse, racines, lianes, champignons, rais de lumière, brume.
    Les lianes pendent le long des murs, au-dessus de la tête : rien ne gêne le passage. ---------- */
 let JNG=false;
@@ -2571,7 +2600,7 @@ function buildTex(){const rows=yBot-yTop+1,H=rows*T;
   if(z===3&&((r%4)+4)%4===2){cl.fillStyle="#c0392b";cl.fillRect(INW/2-3,o+5,6,6)}
   // appliques et décors muraux
   if(((r%6)+6)%6===3){const im=wallDeco(z,1);wl.drawImage(im,o+3,HW-48);wr.drawImage(im,o+3,HW-48)}
-  if(JNG)jungleRow(r,o)}}
+  if(JNG)jungleRow(r,o);if(ARN)arenaRow(r,o)}}
 function resize(){const d=Math.min(window.devicePixelRatio||1,1400/innerWidth,900/innerHeight);CW=Math.round(innerWidth*d);CH=Math.round(innerHeight*d);cv.width=CW;cv.height=CH;cx.imageSmoothingEnabled=false;
  const W0=Math.min(CW,CH*1.3);let kP=(CW<CH*.8?.86:.6)*W0/INW,yh=CH*.84-CAMH*kP;if(yh>CH*.55){yh=CH*.55;kP=CH*.26/CAMH}F=kP*DP;YH=Math.round(yh);CXs=CW/2;DMIN=CAMH*F/(CH-YH);LST=(d>=2||CH>=900)?2:1;
  S=Math.max(2,Math.round(Math.min(CW,CH)/170));LC.width=Math.ceil(CW/8);LC.height=Math.ceil(CH/8);texKey=""}
@@ -2618,7 +2647,7 @@ function paint(now){const zp=zstyle(zoneOf(Math.max(0,-P.y)));
  const name=World.heroOf(Auth.char()),ph=Math.floor(P.dist/.5)%4,fr=P.mv?[1,5,2,6][ph]:(now%2800>2080?3:0),spr=World.sprite(name,P.dir,fr);
  O.push({D:DP,f:D=>{const kk=F/D,x=PX(P.x*T+8,D),y=PH(0,D);cx.fillStyle="rgba(0,0,0,.35)";cx.beginPath();cx.ellipse(x,y-kk,7*kk,2.4*kk,0,0,6.29);cx.fill();cx.drawImage(spr,Math.round(x-9*kk),Math.round(y-25*kk),Math.round(18*kk),Math.round(26*kk))}});
  dust.forEach(p=>{const D=-p.py-camU;if(D>DMIN&&D<DMAX)O.push({D,f:D=>{const kk=F/D;cx.globalAlpha=p.a;cx.fillStyle=p.c;const s=Math.max(1,Math.round(kk*(p.drip?.8:.6)));cx.fillRect(Math.round(PX(p.x,D)),Math.round(PH(p.h,D)),s,p.drip?s*2:s);cx.globalAlpha=1}})});
- if(JNG)jungleExtras(O,now);
+ if(JNG)jungleExtras(O,now);if(ARN)arenaExtras(O,now);
  O.sort((a,b)=>b.D-a.D).forEach(o=>{if(o.D>DMIN&&o.D<DMAX)o.f(o.D)});
  // brouillard de profondeur autour du point de fuite
  const vx=PX(IN0+INW/2,1e6),r0=Math.max(CW,CH)*.5,g=cx.createRadialGradient(vx,YH,0,vx,YH,r0),fc=FOG[zp];g.addColorStop(0,fc);g.addColorStop(.05,fc);g.addColorStop(.32,fc+"00");g.addColorStop(1,fc+"00");cx.fillStyle=g;cx.fillRect(0,0,CW,CH);
@@ -2629,7 +2658,7 @@ function paint(now){const zp=zstyle(zoneOf(Math.max(0,-P.y)));
   for(let r=yTop;r<=Math.min(0,yBot);r++){if(((r%6)+6)%6!==3)continue;const D=-(r*T+8)-camU;if(D<DMIN||D>DMAX)continue;const fl2=zp===0?(hash(r,0,9)<.5?0:(Math.floor(now/90+r)%9===0?.3:.9)):1;if(!fl2)continue;const kk=F/D;hole(PX(IN0+2,D),PH(36,D),30*kk,.85*fl2);hole(PX(IN1-2,D),PH(36,D),30*kk,.85*fl2)}
   for(let k=Math.max(1,Math.ceil((1-yBot)/GAP));k<=Math.floor((1-yTop)/GAP);k++){if(open[k])continue;const D=-(-k*GAP*T+T+9)-camU;if(D>DMIN&&D<DMAX)hole(PX(TX*T+8,D),PH(16,D),26*F/D,.7)}
   lc.globalCompositeOperation="source-over";cx.imageSmoothingEnabled=true;cx.drawImage(LC,0,0,CW,CH);cx.imageSmoothingEnabled=false}
- if(JNG)jungleLight(now);
+ if(JNG)jungleLight(now);if(ARN)arenaLight(now);
  // bandeau de zone
  if(banner&&now-banner.t<3600){const a=Math.min(1,(now-banner.t)/300,(3600-(now-banner.t))/500);cx.globalAlpha=a;const fs=Math.round(7*S);cx.font="900 "+fs+"px system-ui,sans-serif";cx.textAlign="center";cx.textBaseline="middle";
   const w=cx.measureText(banner.txt).width+fs*2,y0=Math.round(CH*.22);cx.fillStyle="rgba(10,8,20,.75)";cx.fillRect(CW/2-w/2,y0-fs,w,fs*2.2);cx.fillStyle="#ffd23f";cx.fillText(banner.sub,CW/2,y0-fs*.35);cx.fillStyle="#fff";cx.font="900 "+Math.round(fs*.8)+"px system-ui,sans-serif";cx.fillText(banner.txt,CW/2,y0+fs*.55);cx.globalAlpha=1}}
@@ -2646,7 +2675,7 @@ function update(dt,now){const want=!over&&!window.TUNQ&&$("tn-sure").hidden&&hel
   if(!blocked(tx,ty)&&!deskAt(tx,ty)){P.mv=true;P.st=0;P.sx=P.x;P.sy=P.y;P.tx=tx;P.ty=ty}else if(!P.bump){P.bump=1;sfx("bump");setTimeout(()=>P.bump=0,300);if(gateClosedAt(ty))flash("La barrière est fermée : appuie sur le bouton du pupitre pour recevoir ta question.")}}}
  const tgx=CXw()+(P.x*T+8-CXw())*.55;camX+=(tgx-camX)*Math.min(1,dt/160);
  // particules
- const zp=zstyle(zoneOf(-P.y));if(dust.length<40&&Math.random()<dt/60){const c=JNG?["#9fe0a0","#c8ff7a","#7dffe8","#ffd86a"][Math.random()*4|0]:["#bfb2a0","#ffb347","#ffd98a","#ffb3d9","#ffffff","#3ee8ff","#ff4dd8"][zp];dust.push({x:IN0+Math.random()*INW,py:(P.y-2-Math.random()*16)*T,h:Math.random()*HW,a:.25+Math.random()*.5,c,v:(Math.random()-.5)*.02,drip:zp===0&&Math.random()<.3})}
+ const zp=zstyle(zoneOf(-P.y));if(dust.length<40&&Math.random()<dt/60){const c=ARN?["#e8452c","#2f6fd6","#ffd23f","#7b45c9","#1f9e8c","#ff7a2a"][Math.random()*6|0]:JNG?["#9fe0a0","#c8ff7a","#7dffe8","#ffd86a"][Math.random()*4|0]:["#bfb2a0","#ffb347","#ffd98a","#ffb3d9","#ffffff","#3ee8ff","#ff4dd8"][zp];dust.push({x:IN0+Math.random()*INW,py:(P.y-2-Math.random()*16)*T,h:Math.random()*HW,a:.25+Math.random()*.5,c,v:(Math.random()-.5)*.02,drip:zp===0&&Math.random()<.3})}
  for(let i=dust.length-1;i>=0;i--){const p=dust[i];p.h+=p.drip?-dt*.06:dt*.004;p.x+=p.v*dt;p.a-=dt*.00012;if(p.a<=0||p.h<0||p.py>P.y*T+16)dust.splice(i,1)}
  const hint=near()&&!window.TUNQ&&!over;$("tn-e").classList.toggle("on",!!hint);paintHud()}
 function loop(now){raf=0;if(!on)return;const dt=Math.min(50,now-(last||now));last=now;update(dt,now);paint(now);raf=requestAnimationFrame(loop)}
@@ -2684,7 +2713,7 @@ function gameOver(){over=true;held.length=0;const d=maxD,q=qDone;let note="";
  const R=records();$("tno-d").textContent=d+" m";$("tno-q").textContent=q;$("tno-z").textContent=zname(zoneOf(d));$("tno-note").textContent=note;
  $("tno-top").textContent=R.top?"Record du tunnel : "+R.top.name+" · "+R.top.d+" m ("+R.top.q+" question"+(R.top.q>1?"s":"")+")":"";
  $("tn-over").hidden=false;sfx("ko");setTimeout(()=>$("tno-again").focus(),60)}
-function reset(){try{JNG=!!(window.World&&World.scene==="ile")}catch(e){JNG=false}ZN=JNG?JZN:ZN0;yTop=null;texKey="";P={x:TX,y:0,dir:"up",mv:false,st:0,sx:TX,sy:0,tx:TX,ty:0,dist:0};lives=3;healI=0;qDone=0;maxD=0;open={};anim={};shut={};order=[];oi=0;banner={t:performance.now(),sub:"0 m",txt:ZN[0]};msg="";over=false;zoneSeen=0;dust=[];camY=-9999;held.length=0;$("tn-over").hidden=true;window.TUNQ=null;document.body.classList.remove("tunq")}
+function reset(){try{JNG=!!(window.World&&World.scene==="ile");ARN=!!(window.World&&World.scene==="arene")}catch(e){JNG=false;ARN=false}ZN=JNG?JZN:ARN?AZN:ZN0;yTop=null;texKey="";P={x:TX,y:0,dir:"up",mv:false,st:0,sx:TX,sy:0,tx:TX,ty:0,dist:0};lives=3;healI=0;qDone=0;maxD=0;open={};anim={};shut={};order=[];oi=0;banner={t:performance.now(),sub:"0 m",txt:ZN[0]};msg="";over=false;zoneSeen=0;dust=[];camY=-9999;held.length=0;$("tn-over").hidden=true;window.TUNQ=null;document.body.classList.remove("tunq")}
 function begin(){$("tn-intro").hidden=true;reset();show("tunnel");document.body.classList.add("tunon");on=true;resize();camY=P.y*T-(CH/S)*.62;last=0;paintHud();if(!raf)raf=requestAnimationFrame(loop);flash("Avance jusqu’au premier pupitre. Bonne chance !")}
 function stop(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;window.TUNQ=null;document.body.classList.remove("tunq","tunon");held.length=0}
 function exit(){stop();enterWorld();setTimeout(()=>{try{(World.atTunnel?World.atTunnel():World.tp(16,4,"down"))}catch(e){}},40)}
@@ -4914,21 +4943,22 @@ function celesteTalk(here){const others=["hameau","ile","arene"].filter(p=>p!==h
 const AWISP=[],AFW=[];let afwT=2500;
 for(let k=0;k<9;k++)AWISP.push({x:Math.random()*(MW+20)-10,y:Math.random()<.5?-2-Math.random()*3:MH-3+Math.random()*4,s:.6+Math.random()*.9,v:.25+Math.random()*.35});
 /* Grands Pokémon volants autour du Sommet : ils tournent au-dessus du vide, loin du plateau, sans jamais s’y poser (pas de collision, pas d’accès) */
-const AFLY_K=["384","6","149","249","250","373","146","144","145","142","334","823","715","398"];let AFLY=null;
+/* uniquement des Pokémon dont le sprite plane ou bat des ailes (pas de Dracolosse ni de Dracaufeu, qui marchent dans leurs sprites) */
+const AFLY_K=["384","249","250","381","380","330","146","144","145","18","142","334","468","398"];let AFLY=null;
 function aflyInit(){const r=IR(1357),keys=AFLY_K.filter(k=>pmeta(k,"walk"));AFLY=[];if(!keys.length)return;
  const dep=(x,y)=>{const X=Math.round(x)+IPAD,Y=Math.round(y)+IPAD;if(X<0||Y<0||X>=ITW||Y>=ITH)return 99;return ADL[Y*ITW+X]};
  // chaque Pokémon suit un tour du plateau à distance fixe du bord (entre 2,5 et 4 cases au-dessus du vide), jamais au-dessus de la terre
  const ring=D=>{const N=180,rad=[];for(let i=0;i<N;i++){const a=i/N*6.283,ca=Math.cos(a),sa=Math.sin(a);let last=0;for(let s=0;s<40;s+=.1){if(dep(23.5+ca*s,11.5+sa*s)<.5)last=s}let s=last;while(s<40&&dep(23.5+ca*s,11.5+sa*s)<D)s+=.1;rad.push(s)}
   for(let p=0;p<4;p++)for(let i=0;i<N;i++)rad[i]=Math.max(rad[i],(rad[(i+N-1)%N]+rad[i]*2+rad[(i+1)%N])/4);return rad};
- const n=Math.min(9,keys.length+3);for(let i=0;i<n;i++){const k=keys[i%keys.length];AFLY.push({key:k,a:r()*6.283,v:(.03+r()*.025)*(i%3===1?-1:1),ring:ring(3.2+r()*1.4),cx:23.5,cy:11.5,h:4+r()*10,sc:["384","249","250","6","149"].includes(k)?.85+r()*.12:.62+r()*.12,ph:r()*6.283,x:0,y:0,dir:"right"})}}
+ const n=Math.min(9,keys.length+3);for(let i=0;i<n;i++){const k=keys[i%keys.length];AFLY.push({key:k,a:r()*6.283,v:(.03+r()*.025)*(i%3===1?-1:1),ring:ring(3.2+r()*1.4),cx:23.5,cy:11.5,h:4+r()*10,sc:["384","249","250","381","380"].includes(k)?.85+r()*.12:.62+r()*.12,ph:r()*6.283,x:0,y:0,dir:"right"})}}
 function aflyPos(f){const N=f.ring.length,u=((f.a/6.283)%1+1)%1*N,i=Math.floor(u),fr=u-i,r=f.ring[i]*(1-fr)+f.ring[(i+1)%N]*fr;return [f.cx+Math.cos(f.a)*r,f.cy+Math.sin(f.a)*r]}
 function aUpdate(dt){if(SCN!=="arene")return;if(!AFLY)aflyInit();AFLY.forEach(f=>{const [x0,y0]=aflyPos(f);f.a+=f.v*dt/1000;const [x1,y1]=aflyPos(f);f.x=x1;f.y=y1;const dx=x1-x0,dy=y1-y0;f.dir=Math.abs(dx)>Math.abs(dy)*1.2?(dx>0?"right":"left"):(dy>0?"down":"up")});AWISP.forEach(w=>{w.x+=w.v*dt/1000;if(w.x>MW+12){w.x=-12;w.y=Math.random()<.5?-2-Math.random()*3:MH-3+Math.random()*4}});
  if(night()&&ST.anim!==false){if((afwT-=dt)<=0){afwT=1800+Math.random()*2600;const x=(12+Math.random()*24)*T,col=ATEAM[Math.floor(Math.random()*6)],h=150+Math.random()*60;for(let k=0;k<26;k++){const a=k/26*6.283;AFW.push({x,y:2*T,h,a,r:0,v:.035+Math.random()*.02,t:0,c:k%3?col:"#ffffff"})}}}
  for(let i=AFW.length-1;i>=0;i--){const p=AFW[i];p.t+=dt;p.r+=p.v*dt*(1-p.t/1800);p.h-=dt*.006;if(p.t>1500)AFW.splice(i,1)}}
 function aDraw(c,L,G2,now,nt){if(SCN!=="arene")return;
- (AFLY||[]).forEach(f=>{const wx=(f.x+.5)*T,wy=(f.y+.5)*T;L.push([wy,1.6,()=>{const p=proj(wx,wy);if(!p||p[0]<-200||p[0]>CW+200||p[1]<-260||p[1]>CH+300)return;const k=p[2]*f.sc,m=pmeta(f.key,"walk");if(!m)return;
+ (AFLY||[]).forEach(f=>{const wx=(f.x+.5)*T,wy=(f.y+.5)*T;L.push([wy,1.6,()=>{const p=proj(wx,wy);if(!p||p[0]<-200||p[0]>CW+200||p[1]<-260||p[1]>CH+300)return;const an=pmeta(f.key,"fly")?"fly":"walk",k=p[2]*f.sc,m=pmeta(f.key,an);if(!m)return;
   const bob=Math.sin(now/600+f.ph)*5,alt=(f.h+bob)*p[2];c.fillStyle="rgba(40,50,80,.16)";c.beginPath();c.ellipse(p[0],p[1],m.w*.32*k,m.w*.1*k,0,0,6.283);c.fill();
-  pdraw(c,f.key,"walk",PROW[f.dir],now*1.4,p[0],p[1]-alt+m.by*.45*k,k,{ph:f.ph})}])});
+  pdraw(c,f.key,an,PROW[f.dir],now*1.4,p[0],p[1]-alt+m.by*.45*k,k,{ph:f.ph})}])});
  // voiles de nuages (au premier plan quand ils passent devant le bas du plateau)
  AWISP.forEach(w=>{L.push([(w.y+1)*T,4,()=>{const p=proj(w.x*T,w.y*T);if(!p)return;const k=p[2]*w.s;c.save();c.globalAlpha=nt?.18:.55;c.drawImage(MISTI,Math.round(p[0]-64*k),Math.round(p[1]-24*k),Math.round(128*k),Math.round(48*k));c.restore()}])});
 }
