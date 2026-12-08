@@ -284,6 +284,69 @@ jobs:
           print("Attaques :", len(out))
           PY
           rm -rf tmpd
+      - name: Noms officiels dans toutes les langues (pour la traduction du site)
+        run: |
+          mkdir -p data tmpl
+          B=https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv
+          for f in pokemon_species_names type_names ability_names move_names move_flavor_text pokemon_forms pokemon_form_names; do curl -fsSL "$B/$f.csv" -o "tmpl/$f.csv"; done
+          python3 - <<'PY'
+          import csv, json, re
+          rd = lambda f: list(csv.DictReader(open("tmpl/" + f + ".csv", encoding="utf-8")))
+          # langues PokéAPI : 5 français, 9 anglais, 7 espagnol, 8 italien, 11 japonais, 12 chinois simplifié (4 traditionnel en secours)
+          LG = {"5": "fr", "9": "en", "7": "es", "8": "it", "11": "ja", "12": "zh", "4": "zht"}
+          def clean(t):
+              t = t.replace("\u00ad\n", "").replace("\u00ad", "").replace("\f", " ").replace("\n", " ")
+              return re.sub(r"\s+", " ", t).strip()
+          def fix(d):
+              for v in d.values():
+                  if "zh" not in v and "zht" in v:
+                      v["zh"] = v["zht"]
+                  v.pop("zht", None)
+              return d
+          out = {"pokemon": {}, "genus": {}, "types": {}, "abilities": {}, "moves": {}, "moveText": {}, "forms": {}}
+          for r in rd("pokemon_species_names"):
+              lg = LG.get(r["local_language_id"])
+              if lg:
+                  out["pokemon"].setdefault(r["pokemon_species_id"], {})[lg] = r["name"]
+                  if r.get("genus"):
+                      out["genus"].setdefault(r["pokemon_species_id"], {})[lg] = r["genus"]
+          for r in rd("type_names"):
+              lg = LG.get(r["local_language_id"])
+              if lg and int(r["type_id"]) <= 18:
+                  out["types"].setdefault(r["type_id"], {})[lg] = r["name"]
+          for r in rd("ability_names"):
+              lg = LG.get(r["local_language_id"])
+              if lg:
+                  out["abilities"].setdefault(r["ability_id"], {})[lg] = r["name"]
+          for r in rd("move_names"):
+              lg = LG.get(r["local_language_id"])
+              if lg:
+                  out["moves"].setdefault(r["move_id"], {})[lg] = r["name"]
+          best = {}
+          for r in rd("move_flavor_text"):
+              lg = LG.get(r["language_id"])
+              if not lg:
+                  continue
+              k, vg = (r["move_id"], lg), int(r["version_group_id"])
+              if k not in best or vg > best[k][0]:
+                  best[k] = (vg, clean(r["flavor_text"]))
+          for (m, lg), (vg, t) in best.items():
+              out["moveText"].setdefault(m, {})[lg] = t
+          # formes (régionales, Méga, etc.) : nom complet de la forme, rangé par numéro de Pokémon PokéAPI
+          pid = {r["id"]: r["pokemon_id"] for r in rd("pokemon_forms")}
+          for r in rd("pokemon_form_names"):
+              lg = LG.get(r["local_language_id"])
+              p = pid.get(r["pokemon_form_id"])
+              if lg and p and int(p) >= 10000:
+                  nm = r.get("pokemon_name") or r.get("form_name")
+                  if nm:
+                      out["forms"].setdefault(p, {})[lg] = nm
+          for k in out:
+              fix(out[k])
+          open("data/langues.js", "w", encoding="utf-8").write("window.I18N_DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")
+          print({k: len(v) for k, v in out.items()})
+          PY
+          rm -rf tmpl
       - name: Pokémon animés du hameau (sprites du projet PMD SpriteCollab)
         run: |
           python3 -m pip install --quiet pillow || pip install --quiet pillow
@@ -312,7 +375,8 @@ jobs:
                   anims = {a.findtext("Name"): a for a in ET.fromstring(xml).iter("Anim")}
                   out = {}
                   # Pokémon volants du Sommet : on prend aussi leur animation de vol si elle existe (sinon on garde la marche)
-                  fly = next((nm for nm in ("Fly", "Hover", "Float", "FlapAround", "Glide") if nm in anims), None)
+                  # (pas « FlapAround » ni « Rotate » : ce sont des tours sur soi-même, pas un vol)
+                  fly = next((nm for nm in ("Fly", "Hover", "Glide", "Float") if nm in anims), None)
                   for an, name in (("walk", "Walk"), ("idle", "Idle"), ("sleep", "Sleep"), ("fly", fly)):
                       if an == "sleep" and key != "143":
                           continue
@@ -342,8 +406,12 @@ jobs:
                               bb = im.crop((f * fw, r * fh, f * fw + fw, r * fh + fh)).getbbox()
                               row.append(bb[3] if bb else fh)
                           byf.append(row)
+                      rows = max(1, im.height // fh)
+                      # une animation de vol doit exister dans les 8 directions, sinon on garde la marche (qui vole déjà chez ces Pokémon)
+                      if an == "fly" and rows < 8:
+                          continue
                       open("images/promenade/%s-%s.png" % (key, an), "wb").write(png)
-                      out[an] = {"w": fw, "h": fh, "d": dur, "by": bot or fh, "ty": top if top < fh else 0, "byf": byf}
+                      out[an] = {"w": fw, "h": fh, "d": dur, "by": bot or fh, "ty": top if top < fh else 0, "byf": byf, "r": rows, "n": a.findtext("Name")}
                   if "walk" in out:
                       data[key] = out
                       break
@@ -352,6 +420,17 @@ jobs:
           print("Pokémon animés :", len(data), "/", len(KEYS))
 
           PY
+      - name: Cris des Pokémon (projet PokeAPI/cries), convertis en mp3 pour tous les navigateurs
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          mkdir -p images/cris tmpc
+          for n in 1 6 7 18 25 26 43 46 55 58 60 66 67 68 72 106 107 118 120 121 129 130 131 133 142 143 144 145 146 149 152 190 194 195 204 214 220 222 226 236 237 248 249 250 258 270 296 298 307 308 318 319 320 330 334 349 350 357 361 363 373 380 381 384 398 447 448 453 468 471 495 511 538 539 585 613 619 620 656 658 674 675 710 712 715 747 748 753 759 760 761 765 766 769 770 771 810 811 812 819 823; do
+            [ -f "images/cris/$n.mp3" ] && continue
+            curl -fsSL "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/$n.ogg" -o tmpc/c.ogg || curl -fsSL "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/legacy/$n.ogg" -o tmpc/c.ogg || { echo "pas de cri : $n"; continue; }
+            ffmpeg -loglevel error -y -i tmpc/c.ogg -ac 1 -ar 32000 -b:a 48k "images/cris/$n.mp3" || echo "conversion ratée : $n"
+          done
+          rm -rf tmpc
+          echo "Cris : $(ls images/cris | wc -l)"
       - name: Enregistrer dans le dépôt
         run: |
           git config user.name "github-actions"
