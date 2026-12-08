@@ -718,7 +718,12 @@ html.noanim .vsp.turn{animation:none}
 #netdlg{position:fixed;inset:0;z-index:9001;display:grid;place-items:center;padding:16px;background:rgba(8,10,24,.55)}#netdlg[hidden]{display:none}
 #netdlg .card{max-width:440px;text-align:center}#netdlg h3{margin:0 0 8px}#netdlg .nbtn{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .anote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(47,111,214,.12);font-weight:700;font-size:.92rem}
-.lboard li.lme{outline:3px solid var(--accent,#d8352a)}.lbmore{display:block;margin:12px auto 0}.lbme{font-weight:800}
+.lboard li.lme{outline:3px solid var(--accent,#d8352a);outline-offset:-3px}
+.rksub{text-align:center;margin:-12px auto 16px;font-weight:700;font-size:.92rem;display:table;padding:3px 12px;border-radius:10px;background:var(--signbg)}
+#s-scores{padding-bottom:20px}
+.rkme{position:sticky;bottom:12px;z-index:5;display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:16px;background:var(--accent,#d8352a);color:#fff;font-weight:800;box-shadow:0 6px 22px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.35);cursor:pointer}
+.rkme[hidden]{display:none}.rkme .lr{font-size:1.25rem;font-weight:900;text-align:center}.rkme b{display:block;font-size:1.05rem}.rkme small{opacity:.9;font-weight:700}.rkme .lp{font-weight:900;font-size:1.1rem;color:#fff}
+.rkme.solo{grid-template-columns:1fr;text-align:center;cursor:default}.rkme button{margin-top:8px}.lbmore{display:block;margin:12px auto 0}.lbme{font-weight:800}
 </style>
 </head>
 <body data-s="home">
@@ -771,12 +776,10 @@ html.noanim .vsp.turn{animation:none}
 
 <section id="s-scores" hidden>
   <button class="ghost back" id="b-scores">← Retour</button>
-  <h2>Mes scores</h2>
-  <div id="sc-sum" class="sum"></div>
-  <div id="sc-list" class="sclist"></div>
-  <h3 class="lbt">Classement du Parc</h3>
-  <p class="lbs">Tous les dresseurs, classés selon leurs Points de Parc.</p>
+  <h2 id="rk-title">Classement</h2>
+  <p class="rksub" id="rk-sub"></p>
   <ol class="lboard" id="sc-board"></ol>
+  <div class="rkme" id="rk-me" hidden></div>
 </section>
 
 <section id="s-duels" hidden>
@@ -1976,18 +1979,26 @@ function confetti(n){if(!ST.anim)return;const w=document.createElement("div");w.
  document.body.appendChild(w);setTimeout(()=>w.remove(),4200)}
 function leaderboard(){const B=OB.solo;if(!B||!B.list)return [];const L=B.list.map(x=>({k:x.pseudo.toLowerCase(),name:x.pseudo,pp:Math.round(x.pts),games:x.games,rank:x.rank}));
  if(Auth.cur&&B.me&&B.me.rank&&!L.some(x=>x.k===Auth.cur))L.push({k:Auth.cur,name:B.me.pseudo,pp:Math.round(B.me.pts),games:B.me.games,rank:B.me.rank});return L}
-/* Classement complet (tous les dresseurs), 100 par 100 */
-async function paintBoard(){const ol=$("sc-board");if(!ol)return;const lbs=document.querySelector("#s-scores .lbs");ol.innerHTML="";
- const msg=t=>{const li=document.createElement("li");li.className="lempty";li.textContent=t;ol.appendChild(li)};msg("Chargement du classement…");let off=0;
- async function more(){let j;try{j=await Net.req("/api/board/solo?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");return}
-  if(off===0){ol.innerHTML="";OB.solo=Object.assign({},j,{list:j.list.slice(0,50)});OB.at.solo=Date.now();{const sb=document.querySelector("#sc-sum div");if(sb&&Auth.cur){const v=Math.round(j.me?j.me.pts||0:0);sb.children[0].textContent=v.toLocaleString("fr-FR");sb.children[1].textContent="Points de Parc · "+rankOf(v)[1]}}
-   if(lbs)lbs.textContent=j.me&&j.me.rank?"Tu es "+(j.me.rank===1?"1er":j.me.rank+"e")+" sur "+j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+".":j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+" selon leurs Points de Parc.":"Tous les dresseurs, classés selon leurs Points de Parc.";
-   if(!j.list.length){msg("Personne n’a encore gagné de Points de Parc. Joue une partie avec un compte pour ouvrir le classement !");return}}
+/* Liste du classement : en ligne pour le Parc (100 par 100), pour l'instant sur ce navigateur pour les duels et le tunnel */
+async function paintBoard(){const ol=$("sc-board");if(!ol)return;const kind=rkKind,sub=$("rk-sub");ol.innerHTML="";
+ const msg=t=>{const li=document.createElement("li");li.className="lempty";li.textContent=t;ol.appendChild(li)};
+ if(kind!=="solo"){let L;
+  if(kind==="duels")L=duelTop().filter(x=>x.w>0||x.p>0).map(x=>({k:x.k,name:x.name,sub:fmt(Math.round(x.p*2)/2)+" point"+(x.p>1?"s":"")+" · "+(x.l||0)+" défaite"+((x.l||0)>1?"s":""),val:x.w+" victoire"+(x.w>1?"s":"")}));
+  else{const U=Auth.users();L=Object.keys(U).filter(k=>U[k].tun&&U[k].tun.d>0).map(k=>({k,name:U[k].name||k,d:U[k].tun.d,q:U[k].tun.q||0})).sort((a,b)=>b.d-a.d||b.q-a.q||a.name.localeCompare(b.name)).map(x=>({k:x.k,name:x.name,sub:x.q+" question"+(x.q>1?"s":"")+" réussie"+(x.q>1?"s":""),val:x.d.toLocaleString("fr-FR")+" m"}))}
+  L.forEach((x,i)=>{x.rank=i+1;x.me=Auth.cur&&x.k===Auth.cur;ol.appendChild(rkLi(x))});
+  if(!L.length)msg(kind==="duels"?"Personne n’a encore gagné de duel contre les bots. Bats un bot avec un compte pour ouvrir le classement !":"Personne n’a encore de record dans le tunnel. Lance-toi avec un compte pour ouvrir le classement !");
+  sub.textContent=RK[kind].sub+(L.length?" "+L.length+" dresseur"+(L.length>1?"s":"")+" classé"+(L.length>1?"s":"")+".":"");
+  rkMe(L.find(x=>x.me)||null);return}
+ msg("Chargement du classement…");let off=0;
+ async function more(){let j;try{j=await Net.req("/api/board/solo?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");rkMe("Classement indisponible pour l’instant.");return}
+  if(rkKind!=="solo"||scr!=="scores")return;
+  if(off===0){ol.innerHTML="";OB.solo=Object.assign({},j,{list:j.list.slice(0,50)});OB.at.solo=Date.now();
+   sub.textContent=j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+" selon leurs Points de Parc.":RK.solo.sub;
+   if(!j.list.length)msg("Personne n’a encore gagné de Points de Parc. Joue une partie avec un compte pour ouvrir le classement !");
+   const m=j.me&&j.me.rank?j.me:null,pp=m?Math.round(m.pts):0;rkMe(m?{rank:m.rank,name:m.pseudo,sub:rankOf(pp)[1]+" · "+m.games+" partie"+(m.games>1?"s":""),val:pp.toLocaleString("fr-FR")+" pts"}:null)}
   const old=ol.querySelector(".lbmore");if(old)old.remove();
-  j.list.forEach(x=>{const k=x.rank-1,li=document.createElement("li"),mine=Auth.cur&&x.pseudo.toLowerCase()===Auth.cur;li.className=(k<3?"g"+(k+1):"")+(mine?" me lme":"");li.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";
-   const pp=Math.round(x.pts);li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||x.rank;li.querySelector("b").textContent=x.pseudo;li.querySelector("small").textContent=rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":"");li.querySelector(".lp").textContent=pp.toLocaleString("fr-FR")+" pts";ol.appendChild(li)});
-  off+=j.list.length;if(off<j.total){const b=document.createElement("button");b.className="ghost lbmore";b.textContent="Voir les suivants ("+(j.total-off)+" de plus)";b.onclick=()=>{b.disabled=true;more()};const li=document.createElement("li");li.className="lbmore";li.style.background="none";li.style.boxShadow="none";li.style.display="block";li.appendChild(b);ol.appendChild(li)}
-  const mine=ol.querySelector(".lme");if(mine&&off<=100)setTimeout(()=>{if(scr==="scores")mine.scrollIntoView({block:"center",behavior:"smooth"})},400)}
+  j.list.forEach(x=>{const pp=Math.round(x.pts);ol.appendChild(rkLi({rank:x.rank,name:x.pseudo,me:Auth.cur&&x.pseudo.toLowerCase()===Auth.cur,sub:rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":""),val:pp.toLocaleString("fr-FR")+" pts"}))});
+  off+=j.list.length;if(off<j.total){const b=document.createElement("button");b.className="ghost lbmore";b.textContent="Voir les suivants ("+(j.total-off)+" de plus)";b.onclick=()=>{b.disabled=true;more()};const li=document.createElement("li");li.className="lbmore";li.style.cssText="background:none;box-shadow:none;display:block";li.appendChild(b);ol.appendChild(li)}}
  await more()}
 
 /* ===== Pixel art des épreuves : emblèmes animés des 18 types, catégories d’attaque, carte mystère, curseur ===== */
@@ -2494,21 +2505,6 @@ function mvDone(w){mlock=true;clearTimeout(MVS.timer);const m=mcur;if(w==="me")M
 const DUEL_BOT={devine:"Malia",equipe:"Koa",types:"Leilani",attaque:"Kaïo"};
 function duelTop(){const U=Auth.users();return Object.entries(U).map(([k,u])=>({k,name:u.name||k,...duelsOf(u)})).filter(x=>x.w>0||x.p>0).sort((a,b)=>b.w-a.w||b.p-a.p||a.name.localeCompare(b.name))}
 function duelsOf(u){const d=(u&&u.duels)||{},t={w:0,l:0,d:0,p:0};Object.values(d).forEach(x=>{t.w+=x.w||0;t.l+=x.l||0;t.d+=x.d||0;t.p+=x.p||0});t.p=Math.round(t.p*2)/2;t.n=t.w+t.l+t.d;return t}
-function showDuels(){setAccent("#2f9a6a");const list=$("du-list"),sum=$("du-sum");list.innerHTML="";sum.innerHTML="";
- if(!Auth.cur){sum.hidden=true;list.innerHTML='<div class="card empty"><p>En mode invité, tes duels ne sont pas enregistrés.</p><button class="primary" id="du-acc">Créer un compte</button></div>';$("du-acc").onclick=()=>openAuth("signup")}
- else{sum.hidden=false;const me=Auth.users()[Auth.cur]||{},D=me.duels||{},t=duelsOf(me);
-  [[t.w,"victoires"],[t.l,"défaites"],[t.d,"égalités"],[fmt(t.p),"points"]].forEach(([v,l])=>{const d=document.createElement("div");d.innerHTML="<b></b><small></small>";d.children[0].textContent=v;d.children[1].textContent=l;sum.appendChild(d)});
-  ["devine","equipe","types","attaque"].map(id=>CATS.find(c=>c.id===id)).filter(Boolean).forEach(c=>{const card=document.createElement("div");card.className="card ducard";card.style.setProperty("--c",c.c);card.innerHTML="<h3></h3><small></small><div class=\"durows\"></div>";
-   card.querySelector("h3").textContent=c.name;card.querySelector("small").textContent="Contre "+(DUEL_BOT[c.id]||"l’IA")+" (IA)";const rows=card.querySelector(".durows");
-   DIFFS.forEach(df=>{const x=D[c.id+"-"+df.id]||{w:0,l:0,d:0},n=(x.w||0)+(x.l||0)+(x.d||0),r=document.createElement("div");r.className="durow";r.innerHTML="<span class=\"dbadge\"></span><span class=\"dures\"></span>";
-    const b=r.querySelector(".dbadge");b.textContent=df.name;b.style.background=df.c;
-    r.querySelector(".dures").textContent=n?(x.w||0)+" V · "+(x.l||0)+" D · "+(x.d||0)+" É · "+fmt(x.p||0)+" pt"+((x.p||0)>1?"s":""):"Pas encore joué";rows.appendChild(r)});
-   list.appendChild(card)})}
- const ol=$("du-board");ol.innerHTML="";const U=Auth.users(),L=Object.entries(U).map(([k,u])=>({k,name:u.name||k,...duelsOf(u)})).filter(x=>x.n).sort((a,b)=>b.w-a.w||b.p-a.p||a.name.localeCompare(b.name)).slice(0,10);
- if(!L.length){const li=document.createElement("li");li.className="lempty";li.textContent="Personne n’a encore affronté les bots ici. Gagne un duel avec un compte pour ouvrir le classement !";ol.appendChild(li)}
- L.forEach((x,k)=>{const li=document.createElement("li");li.className=(k<3?"g"+(k+1):"")+(x.k===Auth.cur?" me":"");li.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";
-  li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||(k+1);li.querySelector("b").textContent=x.name;li.querySelector("small").textContent=x.n+" duel"+(x.n>1?"s":"")+" · "+Math.round(x.w/x.n*100)+" % de victoires";li.querySelector(".lp").textContent=x.w+" V · "+fmt(x.p)+" pt"+(x.p>1?"s":"");ol.appendChild(li)});
- show("duels")}
 $("b-duels").onclick=()=>{sfx("clk");enterWorld()};
 
 /* ===================== Tunnel infini : mode compétitif, 3 vies, questions mélangées, difficulté progressive ===================== */
@@ -2890,7 +2886,7 @@ $("c-ok").onclick=()=>{if(!cPick)return;Auth.setChar(cPick);sfx("ok");enterWorld
 $("b-char").onclick=()=>{cChange?enterWorld():goHome()};
 $("set-char").onclick=()=>{closeSet();World.leave(()=>openChar(true))};
 
-$("home").onclick=goHome;$("b-scores").onclick=showMenu;$("b-play").onclick=()=>enterWorld();$("b-scoregame").onclick=()=>{setAccent("#d8352a");showScores()};
+$("home").onclick=goHome;$("b-scores").onclick=()=>{sfx("clk");enterWorld()};$("b-play").onclick=()=>enterWorld();$("b-scoregame").onclick=()=>{setAccent("#d8352a");showScores()};
 
 function scoreRows(c,box){const rec=Auth.rec(),st=Auth.stats();box.innerHTML="";
  DIFFS.forEach(df=>{const k=c.id+"-"+df.id,n=c.n,b=rec[k],s=st[k];
@@ -2900,24 +2896,23 @@ function scoreRows(c,box){const rec=Auth.rec(),st=Auth.stats();box.innerHTML="";
   d.querySelector("i").style.width=(b!==undefined?Math.min(1,b/(c.open?60:n))*100:0)+"%";
   d.querySelector(".det").textContent=s?[s.plays+(s.plays>1?" parties":" partie"),"moyenne "+(c.open?fmt(Math.round(s.sum/s.plays*10)/10)+" "+c.unit:fmt(Math.round(s.sum/s.plays*n*100)/100)+" / "+n),s.perfect?s.perfect+" sans faute":"","dernière : "+new Date(s.last).toLocaleDateString("fr-FR")].filter(Boolean).join(" · "):(b!==undefined?"Record enregistré":"Pas encore joué");
   box.appendChild(d)})}
-function showScores(){
- const list=$("sc-list"),sum=$("sc-sum");list.innerHTML="";sum.innerHTML="";
- if(!Auth.cur){sum.hidden=true;list.innerHTML='<div class="card empty"><p>En mode invité, tes scores ne sont pas enregistrés.</p><button class="primary" id="sc-acc">Créer un compte</button></div>';$("sc-acc").onclick=()=>openAuth("signup");paintBoard();show("scores");return}
- sum.hidden=false;const rec=Auth.rec(),st=Auth.stats();let plays=0,perf=0,done=0,total=0;
- CATS.forEach(c=>{let gp=0,best=null;DIFFS.forEach(df=>{total++;const k=c.id+"-"+df.id,s=st[k],b=rec[k];if(s){plays+=s.plays;perf+=s.perfect;gp+=s.plays}if(b!==undefined){done++;if(best===null||b>best[0])best=[b,df.name]}});
-  const it=document.createElement("button");it.className="gitem";it.style.setProperty("--c",c.c);
-  it.innerHTML="<span class=\"gtx\"><b></b><span></span></span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg>";
-  it.querySelector("b").textContent=c.name;
-  it.querySelector(".gtx span").textContent=gp?gp+(gp>1?" parties":" partie")+(best?(c.open?" · record : ":" · meilleure note : ")+recTxt(c,best[0])+" ("+best[1]+")":""):"Pas encore joué";
-  it.onclick=()=>showGameScores(c);list.appendChild(it)});
- const mp=Math.round(OB.solo&&OB.solo.me?OB.solo.me.pts||0:0);
- [[mp.toLocaleString("fr-FR"),"Points de Parc · "+rankOf(mp)[1]],[plays,"parties"],[perf,"sans faute"],[done+" / "+total,"modes joués"]].forEach(([v,l])=>{const d=document.createElement("div");d.innerHTML="<b></b><small></small>";d.children[0].textContent=v;d.children[1].textContent=l;sum.appendChild(d)});
- paintBoard();show("scores");
-}
-function showGameScores(c){$("sg-title").textContent=c.name;setAccent(c.c);
- const st=Auth.stats();let gp=0;DIFFS.forEach(df=>{const s=st[c.id+"-"+df.id];if(s)gp+=s.plays});
- $("sg-info").textContent=gp?gp+(gp>1?" parties jouées":" partie jouée"):"Tu n’as pas encore joué à ce jeu.";
- scoreRows(c,$("sg-rows"));$("sg-play").onclick=()=>enterWorld(c);show("scoregame")}
+/* Classements : une seule liste dans l'ordre, et ta place épinglée en bas, en couleur */
+const RK={solo:{t:"Classement du Parc",sub:"Tous les dresseurs, classés selon leurs Points de Parc.",c:"#d8352a"},
+ duels:{t:"Classement des duels",sub:"Classés selon leurs victoires contre les bots, puis leurs points.",c:"#2f9a6a"},
+ tunnel:{t:"Classement du Tunnel infini",sub:"Classés selon la plus grande distance parcourue dans le tunnel.",c:"#7b45c9"}};
+let rkKind="solo";
+const rkOrd=r=>r===1?"1er":r+"e";
+function rkLi(o){const li=document.createElement("li"),k=o.rank-1;li.className=(k<3?"g"+(k+1):"")+(o.me?" me lme":"");li.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";
+ li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||o.rank;li.querySelector("b").textContent=o.name;li.querySelector("small").textContent=o.sub;li.querySelector(".lp").textContent=o.val;return li}
+function rkMe(o){const d=$("rk-me");d.hidden=false;d.className="rkme";d.innerHTML="";d.onclick=null;
+ if(!o||typeof o==="string"){d.classList.add("solo");const t=document.createElement("div");t.textContent=o||(Auth.cur?"Tu n’es pas encore classé : joue une partie pour apparaître ici !":"Tu joues en invité : crée un compte pour apparaître dans le classement.");d.appendChild(t);
+  if(!Auth.cur){const b=document.createElement("button");b.className="ghost";b.textContent="Créer un compte";b.onclick=e=>{e.stopPropagation();openAuth("signup")};d.appendChild(b)}return}
+ d.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";d.querySelector(".lr").textContent=rkOrd(o.rank);d.querySelector("b").textContent="Toi · "+o.name;d.querySelector("small").textContent=o.sub;d.querySelector(".lp").textContent=o.val;
+ d.title="Voir ma place dans la liste";d.onclick=()=>{const m=document.querySelector("#sc-board .lme");if(m)m.scrollIntoView({block:"center",behavior:"smooth"})}}
+function showRank(kind){rkKind=kind||"solo";const K=RK[rkKind];setAccent(K.c);$("rk-title").textContent=K.t;$("rk-sub").textContent=K.sub;$("sc-board").innerHTML="";$("rk-me").hidden=true;show("scores");paintBoard()}
+function showScores(){showRank("solo")}
+function showDuels(){showRank("duels")}
+window.showDuels=showDuels;
 $("next").onclick=()=>{if(window.TUNQ)return Tunnel.result(TUNQ.ok,TUNQ.lost);i++;i<deck.length?render():finish()};
 /* Écran de connexion */
 let aMode="login";
@@ -3404,7 +3399,7 @@ function tunBoardText(c,X,Y,k){const R=window.tunRecords?window.tunRecords():{},
  lbl(c,R.top?"Record : "+(R.top.name.length>10?R.top.name.slice(0,9)+"…":R.top.name):"Aucun record",X+28*k,Y+17*k,"#ffffff",fs,"center");
  if(R.top)lbl(c,R.top.d+" m · "+R.top.q+" q.",X+28*k,Y+22.5*k,"#ffd23f",fs,"center");
  lbl(c,R.me?"Toi : "+R.me.d+" m · "+R.me.q+" q.":"Toi : —",X+28*k,Y+28*k,"#9fe0ff",fs,"center");c.restore()}
-add({x:20,y:2,w:3,h:1,im:()=>IMG.tboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.",(R.top?"Record du tunnel : "+R.top.name+", "+R.top.d+" m et "+R.top.q+" question"+(R.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R.me?"Ton record : "+R.me.d+" m et "+R.me.q+" question"+(R.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")])}});
+add({x:20,y:2,w:3,h:1,im:()=>IMG.tboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.",(R.top?"Record du tunnel : "+R.top.name+", "+R.top.d+" m et "+R.top.q+" question"+(R.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R.me?"Ton record : "+R.me.d+" m et "+R.me.q+" question"+(R.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")],tunQ)}});
 // petit lampadaire qui éclaire le tableau des records du tunnel la nuit
 [[23,3],[23,2],[24,3]].some(([x,y])=>{if(G[y]&&G[y][x]===0&&!solid[y][x]){add({x,y,w:1,h:1,im:()=>IMG.lpost[night()?1:0],dx:1,dy:-22,glow:[[7,4,30]]});return true}});
 // Tunnel (fermé pour l’instant), avec un panneau à l’intérieur
@@ -3479,7 +3474,8 @@ IMG.mat={};Object.keys(MATC).forEach(id=>{const [d,m,tr]=MATC[id],t=mk(30,14),c=
  return IMG.mat[id]=t});
 Object.entries(GAMES).forEach(([id,g])=>{if(IMG.mat[id])add({x:g.st[0]+1,y:g.st[1]+2,w:1,h:1,solid:false,mat:1,im:()=>IMG.mat[id],dx:-7,dy:1})});
 // Promenade des Champions
-const scoresYes={q:"Tu veux voir le classement complet et tes records ?",yes:()=>leave(()=>{setAccent("#d8352a");showScores()})};
+const scoresYes={q:"Tu veux voir le classement complet ?",yes:()=>leave(()=>{setAccent("#d8352a");showScores()})};
+const tunQ={q:"Tu veux voir le classement complet du tunnel ?",yes:()=>leave(()=>{if(window.showRank)showRank("tunnel")})};
 add({x:40,y:3,w:5,h:2,im:()=>IMG.board2[Math.floor(performance.now()/260)%4],dx:-12,dy:-76,board:true,glow:[[52,56,70],[7,12,22],[97,12,22]],talk:()=>say("",["Le grand tableau du Parc.","Les meilleurs dresseurs y sont classés selon leurs Points de Parc. Chaque partie en rapporte : difficulté, séries de bonnes réponses, performance et bonus du jour."],scoresYes)});
 add({x:41,y:5,w:3,h:1,im:()=>IMG.podium,dx:-6,dy:-16,podium:true,talk:()=>say("",["Le podium des champions du Parc.","Les trois meilleurs dresseurs y ont leur nom gravé."],scoresYes)});
 // ---------- Le portail de téléportation (en bas de la Promenade des Champions) et sa gardienne ----------
@@ -4840,7 +4836,7 @@ function buildIsland(){HAM=snapScene();const rr=IR(97531);
  // place centrale : totem et torches
  add({x:23,y:11,w:1,h:1,im:()=>IMG.totem,dx:-7,dy:-38,talk:()=>say("",["Le grand totem de l’île.","Il veille sur les dresseurs qui viennent s’entraîner ici."])});
  // tableau des records du Tunnel infini (les mêmes records que celui du hameau)
- add({x:25,y:7,w:3,h:1,fade:1,im:()=>IMG.itboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.","C’est le même tunnel que celui du hameau : les records sont communs aux deux îles.",(R.top?"Record du tunnel : "+R.top.name+", "+R.top.d+" m et "+R.top.q+" question"+(R.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R.me?"Ton record : "+R.me.d+" m et "+R.me.q+" question"+(R.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")])}});
+ add({x:25,y:7,w:3,h:1,fade:1,im:()=>IMG.itboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.","C’est le même tunnel que celui du hameau : les records sont communs aux deux îles.",(R.top?"Record du tunnel : "+R.top.name+", "+R.top.d+" m et "+R.top.q+" question"+(R.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R.me?"Ton record : "+R.me.d+" m et "+R.me.q+" question"+(R.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")],tunQ)}});
  // esplanade des champions : grand tableau des duels, podium, tapis tressé, torches
  const duelQ={q:"Regarder le tableau des duels ?",yes:()=>{if(window.showDuels)leave(()=>showDuels())}};
  add({x:39,y:15,w:5,h:2,fade:1,im:()=>IMG.iboard[Math.floor(performance.now()/260)%4],dx:-12,dy:-76,board:true,duel:true,glow:[[52,56,70],[7,12,22],[97,12,22]],talk:()=>say("",["Le grand tableau des duels de l’île.","On y voit chaque dresseur, son nombre de victoires contre les bots et tous les points gagnés dans les quatre épreuves."],duelQ)});
@@ -4993,7 +4989,7 @@ function buildArena(){const cur=snapScene(),rr=IR(24601);
   talk:()=>{if(!window.Tunnel)return say("",["Les portes du stade sont encore fermées."]);mode="ext";held.length=0;Tunnel.intro(()=>{mode="walk"})}});
  [[20,4],[26,4]].forEach(([x,y])=>add({x,y,w:1,h:1,im:()=>IMG.cauldron[(Math.floor(performance.now()/120)+x)%4],dx:-5,dy:-34,glow:[[13,8,40,"#ffb02a"]],talk:()=>say("",["La flamme des champions.","On dit qu’elle ne s’est jamais éteinte depuis le tout premier tournoi."])}));
  add({x:23,y:9,w:1,h:1,fade:1,im:()=>IMG.trophy,dx:-12,dy:-50,glow:[[20,18,30,"#ffe27a"]],talk:()=>say("",["Le grand trophée du Sommet.","Un jour, le nom du meilleur dresseur en ligne y sera gravé."])});
- add({x:28,y:5,w:3,h:1,fade:1,im:()=>IMG.atboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R2=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.","C’est le même tunnel partout : les records sont communs aux trois lieux.",(R2.top?"Record du tunnel : "+R2.top.name+", "+R2.top.d+" m et "+R2.top.q+" question"+(R2.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R2.me?"Ton record : "+R2.me.d+" m et "+R2.me.q+" question"+(R2.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")])}});
+ add({x:28,y:5,w:3,h:1,fade:1,im:()=>IMG.atboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R2=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.","C’est le même tunnel partout : les records sont communs aux trois lieux.",(R2.top?"Record du tunnel : "+R2.top.name+", "+R2.top.d+" m et "+R2.top.q+" question"+(R2.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R2.me?"Ton record : "+R2.me.d+" m et "+R2.me.q+" question"+(R2.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")],tunQ)}});
  // écran géant du classement en ligne, podium et tapis rouge
  const onQ={q:"Regarder le tableau des duels en attendant ?",yes:()=>{if(window.showDuels)leave(()=>showDuels())}};
  add({x:7,y:16,w:5,h:2,fade:1,im:()=>IMG.jumbo[Math.floor(performance.now()/300)%4],dx:-12,dy:-76,board:true,duel:"online",glow:[[52,56,70,"#8fd8ff"],[52,10,40,"#fff6c8"]],talk:()=>say("",["L’écran géant du classement en ligne.","Quand les matchs en ligne seront ouverts, les meilleurs dresseurs de tous les lieux y apparaîtront."],onQ)});
