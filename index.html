@@ -712,6 +712,13 @@ html.noanim .vsp.turn{animation:none}
 .vcol.me i{background:linear-gradient(#5a9aff,#2f6fd6)}.vcol.op i{background:linear-gradient(#ff6a5a,#d8352a)}
 .vcol.me b,.vcol.me .vpts{color:#2f6fd6}.vcol.op b,.vcol.op .vpts{color:#d8352a}
 @media (max-width:560px){.vsmid{min-width:90px}.vtime{width:90px}.vsp strong{font-size:1.3rem}.vcols{height:210px;gap:28px}.vres{font-size:1.9rem!important}}
+#netveil{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(8,10,24,.35);backdrop-filter:blur(2px)}#netveil[hidden]{display:none}
+#netveil>div{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:16px;background:var(--card,#fff);color:var(--ink,#222);font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#netveil i{width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:nvspin .8s linear infinite}@keyframes nvspin{to{transform:rotate(360deg)}}
+#netdlg{position:fixed;inset:0;z-index:9001;display:grid;place-items:center;padding:16px;background:rgba(8,10,24,.55)}#netdlg[hidden]{display:none}
+#netdlg .card{max-width:440px;text-align:center}#netdlg h3{margin:0 0 8px}#netdlg .nbtn{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.anote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(47,111,214,.12);font-weight:700;font-size:.92rem}
+.lboard li.lme{outline:3px solid var(--accent,#d8352a)}.lbmore{display:block;margin:12px auto 0}.lbme{font-weight:800}
 </style>
 </head>
 <body data-s="home">
@@ -768,7 +775,7 @@ html.noanim .vsp.turn{animation:none}
   <div id="sc-sum" class="sum"></div>
   <div id="sc-list" class="sclist"></div>
   <h3 class="lbt">Classement du Parc</h3>
-  <p class="lbs">Les dresseurs de ce navigateur, classés selon leurs Points de Parc.</p>
+  <p class="lbs">Tous les dresseurs, classés selon leurs Points de Parc.</p>
   <ol class="lboard" id="sc-board"></ol>
 </section>
 
@@ -1642,7 +1649,7 @@ $("gear").onclick=openSet;$("s-close").onclick=closeSet;
 modal.addEventListener("click",e=>{if(e.target===modal)closeSet()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeSet()});
 [["s-music","music","checked"],["s-sfx","sfx","checked"],["s-anim","anim","checked"],["s-big","big","checked"],["s-theme","theme","value"],["s-season","season","value"],["s-vol","vol","value"]].forEach(([id,k,p])=>$(id).addEventListener("input",()=>{const v=$(id)[p];ST[k]=k==="vol"?v/100:v;saveST();applyS();if(k==="big")requestAnimationFrame(fitModal);if(k==="season"&&window.World&&World.running)World.banner()}));
-let rt;$("s-reset").onclick=()=>{const b=$("s-reset");if(b.dataset.c){Auth.setRec({});delete b.dataset.c;b.textContent="Scores effacés";clearTimeout(rt)}else{b.dataset.c=1;b.textContent="Confirmer ?";rt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mes scores"},3000)}};
+let rt;$("s-reset").onclick=()=>{const b=$("s-reset");if(b.dataset.c){delete b.dataset.c;clearTimeout(rt);b.disabled=true;Net.req("/api/reset",{},{tries:2}).then(()=>{Auth.setRec({});b.textContent="Scores effacés";OB.refresh(true)}).catch(e=>{b.textContent="Serveur injoignable, réessaie"}).finally(()=>b.disabled=false)}else{b.dataset.c=1;b.textContent="Confirmer ?";rt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mes scores"},3000)}};
 let rtt=0;$("s-treset").onclick=()=>{const b=$("s-treset");if(!Auth.cur){b.textContent="Aucun record en mode invité";clearTimeout(rtt);rtt=setTimeout(()=>{b.textContent="Effacer mon record du tunnel"},2500);return}
  if(b.dataset.c){const u=Auth.users(),me=u[Auth.cur];if(me){delete me.tun;Auth.save(u)}delete b.dataset.c;b.textContent="Record du tunnel effacé";clearTimeout(rtt)}else{b.dataset.c=1;b.textContent="Confirmer ?";clearTimeout(rtt);rtt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mon record du tunnel"},3000)}};
 /* Records par catégorie */
@@ -1650,30 +1657,33 @@ let rtt=0;$("s-treset").onclick=()=>{const b=$("s-treset");if(!Auth.cur){b.textC
 /* Mentions légales : il suffit de remplacer ces deux lignes par ton pseudo et ton adresse mail. */
 const LEGAL_PSEUDO="Xolbor_XYZ",LEGAL_MAIL="xolborxyz0@gmail.com";
 const LEGAL={
-priv:{t:"Politique de confidentialité",h:`<p class="upd">Dernière mise à jour : 30 novembre 2026</p>
+priv:{t:"Politique de confidentialité",h:`<p class="upd">Dernière mise à jour : 8 décembre 2026</p>
 <p>Cette page explique, simplement, quelles informations La Voie des Dresseurs garde sur toi et ce que tu peux faire.</p>
 <h3>Ce que nous enregistrons</h3>
-<p>Seulement si tu crées un compte : ton <b>pseudo</b>, une <b>empreinte chiffrée de ton mot de passe</b> (ton mot de passe lui-même n’est jamais gardé), tes <b>meilleurs scores</b> par catégorie, la date de création du compte et la date à laquelle tu as accepté les conditions. Nous ne demandons ni ton nom, ni ton adresse email, ni ton âge, ni ta position.</p>
+<p>Seulement si tu crées un compte : ton <b>pseudo</b>, une <b>empreinte chiffrée de ton mot de passe</b> (ton mot de passe lui-même n’est jamais gardé), tes <b>parties</b> (les questions posées, les réponses que tu as données et l’heure, pour que le serveur puisse calculer et vérifier tes points), tes <b>scores et Points de Parc</b>, la date de création du compte et l’<b>adresse IP</b> de ta dernière connexion. Nous ne demandons ni ton nom, ni ton adresse email, ni ton âge, ni ta position.</p>
+<p>Ton pseudo et tes Points de Parc apparaissent dans les <b>classements</b>, visibles par tous les visiteurs du site.</p>
 <p>Pour tout le monde, invités compris, le site retient tes <b>réglages</b> (thème, son, volume, taille du texte) pour que tu les retrouves à ta prochaine visite.</p>
 <h3>Pourquoi</h3>
-<p>Uniquement pour faire fonctionner le jeu : te reconnaître quand tu te connectes et garder tes records. Ces informations ne servent à aucune publicité, ne sont pas vendues et ne sont partagées avec personne.</p>
+<p>Uniquement pour faire fonctionner le jeu : te reconnaître quand tu te connectes, calculer tes points, tenir les classements et empêcher la triche. L’adresse IP sert seulement à limiter les abus (trop de comptes créés ou trop d’essais de mot de passe). Ces informations ne servent à aucune publicité, ne sont pas vendues et ne sont partagées avec personne.</p>
 <h3>Où sont-elles stockées</h3>
-<p>Pour l’instant, ces informations sont enregistrées uniquement dans ton navigateur, sur ton appareil. Elles ne sont pas envoyées sur un serveur. Si le site passe à un stockage en ligne, cette page sera mise à jour avant le changement.</p>
+<p>Les comptes, les parties et les classements sont enregistrés en ligne, dans une base de données hébergée par <b>Cloudflare</b> (voir les mentions légales). Ton navigateur garde de son côté un jeton de connexion (pour ne pas te redemander ton mot de passe), tes réglages, ton personnage et tes records du tunnel et des duels.</p>
 <h3>Cookies et traceurs</h3>
-<p>Le site n’utilise aucun cookie publicitaire ni outil de mesure d’audience. Il utilise seulement le stockage de ton navigateur pour ton compte et tes réglages, ce qui est nécessaire au fonctionnement du service.</p>
+<p>Le site n’utilise aucun cookie publicitaire ni outil de mesure d’audience. Il utilise seulement le stockage de ton navigateur pour ta connexion et tes réglages, ce qui est nécessaire au fonctionnement du service.</p>
 <h3>Combien de temps</h3>
-<p>Tant que ton compte existe. Si tu supprimes ton compte, ou si tu effaces les données de ton navigateur, tout est effacé.</p>
+<p>Tant que ton compte existe. Si tu supprimes ton compte, tout ce qui te concerne est effacé du serveur (compte, parties, points, place dans les classements). Effacer les données de ton navigateur te déconnecte seulement : ton compte en ligne reste intact.</p>
 <h3>Tes droits</h3>
 <p>Tu peux à tout moment voir tes informations, les corriger ou les supprimer. Le bouton <b>Supprimer mon compte</b> se trouve dans les paramètres (roue dentée). Pour toute question : <b>${LEGAL_MAIL}</b>. Tu peux aussi contacter la CNIL (cnil.fr) si tu penses que tes droits ne sont pas respectés.</p>
 <h3>Si tu as moins de 15 ans</h3>
 <p>Parles-en avec tes parents avant de créer un compte. Ne mets jamais ton vrai nom, ton adresse ou d’autres informations personnelles dans ton pseudo.</p>`},
-cgu:{t:"Conditions d’utilisation",h:`<p class="upd">Dernière mise à jour : 30 novembre 2026</p>
+cgu:{t:"Conditions d’utilisation",h:`<p class="upd">Dernière mise à jour : 8 décembre 2026</p>
 <h3>Le site</h3>
 <p>La Voie des Dresseurs est un site de fans gratuit et non officiel. Il n’est ni affilié, ni soutenu, ni approuvé par Nintendo, Creatures Inc., Game Freak ou The Pokémon Company.</p>
 <h3>Ton compte</h3>
-<p>Le compte est gratuit et facultatif : tu peux toujours jouer en invité, mais tes scores ne sont alors pas enregistrés. Tu es responsable de ton mot de passe. Choisis-en un que tu n’utilises nulle part ailleurs et ne le donne à personne.</p>
+<p>Le compte est gratuit et facultatif : tu peux toujours jouer en invité, mais tes scores ne sont alors pas enregistrés. Si le serveur est indisponible, une partie peut ne pas être comptée. Tu es responsable de ton mot de passe. Choisis-en un que tu n’utilises nulle part ailleurs et ne le donne à personne.</p>
 <h3>Ton pseudo et ton comportement</h3>
 <p>Sont interdits : les pseudos insultants, haineux, à caractère sexuel ou qui imitent une autre personne, ainsi que la triche ou toute tentative de perturber le site. Ne mets pas d’informations personnelles dans ton pseudo.</p>
+<h3>Classements et triche</h3>
+<p>Les points sont calculés par le serveur à partir de tes réponses. Une partie jouée de façon impossible (trop vite, incomplète, modifiée) n’est pas comptée, et les parties suspectes peuvent être vérifiées. En cas de triche ou d’abus, un compte peut être renommé, voir ses points retirés, être suspendu pour un temps ou définitivement.</p>
 <h3>Suppression</h3>
 <p>Tu peux supprimer ton compte quand tu veux depuis les paramètres. Nous pouvons supprimer un compte qui ne respecte pas ces règles.</p>
 <h3>Propriété</h3>
@@ -1682,14 +1692,15 @@ cgu:{t:"Conditions d’utilisation",h:`<p class="upd">Dernière mise à jour : 3
 <p>Le site est fourni tel quel. Nous faisons de notre mieux pour que les questions soient justes et que le site fonctionne, sans pouvoir le garantir à tout moment.</p>
 <h3>Modifications</h3>
 <p>Ces conditions peuvent évoluer. En cas de changement important, il te sera demandé de les accepter à nouveau. Elles sont soumises au droit français.</p>`},
-ml:{t:"Mentions légales",h:`<p class="upd">Dernière mise à jour : 7 décembre 2026</p>
+ml:{t:"Mentions légales",h:`<p class="upd">Dernière mise à jour : 8 décembre 2026</p>
 <h3>Éditeur du site</h3>
 <p>La Voie des Dresseurs est un site de fans gratuit, sans publicité et sans but commercial, édité à titre non professionnel par <b>${LEGAL_PSEUDO}</b>.<br>Contact : <b>${LEGAL_MAIL}</b></p>
 <p>Conformément à l’article 1-1, II de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN), l’éditeur, particulier agissant à titre non professionnel, ne rend pas publiques ses coordonnées personnelles. Ses éléments d’identification ont été communiqués à l’hébergeur, qui ne peut les transmettre que sur demande de l’autorité judiciaire.</p>
 <h3>Directeur de la publication</h3>
 <p><b>${LEGAL_PSEUDO}</b></p>
 <h3>Hébergeur</h3>
-<p><b>GitHub, Inc.</b> (service GitHub Pages)<br>88 Colin P. Kelly Jr. Street<br>San Francisco, CA 94107, États-Unis<br>Contact : support.github.com</p>
+<p>Pages du site : <b>GitHub, Inc.</b> (service GitHub Pages)<br>88 Colin P. Kelly Jr. Street<br>San Francisco, CA 94107, États-Unis<br>Contact : support.github.com</p>
+<p>Comptes et classements : <b>Cloudflare, Inc.</b> (services Workers et D1)<br>101 Townsend Street<br>San Francisco, CA 94107, États-Unis<br>Contact : cloudflare.com</p>
 <h3>Propriété intellectuelle</h3>
 <p>Site de fans non officiel, ni affilié, ni soutenu, ni approuvé par Nintendo, Creatures Inc., Game Freak ou The Pokémon Company. Pokémon et les noms associés sont des marques de leurs propriétaires respectifs. Les images et sprites de Pokémon appartiennent à leurs ayants droit ; les Pokémon animés du hameau utilisent les sprites du projet communautaire PMD SpriteCollab (merci à ses artistes). Les questions, le design et le code du site appartiennent à leur auteur.</p>
 <h3>Données personnelles</h3>
@@ -1700,17 +1711,77 @@ const TERMS_V=1;
 const BAD=["merde","pute","putain","connard","connasse","encule","salope","nique","batard","fdp","ntm","nazi","hitler","bite","couille","chatte","negr","pede","tapette","porn","sexe"];
 const clean=n=>!BAD.some(w=>n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[_-]/g,"").replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e").replace(/4/g,"a").includes(w));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+/* ===== Serveur en ligne : comptes, parties vérifiées, classements communs ===== */
+const API="https://voie-dresseurs-api.xolborxyz0.workers.dev";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const Net={tok:storeGet("pkq-token")||"",
+ setTok(t){this.tok=t||"";try{t?localStorage.setItem("pkq-token",t):localStorage.removeItem("pkq-token")}catch(e){}},
+ /* petites coupures : on réessaie tout seul (3 essais) ; erreur du serveur : message clair */
+ async req(path,body,o){o=o||{};const tries=o.tries||3;
+  for(let k=0;k<tries;k++){let r,j;
+   try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),o.timeout||9000);
+    r=await fetch(API+path,{method:body?"POST":"GET",headers:Object.assign({"Content-Type":"application/json"},this.tok?{Authorization:"Bearer "+this.tok}:{}),body:body?JSON.stringify(body):undefined,signal:ctl.signal,cache:"no-store"});clearTimeout(tm);
+    j=await r.json().catch(()=>({}))}
+   catch(e){if(k<tries-1){await sleep(800*(k+1));continue}const x=new Error("Le serveur ne répond pas. Vérifie ta connexion internet et réessaie.");x.offline=true;throw x}
+   if(r.status>=500&&k<tries-1){await sleep(800*(k+1));continue}
+   if(!r.ok){const x=new Error(j.error||"Le serveur a répondu par une erreur ("+r.status+").");x.status=r.status;x.data=j;if(r.status>=500)x.offline=true;
+    if(r.status===401&&this.tok&&!/login|register/.test(path)){this.setTok("");Auth.cur=null;try{localStorage.removeItem("pkq-session")}catch(e){};setTimeout(()=>{try{refreshWho()}catch(e){}},0)}
+    if(r.status===403&&x.data&&/suspendu/.test(x.message)){this.setTok("");Auth.cur=null;try{localStorage.removeItem("pkq-session")}catch(e){};setTimeout(()=>{try{refreshWho();$("who").textContent=x.message}catch(e){}},0)}
+    throw x}
+   return j}}};
+/* Classements en ligne, gardés en mémoire pour les tableaux du monde (redessinés à chaque image) */
+const OB={solo:null,at:{},busy:{},
+ async refresh(force,name){name=name||"solo";const t=Date.now();if(this.busy[name]||(!force&&t-(this.at[name]||0)<45000))return this[name];this.busy[name]=true;
+  try{const j=await Net.req("/api/board/"+name+"?limit=50",null,{tries:2});this[name]=j;this.at[name]=Date.now()}catch(e){}this.busy[name]=false;return this[name]}};
+setInterval(()=>{if(!document.hidden&&(scr==="world"||scr==="scores"))OB.refresh()},20000);
+/* Petit voile « connexion au serveur » et fenêtre « serveur indisponible » */
+function netVeil(on,txt){let v=$("netveil");if(!v){v=document.createElement("div");v.id="netveil";v.innerHTML="<div><i></i><span></span></div>";document.body.appendChild(v)}v.querySelector("span").textContent=txt||"Connexion au serveur…";v.hidden=!on}
+function netAsk(msg){return new Promise(res=>{let d=$("netdlg");if(!d){d=document.createElement("div");d.id="netdlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML="<div class=\"card\"><h3>Serveur indisponible</h3><p></p><div class=\"nbtn\"><button class=\"primary\" data-a=\"retry\">Réessayer</button><button class=\"ghost\" data-a=\"local\">Jouer sans compter la partie</button><button class=\"ghost\" data-a=\"cancel\">Annuler</button></div></div>";document.body.appendChild(d)}
+ d.querySelector("p").textContent=msg;d.hidden=false;d.querySelectorAll("button").forEach(b=>b.onclick=()=>{d.hidden=true;sfx("clk");res(b.dataset.a)});setTimeout(()=>d.querySelector("button").focus(),30)})}
+/* Partie en ligne : le serveur choisit les questions, le jeu note chaque réponse tapée, le serveur recalcule tout à la fin */
+const OG={on:false,gid:null,cat:null,log:null,inject:null,pend:null,off:false};
+const ogLive=()=>OG.on&&!window.TUNQ&&!(typeof MVS!=="undefined"&&MVS.on)&&!(typeof TVS!=="undefined"&&TVS.on)&&!(typeof XVS!=="undefined"&&XVS.on);
+function ogTake(){const d=OG.inject;OG.inject=null;return d}
+function ogNote(i,v){if(!ogLive())return;const L=OG.log[OG.cat==="types"?"items":"rounds"];(L[i]=L[i]||[]).push(v)}
+function ogDeck(cat,keys){
+ if(cat==="devine")return keys.map(k=>{k=String(k);if(k.includes("-")){const j=k.indexOf("-"),n=+k.slice(0,j),f=k.slice(j+1);return DFORMS.find(p=>p[0]===n&&p.form===f)}return BY[+k]});
+ if(cat==="attaque")return keys.map(i=>MOVES[i]);
+ if(cat==="equipe")return keys.map(([j,v])=>{const e=TEAMS[j];if(e.var){const w=e.var[v];return {...e,_j:j,who:w.who,team:w.team,others:e.var.filter(o=>o!==w).flatMap(o=>o.team)}}return {...e,_j:j,others:[]}});
+ if(cat==="types")return keys.map(k=>k>10000?XFORMS.find(p=>p[4]===k):BY[k])}
+/* Demande une partie au serveur. Renvoie true (partie comptée), false (jouer sans compter) ou null (annulé) */
+async function ogBegin(catId,difId){OG.on=false;OG.inject=null;OG.off=false;if(!Auth.cur)return false;await ogFlush();
+ for(;;){netVeil(true);try{const j=await Net.req("/api/game/start",{cat:catId,dif:difId});netVeil(false);
+   const d=ogDeck(catId,j.deck);if(!d||d.some(x=>!x))throw Object.assign(new Error("Le jeu et le serveur ne sont pas à la même version : recharge la page."),{status:409});
+   OG.gid=j.gid;OG.cat=catId;OG.log=catId==="types"?{items:[]}:{rounds:[]};OG.inject=d;OG.pend=true;return true}
+  catch(e){netVeil(false);if(!e.offline){await netAskErr(e.message);return null}
+   const a=await netAsk("Le serveur des classements ne répond pas pour l’instant. Tu peux réessayer, ou jouer quand même : dans ce cas, cette partie ne sera pas comptée dans le classement.");
+   if(a==="retry")continue;if(a==="local"){OG.off=true;return false}return null}}}
+function netAskErr(msg){return new Promise(res=>{netAsk(msg).then(res);const d=$("netdlg");d.querySelector("h3").textContent="Impossible de lancer la partie";d.querySelector('[data-a="retry"]').hidden=true;d.querySelector('[data-a="local"]').hidden=true;d.querySelector('[data-a="cancel"]').textContent="D’accord";
+ const back=()=>{d.querySelector("h3").textContent="Serveur indisponible";d.querySelectorAll("button").forEach(b=>b.hidden=false);d.querySelector('[data-a="cancel"]').textContent="Annuler"};d.querySelector('[data-a="cancel"]').addEventListener("click",back,{once:true})})}
+/* Lancer une épreuve solo depuis le monde ou « Rejouer » : les questions viennent du serveur */
+async function launch(c,d){d=d||dif||DIFFS[0];if(!Auth.cur||c.kind==="types"){OG.on=false;OG.pend=false;return start(c,d)}
+ const r=await ogBegin(c.id,d.id);if(r===null){if(scr==="world"||scr==="end")enterWorld();return}start(c,d)}
+/* Fin de partie : on envoie les réponses ; si le réseau coupe, on garde la partie et on la renvoie plus tard (45 min max) */
+async function ogSend(p){return Net.req("/api/game/finish",{gid:p.gid,log:p.log},{tries:3,timeout:12000})}
+async function ogFlush(){let p=null;try{p=JSON.parse(storeGet("pkq-pending")||"null")}catch(e){}if(!p||!Auth.cur||p.who!==Auth.cur)return;
+ if(Date.now()-p.at>44*60e3){try{localStorage.removeItem("pkq-pending")}catch(e){}return}
+ try{await ogSend(p);try{localStorage.removeItem("pkq-pending")}catch(e){};OB.refresh(true)}catch(e){if(!e.offline)try{localStorage.removeItem("pkq-pending")}catch(x){}}}
 const Auth={
- cur:null,guest:false,
+ cur:null,guest:false,migr:false,
  users(){try{return JSON.parse(storeGet("pkq-users"))||{}}catch(e){return {}}},
  save(u){storeSet("pkq-users",JSON.stringify(u))},
  async hash(salt,pw){if(!window.crypto||!crypto.subtle)throw"Ton navigateur ne permet pas la connexion ici.";return hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pw)))},
- load(){const k=storeGet("pkq-session");this.cur=k&&this.users()[k]?k:null},
+ load(){const k=storeGet("pkq-session");if(k&&!Net.tok){this.migr=true;try{localStorage.removeItem("pkq-session")}catch(e){}}this.cur=k&&Net.tok?k:null;
+  if(this.cur){const u=this.users();if(!u[k]){u[k]={name:k,rec:{},created:Date.now()};this.save(u)}Net.req("/api/me",null,{tries:2}).then(j=>{const u=this.users();if(u[this.cur]&&j.pseudo){u[this.cur].name=j.pseudo;this.save(u)}try{refreshWho()}catch(e){}}).catch(()=>{})}},
  name(){const u=this.cur&&this.users()[this.cur];return u?u.name:null},
- async signup(name,pw){const k=name.toLowerCase(),u=this.users();if(u[k])throw"Ce pseudo est déjà pris.";const salt=hex(crypto.getRandomValues(new Uint8Array(16)));u[k]={name,salt,hash:await this.hash(salt,pw),rec:{},created:Date.now(),terms:{v:TERMS_V,at:Date.now()}};this.save(u);if(!this.users()[k])throw"Impossible d’enregistrer le compte sur ce navigateur.";this.cur=k;this.guest=false;storeSet("pkq-session",k)},
- async login(name,pw){const k=name.toLowerCase(),u=this.users()[k];if(!u||await this.hash(u.salt,pw)!==u.hash)throw"Pseudo ou mot de passe incorrect.";this.cur=k;this.guest=false;storeSet("pkq-session",k)},
- remove(){const u=this.users();delete u[this.cur];this.save(u);this.logout()},
- logout(){this.cur=null;this.guest=false;try{localStorage.removeItem("pkq-session")}catch(e){}},
+ /* le compte vit sur le serveur ; ce navigateur garde seulement le personnage, les records et les duels de ce compte */
+ _in(j){Net.setTok(j.token);const k=j.pseudo.toLowerCase(),u=this.users(),me=u[k]||{rec:{},created:Date.now()};delete me.hash;delete me.salt;me.name=j.pseudo;me.online=true;me.terms=me.terms||{v:TERMS_V,at:Date.now()};u[k]=me;this.save(u);
+  this.cur=k;this.guest=false;this.migr=false;storeSet("pkq-session",k);OB.refresh(true);ogFlush()},
+ async signup(name,pw){this._in(await Net.req("/api/register",{pseudo:name,password:pw,terms:true},{tries:2}))},
+ async login(name,pw){this._in(await Net.req("/api/login",{pseudo:name,password:pw},{tries:2}))},
+ async remove(){await Net.req("/api/delete",{},{tries:2});const u=this.users();delete u[this.cur];this.save(u);this.cur=null;this.guest=false;Net.setTok("");try{localStorage.removeItem("pkq-session")}catch(e){}OB.refresh(true)},
+ logout(){if(Net.tok)Net.req("/api/logout",{},{tries:1}).catch(()=>{});Net.setTok("");this.cur=null;this.guest=false;try{localStorage.removeItem("pkq-session")}catch(e){}OB.refresh(true)},
  rec(){const u=this.cur&&this.users()[this.cur];return u&&u.rec||{}},
  setRec(r){if(!this.cur)return;const u=this.users(),me=u[this.cur];if(!me)return;me.rec=r;if(!Object.keys(r).length){me.stats={};me.pp=0;me.ppBest={};me.games=0;delete me.day}this.save(u)},
  stats(){const u=this.cur&&this.users()[this.cur];return u&&u.stats||{}},
@@ -1719,7 +1790,7 @@ const Auth={
  addDuel(id,r,pts){if(!this.cur)return;const u=this.users(),me=u[this.cur];if(!me)return;me.duels=me.duels||{};const s=me.duels[id]||{w:0,l:0,d:0};s[r]=(s[r]||0)+1;s.p=Math.round(((s.p||0)+Math.max(0,+pts||0))*2)/2;me.duels[id]=s;this.save(u)},
  addPlay(id,sc,n){if(!this.cur)return;const u=this.users(),me=u[this.cur];if(!me)return;me.stats=me.stats||{};const s=me.stats[id]||{plays:0,sum:0,perfect:0};s.plays++;s.sum+=n?sc/n:sc;if(n&&sc===n)s.perfect++;s.last=Date.now();me.stats[id]=s;this.save(u)}
 };
-Auth.load();
+Auth.load();OB.refresh(true);setInterval(()=>{if(Auth.cur&&storeGet("pkq-pending"))ogFlush()},60000);
 /* Navigation */
 let scr="home",prevScr="home";
 function syncBack(id){const hb=$("hback"),sb=document.querySelector("#s-"+id+" .back");if(!hb)return;
@@ -1785,12 +1856,12 @@ function cluesOf(p,dif){const [n,fr,,ty,gen,from_,fl,genus,col,h,w,shp,abN,abH,s
 /* Tirage : Pokémon tous différents, une seule fois par famille d’évolution, en évitant ceux vus récemment */
 const rootOf=n=>{while(BY[n][5])n=BY[n][5];return n};
 const DPOOL={f:()=>true,m:()=>true,d:()=>true};
-function drawDeck(k,flt){const POOL=DEX.concat(DFORMS).filter(flt||(()=>true));
+function drawDeck(k,flt){{const g=ogTake();if(g)return g}const POOL=DEX.concat(DFORMS).filter(flt||(()=>true));
  const out=[],fam=new Set();for(const p of Cyc.order("devine",POOL,dkey,k)){const r=rootOf(p[0]);if(fam.has(r))continue;fam.add(r);out.push(p);if(out.length===k)break}
  return out}
 const PTS=[1,.75,.5],fmt=v=>(+v).toLocaleString("fr-FR",{maximumFractionDigits:2});
 let cat,dif,deck,i,score,tries,locked,cl,found=[0,0,0,0];const recKey=()=>cat.id+"-"+dif.id;
-function start(c,d){runStart();if(c.kind==="moves")return startMoves(c,d);if(c.kind==="team")return startTeam(c,d);if(c.kind==="types")return startTypes(c,d);cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("g-title").textContent=c.name;$("g-diff").textContent=dif.name;$("g-diff").style.background=dif.c;deck=drawDeck(c.n,DPOOL[dif.id]);i=0;score=0;found=[0,0,0,0];show("play");render()}
+function start(c,d){runStart();OG.on=!!OG.pend&&!!OG.inject;OG.pend=false;if(!OG.on){OG.inject=null}if(c.kind==="moves")return startMoves(c,d);if(c.kind==="team")return startTeam(c,d);if(c.kind==="types")return startTypes(c,d);cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("g-title").textContent=c.name;$("g-diff").textContent=dif.name;$("g-diff").style.background=dif.c;deck=drawDeck(c.n,DPOOL[dif.id]);i=0;score=0;found=[0,0,0,0];show("play");render()}
 const CHEX=["#2b2b33","#3f7fe0","#8a5a32","#9a9aa8","#4caf50","#f48fb1","#8e5cc8","#e03c31","#f4f4f4","#f6d23a"];
 function mystInfo(k){const p=deck[i],ty=p[3],d=dif.id,I={};
  if(d==="d"){I.types=ty.length>1?[cluesOf.t1,-1]:[-1];if(k>=2)I.color=CHEX[p[8]]}
@@ -1838,6 +1909,7 @@ function endRound(ok){
 }
 $("g-form").onsubmit=e=>{e.preventDefault();if(locked)return;const v=$("g-in").value;
   if(!norm(v)){$("fb").textContent="Écris le nom d’un Pokémon.";$("g-in").focus();return}
+  ogNote(i,v);
   if(isRight(v,deck[i])){endRound(true);return}
   {const P=deck[i],g=norm(v);if(P.form&&baseKeys(P).includes(g)){sfx("ko");$("fb").textContent="Presque ! C’est bien une forme de "+BY[P[0]][1]+", mais précise laquelle (ex. « "+BY[P[0]][1]+" de… »). Pas d’essai perdu.";$("g-in").focus();return}
   if(BREED[P.form]&&baseKeys(P).some(b=>REGW.Paldea.some(r=>b+r===g||r+b===g))){sfx("ko");$("fb").textContent="Presque ! Précise la race : Combative, Flamboyante ou Aquatique. Pas d’essai perdu.";$("g-in").focus();return}}
@@ -1850,7 +1922,7 @@ function endScreen(pts,max,items,note){
   items.forEach(([l,v,c])=>{const d=document.createElement("div");d.style.setProperty("--b",c);d.innerHTML="<b></b><small></small>";d.children[0].textContent=v;d.children[1].textContent=l;$("breakdown").appendChild(d)});
   const r=max?pts/max:0;
   $("verdict").textContent=!max?(pts>=60?"Vitesse légendaire, rien ne t’échappe !":pts>=38?"Excellent, tu connais tes types sur le bout des doigts !":pts>=22?"Bien joué, un vrai réflexe de dresseur !":pts>=12?"Pas mal, continue ton entraînement.":"Direction l’herbe haute pour réviser tes types !"):r===1?"Parfait, tu es un vrai Maître Pokémon !":r>=.75?"Excellent, un dresseur confirmé !":r>=.5?"Pas mal, continue ton entraînement.":r>=.25?"Il te reste encore des choses à découvrir.":"Direction l’herbe haute pour t’entraîner !";
-  ppAward(pts,max);
+  if(OG.on&&!window.TUNQ)ogEnd(pts,max);else ppAward(pts,max);
   if(!Auth.cur){$("newbest").textContent="Mode invité : "+(max?"cette note n’est pas enregistrée":"ce score n’est pas enregistré")+". Crée un compte pour garder tes records.";return}
   Auth.addPlay(recKey(),pts,max);
   const rec=Auth.rec(),b=rec[recKey()];
@@ -1877,29 +1949,46 @@ function parkPoints(pts,max){const id=cat.id,rows=[];let sub=0;const add=(l,v)=>
  if(Auth.cur){const u=Auth.users(),me=u[Auth.cur];if(me){const d=me.day||{},t=today();if(d.last!==t){const y=new Date(Date.now()-864e5),ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"),n=d.last===ys?(d.n||1)+1:1;
    daily={n,bonus:25+5*Math.min(n-1,10)};rows.push([n>1?"Bonus du jour · "+n+" jours d’affilée":"Bonus du jour",daily.bonus]);total+=daily.bonus}}}
  return {rows,total,daily}}
-function ppAward(pts,max){const box=$("ppbox"),r=parkPoints(pts,max);box.hidden=false;box.innerHTML="";
+function ppPaint(r,before,after){const box=$("ppbox");box.hidden=false;box.innerHTML="";
  const t=document.createElement("div");t.className="ppt";t.textContent="Points de Parc gagnés";const v=document.createElement("div");v.className="ppv";v.textContent="+0";
  const ul=document.createElement("ul");r.rows.forEach(([l,x],k)=>{const li=document.createElement("li");li.style.animationDelay=(.15+k*.12)+"s";li.innerHTML="<span></span><b></b>";li.children[0].textContent=l;li.children[1].textContent="+"+x;ul.appendChild(li)});
  box.append(t,v,ul);const t0=performance.now(),dur=900+r.rows.length*120;(function cnt(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);v.textContent="+"+Math.round(r.total*e).toLocaleString("fr-FR");if(p<1)requestAnimationFrame(cnt)})(t0);
- const rk=document.createElement("div");rk.className="pprank";
- if(!Auth.cur){rk.textContent="Mode invité : ces points ne sont pas enregistrés. Crée un compte pour grimper au classement du Parc !";box.appendChild(rk);return r}
- const u=Auth.users(),me=u[Auth.cur];if(!me)return r;const before=me.pp||0;me.pp=before+r.total;me.ppBest=me.ppBest||{};const k=recKey();if(!(me.ppBest[k]>=r.total))me.ppBest[k]=r.total;
- if(r.daily)me.day={last:today(),n:r.daily.n};me.games=(me.games||0)+1;Auth.save(u);
- const a=rankOf(before),b=rankOf(me.pp),nx=nextRank(me.pp);rk.innerHTML="<span></span><div class=\"ppbar\"><i></i></div><small></small>";
- rk.children[0].textContent=b[1]+" · "+me.pp.toLocaleString("fr-FR")+" points au total";
- rk.children[2].textContent=nx?"Encore "+(nx[0]-me.pp).toLocaleString("fr-FR")+" points pour devenir "+nx[1]+".":"Tu as atteint le plus haut rang du Parc !";box.appendChild(rk);
- const lo=b[0],hi=nx?nx[0]:b[0]+1;setTimeout(()=>{rk.querySelector(".ppbar i").style.width=Math.min(100,(me.pp-lo)/(hi-lo)*100)+"%"},60);
- if(b[0]>a[0]){const up=document.createElement("div");up.className="ppup";up.textContent="Nouveau rang : "+b[1]+" !";box.appendChild(up);confetti(70);setTimeout(()=>sfx("top"),500)}
- return r}
+ if(before===null)return;const rk=document.createElement("div");rk.className="pprank";
+ const a=rankOf(before),b=rankOf(after),nx=nextRank(after);rk.innerHTML="<span></span><div class=\"ppbar\"><i></i></div><small></small>";
+ rk.children[0].textContent=b[1]+" · "+after.toLocaleString("fr-FR")+" points au total";
+ rk.children[2].textContent=nx?"Encore "+(nx[0]-after).toLocaleString("fr-FR")+" points pour devenir "+nx[1]+".":"Tu as atteint le plus haut rang du Parc !";box.appendChild(rk);
+ const lo=b[0],hi=nx?nx[0]:b[0]+1;setTimeout(()=>{rk.querySelector(".ppbar i").style.width=Math.min(100,(after-lo)/(hi-lo)*100)+"%"},60);
+ if(b[0]>a[0]){const up=document.createElement("div");up.className="ppup";up.textContent="Nouveau rang : "+b[1]+" !";box.appendChild(up);confetti(70);setTimeout(()=>sfx("top"),500)}}
+function ppMsg(txt,title){const box=$("ppbox");box.hidden=false;box.innerHTML="<div class=\"ppt\"></div><div class=\"pprank\"></div>";box.children[0].textContent=title||"Points de Parc";box.children[1].textContent=txt}
+function ppAward(pts,max){if(Auth.cur){ppMsg(OG.off?"Cette partie n’est pas comptée : le serveur des classements était indisponible au moment de la lancer.":"Cette partie n’est pas comptée dans le classement.");OG.off=false;return}
+ const r=parkPoints(pts,max);ppPaint(r,null);const rk=document.createElement("div");rk.className="pprank";rk.textContent="Mode invité : ces points ne sont pas enregistrés. Crée un compte pour grimper au classement du Parc !";$("ppbox").appendChild(rk);return r}
+/* Partie en ligne terminée : le serveur rejoue les réponses, calcule la note et les Points de Parc */
+async function ogEnd(pts,max){OG.on=false;const p={gid:OG.gid,log:OG.log,at:Date.now(),who:Auth.cur};ppMsg("Envoi de ta partie au serveur…");
+ let j;try{j=await ogSend(p)}catch(e){if(e.offline){storeSet("pkq-pending",JSON.stringify(p));ppMsg("Le serveur ne répond pas pour l’instant. Ta partie est gardée sur ce navigateur et sera envoyée toute seule dès que possible (dans les 45 minutes).")}else ppMsg(e.message);return}
+ if(scr!=="end")return;
+ if(j.score!==pts&&j.counted!==undefined){$("final").firstChild.textContent=fmt(j.score)+(max?" / "+max:"")}
+ if(!j.counted){ppMsg(j.reason||"Cette partie n’est pas comptée.");return}
+ ppPaint(j.pp,j.total-j.pp.total,j.total);
+ const rk=document.createElement("div");rk.className="pprank";rk.textContent="Tu es "+(j.rank===1?"1er":j.rank+"e")+" au classement du Parc !";$("ppbox").appendChild(rk);
+ OB.refresh(true)}
 function confetti(n){if(!ST.anim)return;const w=document.createElement("div");w.className="confetti";const C=["#d8352a","#ffd23f","#2f6fd6","#17855a","#7b45c9","#e8701c","#ffffff"];
  for(let k=0;k<n;k++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=C[k%C.length];p.style.animationDuration=(1.6+Math.random()*1.8)+"s";p.style.animationDelay=(Math.random()*.5)+"s";p.style.transform="rotate("+(Math.random()*360)+"deg)";w.appendChild(p)}
  document.body.appendChild(w);setTimeout(()=>w.remove(),4200)}
-function leaderboard(){const u=Auth.users();return Object.keys(u).map(k=>({k,name:u[k].name,pp:u[k].pp||0,games:u[k].games||0})).filter(x=>x.pp>0).sort((a,b)=>b.pp-a.pp||a.name.localeCompare(b.name))}
-window.leaderboard=leaderboard;
-function paintBoard(){const ol=$("sc-board");if(!ol)return;ol.innerHTML="";const L=leaderboard().slice(0,10);
- if(!L.length){const li=document.createElement("li");li.className="lempty";li.textContent="Personne n’a encore gagné de Points de Parc ici. Joue une partie avec un compte pour ouvrir le classement !";ol.appendChild(li);return}
- L.forEach((x,k)=>{const li=document.createElement("li");li.className=(k<3?"g"+(k+1):"")+(x.k===Auth.cur?" me":"");li.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";
-  li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||(k+1);li.querySelector("b").textContent=x.name;li.querySelector("small").textContent=rankOf(x.pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":"");li.querySelector(".lp").textContent=x.pp.toLocaleString("fr-FR")+" pts";ol.appendChild(li)})}
+function leaderboard(){const B=OB.solo;if(!B||!B.list)return [];const L=B.list.map(x=>({k:x.pseudo.toLowerCase(),name:x.pseudo,pp:Math.round(x.pts),games:x.games,rank:x.rank}));
+ if(Auth.cur&&B.me&&B.me.rank&&!L.some(x=>x.k===Auth.cur))L.push({k:Auth.cur,name:B.me.pseudo,pp:Math.round(B.me.pts),games:B.me.games,rank:B.me.rank});return L}
+/* Classement complet (tous les dresseurs), 100 par 100 */
+async function paintBoard(){const ol=$("sc-board");if(!ol)return;const lbs=document.querySelector("#s-scores .lbs");ol.innerHTML="";
+ const msg=t=>{const li=document.createElement("li");li.className="lempty";li.textContent=t;ol.appendChild(li)};msg("Chargement du classement…");let off=0;
+ async function more(){let j;try{j=await Net.req("/api/board/solo?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");return}
+  if(off===0){ol.innerHTML="";OB.solo=Object.assign({},j,{list:j.list.slice(0,50)});OB.at.solo=Date.now();{const sb=document.querySelector("#sc-sum div");if(sb&&Auth.cur){const v=Math.round(j.me?j.me.pts||0:0);sb.children[0].textContent=v.toLocaleString("fr-FR");sb.children[1].textContent="Points de Parc · "+rankOf(v)[1]}}
+   if(lbs)lbs.textContent=j.me&&j.me.rank?"Tu es "+(j.me.rank===1?"1er":j.me.rank+"e")+" sur "+j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+".":j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+" selon leurs Points de Parc.":"Tous les dresseurs, classés selon leurs Points de Parc.";
+   if(!j.list.length){msg("Personne n’a encore gagné de Points de Parc. Joue une partie avec un compte pour ouvrir le classement !");return}}
+  const old=ol.querySelector(".lbmore");if(old)old.remove();
+  j.list.forEach(x=>{const k=x.rank-1,li=document.createElement("li"),mine=Auth.cur&&x.pseudo.toLowerCase()===Auth.cur;li.className=(k<3?"g"+(k+1):"")+(mine?" me lme":"");li.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";
+   const pp=Math.round(x.pts);li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||x.rank;li.querySelector("b").textContent=x.pseudo;li.querySelector("small").textContent=rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":"");li.querySelector(".lp").textContent=pp.toLocaleString("fr-FR")+" pts";ol.appendChild(li)});
+  off+=j.list.length;if(off<j.total){const b=document.createElement("button");b.className="ghost lbmore";b.textContent="Voir les suivants ("+(j.total-off)+" de plus)";b.onclick=()=>{b.disabled=true;more()};const li=document.createElement("li");li.className="lbmore";li.style.background="none";li.style.boxShadow="none";li.style.display="block";li.appendChild(b);ol.appendChild(li)}
+  const mine=ol.querySelector(".lme");if(mine&&off<=100)setTimeout(()=>{if(scr==="scores")mine.scrollIntoView({block:"center",behavior:"smooth"})},400)}
+ await more()}
 
 /* ===== Pixel art des épreuves : emblèmes animés des 18 types, catégories d’attaque, carte mystère, curseur ===== */
 const PXI=(()=>{
@@ -2028,7 +2117,7 @@ function moveMatch(v,m){const g=mnorm(v),k=mnorm(m[0]);if(!g)return 0;if(g===k)r
 const moveMask=n=>n.replace(/[\p{L}\p{N}]+/gu,w=>w[0].toUpperCase()+"_".repeat(w.length-1));
 const MODE={f:"choix",m:"initiales",d:"libre"};
 function startMoves(c,d,vs){MVS.on=!!vs;clearTimeout(MVS.timer);if(vs){MVS.me=MVS.op=0;MVS.bot=MVS.BOT[(d||dif||DIFFS[0]).id]||MVS.BOT.f}cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("m-title").textContent=vs?c.name+" · Duel":c.name;$("m-diff").textContent=dif.name;$("m-diff").style.background=dif.c;
- const n=vs?MVS.N:c.rounds||10;mdeck=Cyc.order("attaque",MOVES,m=>m[0]).slice(0,n);mi=0;score=0;found=[0,0,0,0];
+ const n=vs?MVS.N:c.rounds||10;mdeck=(!vs&&ogTake())||Cyc.order("attaque",MOVES,m=>m[0]).slice(0,n);mi=0;score=0;found=[0,0,0,0];
  $("m-card").dataset.mode=MODE[dif.id];show("mplay");renderMove()}
 // Propositions logiques : des attaques du même type que la bonne réponse (le type seul ne suffit plus pour trouver)
 function moveOpts(m){const same=shuffle(MOVES.filter(x=>x!==m&&x[1]===m[1])),fill=shuffle(MOVES.filter(x=>x!==m&&x[1]!==m[1]&&x[2]===m[2]));
@@ -2069,15 +2158,15 @@ function moveDone(ok,gain,note){mlock=true;const m=mcur;runHit(ok);
  sfx(ok?(gain===2&&dif.id==="d"?"top":"ok"):"ko");if(ok&&RUN.streak>=3&&RUN.streak%3===0)confetti(24);
  $("m-pts").textContent="Note : "+fmt(score)+" / 20";const sk=$("m-streak");sk.hidden=RUN.streak<2;sk.textContent="🔥 Série de "+RUN.streak;
  const nx=$("m-next");nx.textContent=mi===mdeck.length-1?"Voir ma note":"Attaque suivante";if(window.TUNQ){TUNQ.ok=ok;TUNQ.lost=ok?0:1;nx.textContent="Retour au tunnel"}nx.hidden=false;nx.focus()}
-function answerMove(b,n){if(mlock)return;if(MVS.on)return mvAnswer(n,b);const m=mcur,ok=n===m[0];
+function answerMove(b,n){if(mlock)return;if(MVS.on)return mvAnswer(n,b);ogNote(mi,n);const m=mcur,ok=n===m[0];
  if(!ok){b.classList.add("bad");b.disabled=true;if(!moveMiss())return}
  document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.textContent===m[0])x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim")});
  moveDone(ok,MGAIN[Math.min(mtries,2)])}
-$("m-form").onsubmit=e=>{e.preventDefault();if(mlock)return;const v=$("m-in").value.trim();if(!v)return;if(MVS.on)return mvAnswer(v);const r=moveMatch(v,mcur),fb=$("m-fb");
+$("m-form").onsubmit=e=>{e.preventDefault();if(mlock)return;const v=$("m-in").value.trim();if(!v)return;if(MVS.on)return mvAnswer(v);ogNote(mi,v);const r=moveMatch(v,mcur),fb=$("m-fb");
  if(r){moveDone(true,MGAIN[Math.min(mtries,2)],r===1?"Bonne réponse ! (petite faute de frappe acceptée)":mtries?"Bonne réponse avec "+(mtries+1)+" indices !":"Bonne réponse du premier coup !");fb.textContent="";return}
  if(moveMiss()){fb.textContent="";moveDone(false,0);return}
  fb.className="fb ko";fb.textContent=(MKEYS.has(mnorm(v))?"« "+MKEYS.get(mnorm(v))+" » existe bien, mais ce n’est pas celle-ci.":"Ce n’est pas ça.")+" Voici un nouvel indice !";$("m-in").select()};
-$("m-skip").onclick=()=>{if(mlock)return;$("m-fb").textContent="";if(mtries>=2){moveDone(false,0);return}moveMiss();const i=$("m-in");if(i&&!i.disabled)i.focus()};
+$("m-skip").onclick=()=>{if(mlock)return;ogNote(mi,null);$("m-fb").textContent="";if(mtries>=2){moveDone(false,0);return}moveMiss();const i=$("m-in");if(i&&!i.disabled)i.focus()};
 $("m-next").onclick=()=>{if(window.TUNQ)return Tunnel.result(TUNQ.ok,TUNQ.lost);if(MVS.on){sfx("clk");mi++;if(mi<mdeck.length)return renderMove();return vsShowEnd(MVS.me,MVS.op,MVS.bot.name,()=>startMovesVs(cat,dif))}mi++;if(mi<mdeck.length)renderMove();else{$("m-fill").style.width="100%";endScreen(score,20,[["Bonnes réponses",found[0],"#17855a"],["Ratées",found[3],"#b3261e"],["Meilleure série",RUN.best,"#e8701c"]])}};
 $("b-mplay").onclick=()=>{clearTimeout(MVS.timer);enterWorld()};
 $("mv-clue").onclick=()=>{if(mlock||!MVS.on||MVS.lvl>=2)return;sfx("clk");mvClue();const i=$("m-in");if(i&&!i.disabled&&dif.id!=="f")i.focus()};
@@ -2086,7 +2175,7 @@ addEventListener("keydown",e=>{if(scr!=="mplay"||mlock||dif.id!=="f")return;cons
 /* Recompose l’équipe */
 let tdeck,ti,tres,tlocked,tcur,tmax=6;
 const TPOOL={f:()=>true,m:()=>true,d:()=>true};
-function drawTeams(k,flt){const idx=TEAMS.map((_,j)=>j).filter(j=>(flt||(()=>true))(TEAMS[j])),order=Cyc.order("equipe",idx,j=>j,k),per={},out=[];
+function drawTeams(k,flt){{const g=ogTake();if(g)return g}const idx=TEAMS.map((_,j)=>j).filter(j=>(flt||(()=>true))(TEAMS[j])),order=Cyc.order("equipe",idx,j=>j,k),per={},out=[];
  for(const j of order){const nm=TEAMS[j].name;if((per[nm]||0)>=2)continue;per[nm]=(per[nm]||0)+1;out.push(j);if(out.length>=k)break}
  return out.map(j=>{const e=TEAMS[j];if(e.var){const v=pick(e.var);return {...e,_j:j,who:v.who,team:v.team,others:e.var.filter(o=>o!==v).flatMap(o=>o.team)}}return {...e,_j:j,others:[]}})}
 function decoysFor(r,total){const team=new Set(r.team),gen=r.gen||Math.max(...r.team.map(n=>BY[n][4]));
@@ -2121,7 +2210,7 @@ function renderTeam(){runMark();tlocked=false;if(tdeck[ti]._j!==undefined)Cyc.ma
   b.onclick=()=>{if(tlocked)return;const on=b.getAttribute("aria-pressed")!=="true";if(on&&document.querySelectorAll("#t-grid .tpick[aria-pressed=true]").length>=tmax){sfx("bump");$("t-fb").textContent="Tu ne peux pas cocher plus de "+tmax+" Pokémon : décoche-en un d’abord.";return}$("t-fb").textContent="";b.setAttribute("aria-pressed",on);sfx("clk");countSel()};g.appendChild(b)});
  $("t-fb").textContent="";$("t-reveal").hidden=true;$("t-next").hidden=true;$("t-ok").hidden=false;countSel();tvsBar();if(TVS.on)tvsRound()}
 function countSel(){const k=document.querySelectorAll("#t-grid .tpick[aria-pressed=true]").length;$("t-ok").disabled=k===0;$("t-ok").textContent=k?"Valider ("+k+(k>1?" Pokémon)":" Pokémon)"):"Coche au moins un Pokémon"}
-$("t-ok").onclick=()=>{if(tlocked)return;tlocked=true;
+$("t-ok").onclick=()=>{if(tlocked)return;tlocked=true;if(ogLive())OG.log.rounds[ti]=[...document.querySelectorAll("#t-grid .tpick[aria-pressed=true]")].map(b=>+b.dataset.id);
  if(TVS.on){TVS.mine=new Set([...document.querySelectorAll("#t-grid .tpick[aria-pressed=true]")].map(b=>+b.dataset.id));document.querySelectorAll("#t-grid .tpick").forEach(b=>b.disabled=true);$("t-ok").hidden=true;$("tv-mest").textContent="a validé";sfx("clk");
   $("t-fb").textContent=TVS.his?"":"Équipe envoyée ! On attend la réponse de "+TVS.bot.name+"…";return tvsCheck()}
  const team=new Set(tcur.team),n=team.size;let good=0,bad=0;
@@ -2182,10 +2271,14 @@ function paintTime(){const t=Math.max(0,xleft),sec=Math.ceil(t/1000),el=$("x-tim
  el.textContent=t<10000&&t>0?(t/1000).toFixed(1).replace(".",","):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
  el.classList.toggle("low",t<=15000&&!el.classList.contains("good"))}
 function xloop(){if(XVS.on)return xvLoop();const now=performance.now();if(xrun&&!xpaused){xleft-=now-xlast;if(xleft<=0){xleft=0;paintTime();return xend()}}xlast=now;paintTime()}
-$("x-go").onclick=()=>{if(xrun)return;xrun=true;sfx("clk");$("x-go").hidden=true;$("x-rules").hidden=true;$("x-form").hidden=false;
+let xgoBusy=false;
+$("x-go").onclick=async()=>{if(xrun||xgoBusy)return;
+ if(Auth.cur&&!XVS.on&&!window.TUNQ){xgoBusy=true;const r=await ogBegin("types",dif.id);xgoBusy=false;if(r===null)return;if(r){xdeck=ogTake();xi=0;OG.on=true;OG.pend=false}if(scr!=="xplay")return}
+ xgo()};
+function xgo(){if(xrun)return;xrun=true;sfx("clk");$("x-go").hidden=true;$("x-rules").hidden=true;$("x-form").hidden=false;
  if(dif.id==="f"){const pad=$("x-pad");TORDER.forEach(k=>{const b=chip(k,"button");b.type="button";b.dataset.k=k;b.onclick=()=>{const inp=$("x-in");inp.value=xhave.size&&xcur&&xcur[3].length>1?TYPES[k]+" ":(inp.value.trim()+" "+TYPES[k]).trim()+" ";inp.focus()};pad.appendChild(b)})}
  if(XVS.on)XVS.turn=Math.random()<.5?"me":"op";
- xlast=performance.now();xtick=setInterval(xloop,50);xshow()};
+ xlast=performance.now();xtick=setInterval(xloop,50);xshow()}
 /* Image du Pokémon : images/pokemon/<n°>.webp ; forme régionale <n°>-<forme>.webp ; autre forme (Méga…) <id PokéAPI>.webp */
 const XREG={};DFORMS.forEach(p=>XREG[p[1]]=p[0]+"-"+p.form);
 const ximgKey=p=>p.length===5?(XREG[p[1]]||String(p[4])):String(p[0]);
@@ -2208,6 +2301,7 @@ function xflash(cls){const f=$("x-form");f.classList.remove("bad","part","shake"
 $("x-form").onsubmit=e=>{e.preventDefault();if(!xrun||xpaused||xbusy)return;const inp=$("x-in"),v=inp.value;const {got,bad}=parseTypes(v);
  if(!got.size&&!bad.length){$("x-fb").textContent="Écris au moins un type.";inp.focus();return}
  if(XVS.on){if(XVS.turn!=="me")return;return xvJudge("me",got,bad)}
+ ogNote(xi,v);
  const T=new Set(xcur[3]),f=dif.id;
  const all=new Set([...got,...(f==="f"?xhave:[])]),wrong=[...got].filter(k=>!T.has(k)),right=[...got].filter(k=>T.has(k));
  if(!bad.length&&!wrong.length&&all.size===T.size&&[...T].every(k=>all.has(k)))return xgood();
@@ -2771,7 +2865,7 @@ function fitScreen(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame((
  const mh=mainEl.getBoundingClientRect().height,z=Math.max(.72,(mh-over-2)/mh);mainEl.style.zoom=z;
  if(H.scrollHeight<=innerHeight+1)H.classList.add("fit")})}
 addEventListener("resize",fitScreen);new ResizeObserver(fitScreen).observe(mainEl);
-$("go").onclick=()=>{Auth.cur?goPlay():openAuth("login")};$("other").onclick=()=>enterWorld();$("again").onclick=()=>start(cat);
+$("go").onclick=()=>{Auth.cur?goPlay():openAuth("login")};$("other").onclick=()=>enterWorld();$("again").onclick=()=>launch(cat,dif);
 const goHome=()=>{setAccent("#d8352a");if(Auth.guest){Auth.guest=false;Auth.gChar=null;refreshWho()}show("home")};
 function showMenu(){setAccent("#d8352a");goPlay()}
 /* Choix du personnage (modifiable ensuite dans les paramètres) */
@@ -2816,7 +2910,7 @@ function showScores(){
   it.querySelector("b").textContent=c.name;
   it.querySelector(".gtx span").textContent=gp?gp+(gp>1?" parties":" partie")+(best?(c.open?" · record : ":" · meilleure note : ")+recTxt(c,best[0])+" ("+best[1]+")":""):"Pas encore joué";
   it.onclick=()=>showGameScores(c);list.appendChild(it)});
- const me=Auth.users()[Auth.cur]||{},mp=me.pp||0;
+ const mp=Math.round(OB.solo&&OB.solo.me?OB.solo.me.pts||0:0);
  [[mp.toLocaleString("fr-FR"),"Points de Parc · "+rankOf(mp)[1]],[plays,"parties"],[perf,"sans faute"],[done+" / "+total,"modes joués"]].forEach(([v,l])=>{const d=document.createElement("div");d.innerHTML="<b></b><small></small>";d.children[0].textContent=v;d.children[1].textContent=l;sum.appendChild(d)});
  paintBoard();show("scores");
 }
@@ -2828,22 +2922,22 @@ $("next").onclick=()=>{if(window.TUNQ)return Tunnel.result(TUNQ.ok,TUNQ.lost);i+
 /* Écran de connexion */
 let aMode="login";
 function setMode(m){aMode=m;const L=m==="login";$("t-login").classList.toggle("on",L);$("t-signup").classList.toggle("on",!L);$("t-login").setAttribute("aria-selected",L);$("t-signup").setAttribute("aria-selected",!L);$("w-pass2").hidden=L;$("w-terms").hidden=L;$("a-pass").autocomplete=L?"current-password":"new-password";$("a-submit").textContent=L?"Se connecter":"Créer mon compte";$("a-err").textContent=""}
-function openAuth(m){setMode(m);$("a-name").value=$("a-pass").value=$("a-pass2").value="";$("a-terms").checked=false;$("a-show").checked=false;showPw();show("auth");$("a-name").focus()}
+function openAuth(m){setMode(m);{let nt=$("a-note");if(!nt){nt=document.createElement("p");nt.id="a-note";nt.className="anote";$("f-auth").prepend(nt)}nt.hidden=!Auth.migr;nt.textContent="Nouveau : les comptes sont maintenant en ligne, avec un classement commun à tous les dresseurs ! Crée ton compte en ligne (tu peux reprendre le même pseudo) : ton personnage et tes records de ce navigateur sont gardés."}$("a-name").value=$("a-pass").value=$("a-pass2").value="";$("a-terms").checked=false;$("a-show").checked=false;showPw();show("auth");$("a-name").focus()}
 function showPw(){const t=$("a-show").checked?"text":"password";$("a-pass").type=$("a-pass2").type=t}
 $("a-show").onchange=showPw;
 $("t-login").onclick=()=>setMode("login");$("t-signup").onclick=()=>setMode("signup");
 $("f-auth").onsubmit=async e=>{e.preventDefault();const n=$("a-name").value.trim(),p=$("a-pass").value,err=$("a-err");err.textContent="";
- if(!/^[A-Za-zÀ-ÿ0-9_-]{3,16}$/.test(n)){err.textContent="Le pseudo doit faire de 3 à 16 caractères (lettres, chiffres, _ ou -).";return}
+ if(!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9_-]{3,16}$/.test(n)){err.textContent="Le pseudo doit faire de 3 à 16 caractères (lettres, chiffres, _ ou -).";return}
  if(!p){err.textContent="Entre ton mot de passe.";return}
  if(aMode==="signup"){if(p.length<6){err.textContent="Le mot de passe doit faire au moins 6 caractères.";return}if(p!==$("a-pass2").value){err.textContent="Les deux mots de passe ne correspondent pas.";return}if(!clean(n)){err.textContent="Ce pseudo n’est pas autorisé. Choisis-en un autre.";return}if(!$("a-terms").checked){err.textContent="Coche la case pour accepter les conditions avant de créer ton compte.";return}}
  $("a-submit").disabled=true;
- try{aMode==="signup"?await Auth.signup(n,p):await Auth.login(n,p);refreshWho();showMenu()}catch(x){err.textContent=typeof x==="string"?x:"Une erreur est survenue, réessaie."}
+ try{aMode==="signup"?await Auth.signup(n,p):await Auth.login(n,p);refreshWho();showMenu()}catch(x){err.textContent=typeof x==="string"?x:x&&x.message||"Une erreur est survenue, réessaie."}
  $("a-submit").disabled=false};
 $("a-guest").onclick=()=>{Auth.guest=true;refreshWho();showMenu()};
 $("b-auth").onclick=goHome;
 function refreshWho(){$("who").textContent=Auth.cur?"Connecté : "+Auth.name():Auth.guest?"Mode invité":""}
 function paintAcct(){const n=Auth.name();$("acct-name").textContent=n||(Auth.guest?"Invité":"Non connecté");$("acct-btn").textContent=n?"Se déconnecter":"Se connecter";$("s-reset").hidden=$("s-del").hidden=!n;$("s-del").textContent="Supprimer mon compte";delete $("s-del").dataset.c}
-let dt;$("s-del").onclick=()=>{const b=$("s-del");if(b.dataset.c){clearTimeout(dt);Auth.remove();refreshWho();closeSet();goHome();$("who").textContent="Ton compte a bien été supprimé."}else{b.dataset.c=1;b.textContent="Sûr ? Tout sera effacé";dt=setTimeout(()=>{delete b.dataset.c;b.textContent="Supprimer mon compte"},4000)}};
+let dt;$("s-del").onclick=()=>{const b=$("s-del");if(b.dataset.c){clearTimeout(dt);b.disabled=true;Auth.remove().then(()=>{b.disabled=false;refreshWho();closeSet();goHome();$("who").textContent="Ton compte a bien été supprimé."}).catch(e=>{b.disabled=false;delete b.dataset.c;b.textContent=e.message.length<60?e.message:"Serveur injoignable, réessaie plus tard."})}else{b.dataset.c=1;b.textContent="Sûr ? Tout sera effacé";dt=setTimeout(()=>{delete b.dataset.c;b.textContent="Supprimer mon compte"},4000)}};
 /* Pages légales */
 function openLegal(k){const d=LEGAL[k];$("legal-t").textContent=d.t;$("legal-body").innerHTML=d.h;document.querySelectorAll("#s-legal .tab").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(!modal.hidden)modal.hidden=true;show("legal")}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();openLegal(a.dataset.legal)}const tb=e.target.closest("#s-legal .tab");if(tb)openLegal(tb.dataset.tab)});
@@ -3271,7 +3365,7 @@ function duelList(){try{return typeof duelTop==="function"?duelTop():[]}catch(e)
 function boardText(c,X,Y,k,duel){const on=duel==="online",L2=on?[]:duel?duelList():topList(),me=typeof Auth!=="undefined"?Auth.cur:null,fs=Math.max(9,Math.round(5*k)),t=performance.now();
  c.save();c.textBaseline="middle";c.shadowColor="rgba(255,200,60,.7)";c.shadowBlur=Math.round(k*(2+Math.sin(t/400)));lbl(c,on?"CLASSEMENT EN LIGNE":duel?"CLASSEMENT DES DUELS":"CLASSEMENT DU PARC",X+52*k,Y+28.5*k,"#ffd23f",Math.round(fs*1.08),"center");c.shadowBlur=0;
  if(!L2.length){lbl(c,on?"Les matchs en ligne":duel?"Aucun duel gagné pour l’instant…":"Aucun champion pour l’instant…",X+52*k,Y+50*k,"#cfd6ff",Math.round(fs*.82),"center");lbl(c,on?"arrivent bientôt ! Reviens vite":duel?"Bats un bot avec un compte pour":"Joue avec un compte pour",X+52*k,Y+62*k,"#e8ecff",Math.round(fs*.82),"center");lbl(c,on?"pour défier les autres dresseurs.":"inscrire ton nom ici !",X+52*k,Y+72*k,"#e8ecff",Math.round(fs*.82),"center");c.restore();return}
- let rows=L2.slice(0,5);const mi=L2.findIndex(r=>r.k===me);if(mi>4)rows=rows.slice(0,4).concat([Object.assign({},L2[mi],{rank:mi+1})]);
+ let rows=L2.slice(0,5);const mi=L2.findIndex(r=>r.k===me);if(mi>4)rows=rows.slice(0,4).concat([Object.assign({},L2[mi],{rank:L2[mi].rank||mi+1})]);
  rows.forEach((r,i)=>{const y=Y+(47+i*9.4)*k,rk=r.rank||i+1,col=["#ffd23f","#e6e8f0","#e8a060"][rk-1]||"#b8c2ff",isMe=r.k===me;
   if(isMe){c.fillStyle="rgba(255,255,255,"+(.10+.06*Math.sin(t/300))+")";c.fillRect(X+21*k,y-4*k,62*k,8*k)}
   lbl(c,rk+".",X+23*k,y,col,fs);const nm=duel?10:11;lbl(c,(r.name.length>nm?r.name.slice(0,nm-1)+"…":r.name),X+31*k,y,isMe?"#ffffff":"#e8ecff",fs);
@@ -4257,7 +4351,7 @@ function openPanel(c,vs){mode="panel";cat=c;const r=Auth.rec();const team=c.kind
  DIFFS.forEach(d=>{const k=c.id+"-"+d.id,x=document.createElement("button");x.className="diff";x.style.setProperty("--d",d.c);
   x.innerHTML="<b></b><span></span><em></em>";x.children[0].textContent=d.name;x.children[1].textContent=(c.dd&&c.dd[d.id])||d.d;
   x.children[2].textContent=vs?"Contre "+vs+" (IA)":!Auth.cur?"Mode invité":r[k]!==undefined?"Record : "+recTxt(c,r[k]):"Pas encore joué";
-  x.onclick=()=>{sfx("ok");closePanel(true);leave(()=>vs&&mov&&window.startMovesVs?startMovesVs(c,d):vs&&typ&&window.startTypesVs?startTypesVs(c,d):vs&&c.kind==="team"&&window.startTeamVs?startTeamVs(c,d):vs&&window.startVs?startVs(c,d):start(c,d))};x.onmouseenter=()=>{pi=pbtn.indexOf(x);paintP()};box.appendChild(x);pbtn.push(x)});
+  x.onclick=()=>{sfx("ok");closePanel(true);leave(()=>vs&&mov&&window.startMovesVs?startMovesVs(c,d):vs&&typ&&window.startTypesVs?startTypesVs(c,d):vs&&c.kind==="team"&&window.startTeamVs?startTeamVs(c,d):vs&&window.startVs?startVs(c,d):window.launch?launch(c,d):start(c,d))};x.onmouseenter=()=>{pi=pbtn.indexOf(x);paintP()};box.appendChild(x);pbtn.push(x)});
  pbtn.push($("wp-back"));pi=0;pnl.hidden=false;paintP()}
 function paintP(){pbtn.forEach((b,i)=>b.classList.toggle("kb",i===pi))}
 function closePanel(go){pnl.hidden=true;mode="walk";if(!go)sfx("clk")}
