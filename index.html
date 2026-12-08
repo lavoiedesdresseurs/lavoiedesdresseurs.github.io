@@ -1654,7 +1654,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeSet()});
 [["s-music","music","checked"],["s-sfx","sfx","checked"],["s-anim","anim","checked"],["s-big","big","checked"],["s-theme","theme","value"],["s-season","season","value"],["s-vol","vol","value"]].forEach(([id,k,p])=>$(id).addEventListener("input",()=>{const v=$(id)[p];ST[k]=k==="vol"?v/100:v;saveST();applyS();if(k==="big")requestAnimationFrame(fitModal);if(k==="season"&&window.World&&World.running)World.banner()}));
 let rt;$("s-reset").onclick=()=>{const b=$("s-reset");if(b.dataset.c){delete b.dataset.c;clearTimeout(rt);b.disabled=true;Net.req("/api/reset",{},{tries:2}).then(()=>{Auth.setRec({});b.textContent="Scores effacés";OB.refresh(true)}).catch(e=>{b.textContent="Serveur injoignable, réessaie"}).finally(()=>b.disabled=false)}else{b.dataset.c=1;b.textContent="Confirmer ?";rt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mes scores"},3000)}};
 let rtt=0;$("s-treset").onclick=()=>{const b=$("s-treset");if(!Auth.cur){b.textContent="Aucun record en mode invité";clearTimeout(rtt);rtt=setTimeout(()=>{b.textContent="Effacer mon record du tunnel"},2500);return}
- if(b.dataset.c){const u=Auth.users(),me=u[Auth.cur];if(me){delete me.tun;Auth.save(u)}delete b.dataset.c;b.textContent="Record du tunnel effacé";clearTimeout(rtt)}else{b.dataset.c=1;b.textContent="Confirmer ?";clearTimeout(rtt);rtt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mon record du tunnel"},3000)}};
+ if(b.dataset.c){delete b.dataset.c;clearTimeout(rtt);b.disabled=true;Net.req("/api/tunnel/reset",{},{tries:2}).then(()=>{const u=Auth.users(),me=u[Auth.cur];if(me){delete me.tun;Auth.save(u)}b.textContent="Record du tunnel effacé";OB.refresh(true,"tunnel")}).catch(()=>{b.textContent="Serveur injoignable, réessaie"}).finally(()=>b.disabled=false)}else{b.dataset.c=1;b.textContent="Confirmer ?";clearTimeout(rtt);rtt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mon record du tunnel"},3000)}};
 /* Records par catégorie */
 /* Comptes : pour l’instant enregistrés dans ce navigateur, à brancher plus tard sur un serveur */
 /* Mentions légales : il suffit de remplacer ces deux lignes par ton pseudo et ton adresse mail. */
@@ -1669,7 +1669,7 @@ priv:{t:"Politique de confidentialité",h:`<p class="upd">Dernière mise à jour
 <h3>Pourquoi</h3>
 <p>Uniquement pour faire fonctionner le jeu : te reconnaître quand tu te connectes, calculer tes points, tenir les classements et empêcher la triche. L’adresse IP sert seulement à limiter les abus (trop de comptes créés ou trop d’essais de mot de passe). Ces informations ne servent à aucune publicité, ne sont pas vendues et ne sont partagées avec personne.</p>
 <h3>Où sont-elles stockées</h3>
-<p>Les comptes, les parties et les classements sont enregistrés en ligne, dans une base de données hébergée par <b>Cloudflare</b> (voir les mentions légales). Ton navigateur garde de son côté un jeton de connexion (pour ne pas te redemander ton mot de passe), tes réglages, ton personnage et tes records du tunnel et des duels.</p>
+<p>Les comptes, les parties et les classements sont enregistrés en ligne, dans une base de données hébergée par <b>Cloudflare</b> (voir les mentions légales). Ton navigateur garde de son côté un jeton de connexion (pour ne pas te redemander ton mot de passe), tes réglages, ton personnage et tes résultats contre les bots.</p>
 <h3>Cookies et traceurs</h3>
 <p>Le site n’utilise aucun cookie publicitaire ni outil de mesure d’audience. Il utilise seulement le stockage de ton navigateur pour ta connexion et tes réglages, ce qui est nécessaire au fonctionnement du service.</p>
 <h3>Combien de temps</h3>
@@ -1736,7 +1736,7 @@ const Net={tok:storeGet("pkq-token")||"",
 const OB={solo:null,at:{},busy:{},
  async refresh(force,name){name=name||"solo";const t=Date.now();if(this.busy[name]||(!force&&t-(this.at[name]||0)<45000))return this[name];this.busy[name]=true;
   try{const j=await Net.req("/api/board/"+name+"?limit=50",null,{tries:2});this[name]=j;this.at[name]=Date.now()}catch(e){}this.busy[name]=false;return this[name]}};
-setInterval(()=>{if(!document.hidden&&(scr==="world"||scr==="scores"))OB.refresh()},20000);
+setInterval(()=>{if(!document.hidden&&(scr==="world"||scr==="scores")){OB.refresh();OB.refresh(false,"tunnel")}},20000);
 /* Petit voile « connexion au serveur » et fenêtre « serveur indisponible » */
 function netVeil(on,txt){let v=$("netveil");if(!v){v=document.createElement("div");v.id="netveil";v.innerHTML="<div><i></i><span></span></div>";document.body.appendChild(v)}v.querySelector("span").textContent=txt||"Connexion au serveur…";v.hidden=!on}
 function netAsk(msg){return new Promise(res=>{let d=$("netdlg");if(!d){d=document.createElement("div");d.id="netdlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
@@ -1745,8 +1745,22 @@ function netAsk(msg){return new Promise(res=>{let d=$("netdlg");if(!d){d=documen
 /* Partie en ligne : le serveur choisit les questions, le jeu note chaque réponse tapée, le serveur recalcule tout à la fin */
 const OG={on:false,gid:null,cat:null,log:null,inject:null,pend:null,off:false};
 const ogLive=()=>OG.on&&!window.TUNQ&&!(typeof MVS!=="undefined"&&MVS.on)&&!(typeof TVS!=="undefined"&&TVS.on)&&!(typeof XVS!=="undefined"&&XVS.on);
+/* Descente du tunnel en ligne : le serveur donne d'avance la suite des questions des pupitres, puis rejoue la descente à la fin */
+const TR={on:false,rid:null,deck:null,n:0,cur:-1,slots:[],off:false};
+async function tunGo(){TR.on=false;TR.off=false;if(!Auth.cur)return false;await tunFlush();
+ for(;;){netVeil(true);try{const j=await Net.req("/api/tunnel/start",{});netVeil(false);
+   if(!Array.isArray(j.deck)||j.deck.some(x=>!ogDeck(x[0],x[0]==="types"?x[1]:[x[1]]).every(Boolean)))throw Object.assign(new Error("Le jeu et le serveur ne sont pas à la même version : recharge la page."),{status:409});
+   Object.assign(TR,{on:true,rid:j.rid,deck:j.deck,n:0,cur:-1,slots:[]});return true}
+  catch(e){netVeil(false);if(!e.offline){await netAskErr(e.message);return null}
+   const a=await netAsk("Le serveur des classements ne répond pas pour l’instant. Tu peux réessayer, ou descendre quand même : dans ce cas, ta distance ne sera pas comptée dans le classement.");
+   if(a==="retry")continue;if(a==="local"){TR.off=true;return false}return null}}}
+async function tunSend(p){return Net.req("/api/tunnel/finish",{rid:p.rid,log:p.log,d:p.d},{tries:3,timeout:15000})}
+async function tunFlush(){let p=null;try{p=JSON.parse(storeGet("pkq-tpending")||"null")}catch(e){}if(!p||!Auth.cur||p.who!==Auth.cur)return;
+ if(Date.now()-p.at>3.8*3600e3){try{localStorage.removeItem("pkq-tpending")}catch(e){}return}
+ try{await tunSend(p);try{localStorage.removeItem("pkq-tpending")}catch(e){};OB.refresh(true,"tunnel")}catch(e){if(!e.offline)try{localStorage.removeItem("pkq-tpending")}catch(x){}}}
 function ogTake(){const d=OG.inject;OG.inject=null;return d}
-function ogNote(i,v){if(!ogLive())return;const L=OG.log[OG.cat==="types"?"items":"rounds"];(L[i]=L[i]||[]).push(v)}
+function ogNote(i,v){if(window.TUNQ){if(!TR.on||TR.cur<0)return;if(window.TUNQ.th==="types"){const L=TR.slots[TR.cur]=TR.slots[TR.cur]||[];(L[i]=L[i]||[]).push(v)}else(TR.slots[TR.cur]=TR.slots[TR.cur]||[]).push(v);return}
+ if(!ogLive())return;const L=OG.log[OG.cat==="types"?"items":"rounds"];(L[i]=L[i]||[]).push(v)}
 function ogDeck(cat,keys){
  if(cat==="devine")return keys.map(k=>{k=String(k);if(k.includes("-")){const j=k.indexOf("-"),n=+k.slice(0,j),f=k.slice(j+1);return DFORMS.find(p=>p[0]===n&&p.form===f)}return BY[+k]});
  if(cat==="attaque")return keys.map(i=>MOVES[i]);
@@ -1780,11 +1794,11 @@ const Auth={
  name(){const u=this.cur&&this.users()[this.cur];return u?u.name:null},
  /* le compte vit sur le serveur ; ce navigateur garde seulement le personnage, les records et les duels de ce compte */
  _in(j){Net.setTok(j.token);const k=j.pseudo.toLowerCase(),u=this.users(),me=u[k]||{rec:{},created:Date.now()};delete me.hash;delete me.salt;me.name=j.pseudo;me.online=true;me.terms=me.terms||{v:TERMS_V,at:Date.now()};u[k]=me;this.save(u);
-  this.cur=k;this.guest=false;this.migr=false;storeSet("pkq-session",k);OB.refresh(true);ogFlush()},
+  this.cur=k;this.guest=false;this.migr=false;storeSet("pkq-session",k);OB.refresh(true);OB.refresh(true,"tunnel");ogFlush();tunFlush()},
  async signup(name,pw){this._in(await Net.req("/api/register",{pseudo:name,password:pw,terms:true},{tries:2}))},
  async login(name,pw){this._in(await Net.req("/api/login",{pseudo:name,password:pw},{tries:2}))},
  async remove(){await Net.req("/api/delete",{},{tries:2});const u=this.users();delete u[this.cur];this.save(u);this.cur=null;this.guest=false;Net.setTok("");try{localStorage.removeItem("pkq-session")}catch(e){}OB.refresh(true)},
- logout(){if(Net.tok)Net.req("/api/logout",{},{tries:1}).catch(()=>{});Net.setTok("");this.cur=null;this.guest=false;try{localStorage.removeItem("pkq-session")}catch(e){}OB.refresh(true)},
+ logout(){if(Net.tok)Net.req("/api/logout",{},{tries:1}).catch(()=>{});Net.setTok("");this.cur=null;this.guest=false;try{localStorage.removeItem("pkq-session")}catch(e){}OB.refresh(true);OB.refresh(true,"tunnel")},
  rec(){const u=this.cur&&this.users()[this.cur];return u&&u.rec||{}},
  setRec(r){if(!this.cur)return;const u=this.users(),me=u[this.cur];if(!me)return;me.rec=r;if(!Object.keys(r).length){me.stats={};me.pp=0;me.ppBest={};me.games=0;delete me.day}this.save(u)},
  stats(){const u=this.cur&&this.users()[this.cur];return u&&u.stats||{}},
@@ -1793,7 +1807,7 @@ const Auth={
  addDuel(id,r,pts){if(!this.cur)return;const u=this.users(),me=u[this.cur];if(!me)return;me.duels=me.duels||{};const s=me.duels[id]||{w:0,l:0,d:0};s[r]=(s[r]||0)+1;s.p=Math.round(((s.p||0)+Math.max(0,+pts||0))*2)/2;me.duels[id]=s;this.save(u)},
  addPlay(id,sc,n){if(!this.cur)return;const u=this.users(),me=u[this.cur];if(!me)return;me.stats=me.stats||{};const s=me.stats[id]||{plays:0,sum:0,perfect:0};s.plays++;s.sum+=n?sc/n:sc;if(n&&sc===n)s.perfect++;s.last=Date.now();me.stats[id]=s;this.save(u)}
 };
-Auth.load();OB.refresh(true);setInterval(()=>{if(Auth.cur&&storeGet("pkq-pending"))ogFlush()},60000);
+Auth.load();OB.refresh(true);OB.refresh(true,"tunnel");setInterval(()=>{if(Auth.cur&&storeGet("pkq-pending"))ogFlush();if(Auth.cur&&storeGet("pkq-tpending"))tunFlush()},60000);
 /* Navigation */
 let scr="home",prevScr="home";
 function syncBack(id){const hb=$("hback"),sb=document.querySelector("#s-"+id+" .back");if(!hb)return;
@@ -1982,22 +1996,22 @@ function leaderboard(){const B=OB.solo;if(!B||!B.list)return [];const L=B.list.m
 /* Liste du classement : en ligne pour le Parc (100 par 100), pour l'instant sur ce navigateur pour les duels et le tunnel */
 async function paintBoard(){const ol=$("sc-board");if(!ol)return;const kind=rkKind,sub=$("rk-sub");ol.innerHTML="";
  const msg=t=>{const li=document.createElement("li");li.className="lempty";li.textContent=t;ol.appendChild(li)};
- if(kind!=="solo"){let L;
-  if(kind==="duels")L=duelTop().filter(x=>x.w>0||x.p>0).map(x=>({k:x.k,name:x.name,sub:fmt(Math.round(x.p*2)/2)+" point"+(x.p>1?"s":"")+" · "+(x.l||0)+" défaite"+((x.l||0)>1?"s":""),val:x.w+" victoire"+(x.w>1?"s":"")}));
-  else{const U=Auth.users();L=Object.keys(U).filter(k=>U[k].tun&&U[k].tun.d>0).map(k=>({k,name:U[k].name||k,d:U[k].tun.d,q:U[k].tun.q||0})).sort((a,b)=>b.d-a.d||b.q-a.q||a.name.localeCompare(b.name)).map(x=>({k:x.k,name:x.name,sub:x.q+" question"+(x.q>1?"s":"")+" réussie"+(x.q>1?"s":""),val:x.d.toLocaleString("fr-FR")+" m"}))}
+ if(kind==="duels"){let L;
+  L=duelTop().filter(x=>x.w>0||x.p>0).map(x=>({k:x.k,name:x.name,sub:fmt(Math.round(x.p*2)/2)+" point"+(x.p>1?"s":"")+" · "+(x.l||0)+" défaite"+((x.l||0)>1?"s":""),val:x.w+" victoire"+(x.w>1?"s":"")}));
   L.forEach((x,i)=>{x.rank=i+1;x.me=Auth.cur&&x.k===Auth.cur;ol.appendChild(rkLi(x))});
   if(!L.length)msg(kind==="duels"?"Personne n’a encore gagné de duel contre les bots. Bats un bot avec un compte pour ouvrir le classement !":"Personne n’a encore de record dans le tunnel. Lance-toi avec un compte pour ouvrir le classement !");
   sub.textContent=RK[kind].sub+(L.length?" "+L.length+" dresseur"+(L.length>1?"s":"")+" classé"+(L.length>1?"s":"")+".":"");
   rkMe(L.find(x=>x.me)||null);return}
  msg("Chargement du classement…");let off=0;
- async function more(){let j;try{j=await Net.req("/api/board/solo?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");rkMe("Classement indisponible pour l’instant.");return}
-  if(rkKind!=="solo"||scr!=="scores")return;
-  if(off===0){ol.innerHTML="";OB.solo=Object.assign({},j,{list:j.list.slice(0,50)});OB.at.solo=Date.now();
-   sub.textContent=j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+" selon leurs Points de Parc.":RK.solo.sub;
-   if(!j.list.length)msg("Personne n’a encore gagné de Points de Parc. Joue une partie avec un compte pour ouvrir le classement !");
-   const m=j.me&&j.me.rank?j.me:null,pp=m?Math.round(m.pts):0;rkMe(m?{rank:m.rank,name:m.pseudo,sub:rankOf(pp)[1]+" · "+m.games+" partie"+(m.games>1?"s":""),val:pp.toLocaleString("fr-FR")+" pts"}:null)}
+ const fmtRow=x=>kind==="tunnel"?{sub:x.q+" question"+(x.q>1?"s":"")+" réussie"+(x.q>1?"s":""),val:(x.dist||0).toLocaleString("fr-FR")+" m"}:(pp=>({sub:rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":""),val:pp.toLocaleString("fr-FR")+" pts"}))(Math.round(x.pts||0));
+ async function more(){let j;try{j=await Net.req("/api/board/"+kind+"?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");rkMe("Classement indisponible pour l’instant.");return}
+  if(rkKind!==kind||scr!=="scores")return;
+  if(off===0){ol.innerHTML="";OB[kind]=Object.assign({},j,{list:j.list.slice(0,50)});OB.at[kind]=Date.now();
+   sub.textContent=j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+(kind==="tunnel"?" selon leur plus grande distance dans le tunnel.":" selon leurs Points de Parc."):RK[kind].sub;
+   if(!j.list.length)msg(kind==="tunnel"?"Personne n’a encore de record dans le tunnel. Lance-toi avec un compte pour ouvrir le classement !":"Personne n’a encore gagné de Points de Parc. Joue une partie avec un compte pour ouvrir le classement !");
+   const m=j.me&&j.me.rank?j.me:null;rkMe(m?Object.assign({rank:m.rank,name:m.pseudo},fmtRow(m)):null)}
   const old=ol.querySelector(".lbmore");if(old)old.remove();
-  j.list.forEach(x=>{const pp=Math.round(x.pts);ol.appendChild(rkLi({rank:x.rank,name:x.pseudo,me:Auth.cur&&x.pseudo.toLowerCase()===Auth.cur,sub:rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":""),val:pp.toLocaleString("fr-FR")+" pts"}))});
+  j.list.forEach(x=>{ol.appendChild(rkLi(Object.assign({rank:x.rank,name:x.pseudo,me:Auth.cur&&x.pseudo.toLowerCase()===Auth.cur},fmtRow(x))))});
   off+=j.list.length;if(off<j.total){const b=document.createElement("button");b.className="ghost lbmore";b.textContent="Voir les suivants ("+(j.total-off)+" de plus)";b.onclick=()=>{b.disabled=true;more()};const li=document.createElement("li");li.className="lbmore";li.style.cssText="background:none;box-shadow:none;display:block";li.appendChild(b);ol.appendChild(li)}}
  await more()}
 
@@ -2221,7 +2235,7 @@ function renderTeam(){runMark();tlocked=false;if(tdeck[ti]._j!==undefined)Cyc.ma
   b.onclick=()=>{if(tlocked)return;const on=b.getAttribute("aria-pressed")!=="true";if(on&&document.querySelectorAll("#t-grid .tpick[aria-pressed=true]").length>=tmax){sfx("bump");$("t-fb").textContent="Tu ne peux pas cocher plus de "+tmax+" Pokémon : décoche-en un d’abord.";return}$("t-fb").textContent="";b.setAttribute("aria-pressed",on);sfx("clk");countSel()};g.appendChild(b)});
  $("t-fb").textContent="";$("t-reveal").hidden=true;$("t-next").hidden=true;$("t-ok").hidden=false;countSel();tvsBar();if(TVS.on)tvsRound()}
 function countSel(){const k=document.querySelectorAll("#t-grid .tpick[aria-pressed=true]").length;$("t-ok").disabled=k===0;$("t-ok").textContent=k?"Valider ("+k+(k>1?" Pokémon)":" Pokémon)"):"Coche au moins un Pokémon"}
-$("t-ok").onclick=()=>{if(tlocked)return;tlocked=true;if(ogLive())OG.log.rounds[ti]=[...document.querySelectorAll("#t-grid .tpick[aria-pressed=true]")].map(b=>+b.dataset.id);
+$("t-ok").onclick=()=>{if(tlocked)return;tlocked=true;{const ids=[...document.querySelectorAll("#t-grid .tpick[aria-pressed=true]")].map(b=>+b.dataset.id);if(window.TUNQ){if(TR.on&&TR.cur>=0)TR.slots[TR.cur]=ids}else if(ogLive())OG.log.rounds[ti]=ids}
  if(TVS.on){TVS.mine=new Set([...document.querySelectorAll("#t-grid .tpick[aria-pressed=true]")].map(b=>+b.dataset.id));document.querySelectorAll("#t-grid .tpick").forEach(b=>b.disabled=true);$("t-ok").hidden=true;$("tv-mest").textContent="a validé";sfx("clk");
   $("t-fb").textContent=TVS.his?"":"Équipe envoyée ! On attend la réponse de "+TVS.bot.name+"…";return tvsCheck()}
  const team=new Set(tcur.team),n=team.size;let good=0,bad=0;
@@ -2774,13 +2788,14 @@ let flashT=0;function flash(t){const m=$("tn-msg");m.textContent=t;m.classList.a
 /* ---------- Questions ---------- */
 const TGOAL={f:15,m:12,d:10};
 function nextTheme(){return pick(THEMES)}
-function ask(){const k=near();if(!k||window.TUNQ)return;const th=nextTheme(),dif0=difOf(k*GAP),c=CATS.find(x=>x.id===th);if(!c)return;
+function ask(){const k=near();if(!k||window.TUNQ)return;const slot=TR.on?TR.deck[TR.n%TR.deck.length]:null,th=slot?slot[0]:nextTheme(),dif0=difOf(k*GAP),c=CATS.find(x=>x.id===th);if(!c)return;
+ if(slot){TR.cur=TR.n;TR.n++;TR.slots[TR.cur]=[]}const it=slot&&slot[1];
  window.TUNQ={k,th,ok:false,lost:0};document.body.classList.add("tunq");held.length=0;sfx("clk");
  const cc=Object.assign({},c,{n:1,rounds:1});start(cc,dif0);
- if(th==="devine"){deck=deck.slice(0,1);render()}
- else if(th==="equipe"){tdeck=tdeck.slice(0,1);renderTeam()}
- else if(th==="attaque"){mdeck=Cyc.order("attaque",MOVES,m=>m[0]).slice(0,1);mi=0;renderMove()}
- else if(th==="types"){const need=TGOAL[dif0.id];window.TUNQ.need=need;xleft=60000;paintTime();$("x-rules").textContent="Épreuve du tunnel : tu as 1 minute pour donner le ou les types de "+need+" Pokémon. Si tu n’en trouves pas "+need+", tu perds une vie. Les erreurs ne coûtent pas de temps."}
+ if(th==="devine"){deck=slot?ogDeck("devine",[it]):deck.slice(0,1);render()}
+ else if(th==="equipe"){tdeck=slot?ogDeck("equipe",[it]):tdeck.slice(0,1);renderTeam()}
+ else if(th==="attaque"){mdeck=slot?[MOVES[it]]:Cyc.order("attaque",MOVES,m=>m[0]).slice(0,1);mi=0;renderMove()}
+ else if(th==="types"){if(slot){xdeck=ogDeck("types",it);xi=0}const need=TGOAL[dif0.id];window.TUNQ.need=need;xleft=60000;paintTime();$("x-rules").textContent="Épreuve du tunnel : tu as 1 minute pour donner le ou les types de "+need+" Pokémon. Si tu n’en trouves pas "+need+", tu perds une vie. Les erreurs ne coûtent pas de temps."}
  paintHud()}
 function result(ok,lost){const q=window.TUNQ;if(!q)return;window.TUNQ=null;document.body.classList.remove("tunq");try{xstop()}catch(e){}
  show("tunnel");resize();last=0;if(!raf)raf=requestAnimationFrame(loop);
@@ -2793,26 +2808,33 @@ function paintHud(){if(!P)return;const h=$("tn-hearts");if(h.dataset.n!==String(
  const d=Math.max(0,Math.round(-P.y));$("tn-dist").textContent=d+" m";$("tn-q").textContent=qDone+" question"+(qDone>1?"s":"");const df=difOf(Math.ceil((d+1)/GAP)*GAP);$("tn-dif").textContent=df.name;$("tn-dif").style.background=df.c}
 
 /* ---------- Fin de partie et records ---------- */
-/* Records : stockés pour l’instant dans le navigateur. Pour passer à une base de données en ligne, il suffira de remplacer saveRec() et records(). */
-function records(){const u=Auth.users();let top=null;Object.keys(u).forEach(k=>{const t=u[k].tun;if(t&&(!top||t.d>top.d||(t.d===top.d&&t.q>top.q)))top={name:u[k].name,d:t.d,q:t.q}});const me=Auth.cur&&u[Auth.cur]&&u[Auth.cur].tun||null;return {top,me}}
+/* Records : en ligne (classement commun à tous) ; records() lit le classement gardé en mémoire */
+function records(){const B=OB.tunnel;let top=null,me=null;if(B&&B.list&&B.list[0]){const x=B.list[0];top={name:x.pseudo,d:x.dist,q:x.q}}if(Auth.cur&&B&&B.me&&B.me.dist>0)me={d:B.me.dist,q:B.me.q,rank:B.me.rank};return {top,me}}
 window.tunRecords=records;
 function saveRec(u,me,r){me.tun=r;Auth.save(u)}
-function gameOver(){over=true;held.length=0;const d=maxD,q=qDone;let note="";
- if(Auth.cur){const u=Auth.users(),me=u[Auth.cur];if(me){const b=me.tun;if(!b||d>b.d||(d===b.d&&q>b.q)){saveRec(u,me,{d,q,at:Date.now()});note=b?"Nouveau record personnel ! (avant : "+b.d+" m)":"Premier record enregistré !";confetti(60)}else note="Ton record : "+b.d+" m · "+b.q+" question"+(b.q>1?"s":"")}}
- else note="Mode invité : ce résultat n’est pas enregistré. Crée un compte pour inscrire ton record.";
- const R=records();$("tno-d").textContent=d+" m";$("tno-q").textContent=q;$("tno-z").textContent=zname(zoneOf(d));$("tno-note").textContent=note;
- $("tno-top").textContent=R.top?"Record du tunnel : "+R.top.name+" · "+R.top.d+" m ("+R.top.q+" question"+(R.top.q>1?"s":"")+")":"";
+function gameOver(){over=true;held.length=0;const d=maxD,q=qDone;const note=t=>$("tno-note").textContent=t;
+ const top=()=>{const R=records();$("tno-top").textContent=R.top?"Record du tunnel : "+R.top.name+" · "+R.top.d+" m ("+R.top.q+" question"+(R.top.q>1?"s":"")+")":""};
+ $("tno-d").textContent=d+" m";$("tno-q").textContent=q;$("tno-z").textContent=zname(zoneOf(d));top();
+ if(Auth.cur&&TR.on){TR.on=false;const p={rid:TR.rid,log:{slots:TR.slots},d,at:Date.now(),who:Auth.cur};note("Envoi de ta descente au serveur…");
+  tunSend(p).then(j=>{if(!j.counted){note(j.reason||"Cette descente n’est pas comptée.");return}
+   const pl=" Tu es "+(j.rank===1?"1er":j.rank+"e")+" au classement du tunnel.";
+   if(j.newBest){note((j.prev?"Nouveau record personnel ! (avant : "+j.prev.d+" m)":"Premier record enregistré !")+pl);confetti(60)}else note("Ton record : "+j.best.d+" m · "+j.best.q+" question"+(j.best.q>1?"s":"")+"."+pl);
+   OB.refresh(true,"tunnel").then(top)})
+  .catch(e=>{if(e.offline){storeSet("pkq-tpending",JSON.stringify(p));note("Le serveur ne répond pas pour l’instant : ta descente est gardée et sera envoyée toute seule dès que possible.")}else note(e.message)})}
+ else if(Auth.cur)note(TR.off?"Cette descente n’est pas comptée : le serveur des classements était indisponible au départ.":"Cette descente n’est pas comptée.");
+ else note("Mode invité : ce résultat n’est pas enregistré. Crée un compte pour inscrire ton record.");
  $("tn-over").hidden=false;sfx("ko");setTimeout(()=>$("tno-again").focus(),60)}
 function reset(){try{JNG=!!(window.World&&World.scene==="ile");ARN=!!(window.World&&World.scene==="arene")}catch(e){JNG=false;ARN=false}ZN=JNG?JZN:ARN?AZN:ZN0;yTop=null;texKey="";P={x:TX,y:0,dir:"up",mv:false,st:0,sx:TX,sy:0,tx:TX,ty:0,dist:0};lives=3;healI=0;qDone=0;maxD=0;open={};anim={};shut={};order=[];oi=0;banner={t:performance.now(),sub:"0 m",txt:ZN[0]};msg="";over=false;zoneSeen=0;dust=[];camY=-9999;held.length=0;$("tn-over").hidden=true;window.TUNQ=null;document.body.classList.remove("tunq")}
-function begin(){$("tn-intro").hidden=true;reset();show("tunnel");document.body.classList.add("tunon");on=true;resize();camY=P.y*T-(CH/S)*.62;last=0;paintHud();if(!raf)raf=requestAnimationFrame(loop);flash("Avance jusqu’au premier pupitre. Bonne chance !")}
-function stop(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;window.TUNQ=null;document.body.classList.remove("tunq","tunon");held.length=0}
+async function begin(){$("tn-intro").hidden=true;if(Auth.cur){const r=await tunGo();if(r===null){exit();return}}else{TR.on=false;TR.off=false}reset();show("tunnel");document.body.classList.add("tunon");on=true;resize();camY=P.y*T-(CH/S)*.62;last=0;paintHud();if(!raf)raf=requestAnimationFrame(loop);flash("Avance jusqu’au premier pupitre. Bonne chance !")}
+function stop(){on=false;TR.on=false;if(raf)cancelAnimationFrame(raf);raf=0;window.TUNQ=null;document.body.classList.remove("tunq","tunon");held.length=0}
 function exit(){stop();enterWorld();setTimeout(()=>{try{(World.atTunnel?World.atTunnel():World.tp(16,4,"down"))}catch(e){}},40)}
 function abort(){const was=on||document.body.classList.contains("tunon");stop();return was}
 
 /* ---------- Écran d’introduction ---------- */
 let introDone=null;
-function intro(cb){introDone=cb;const R=records(),r=$("tni-rec");
- r.textContent=(R.me?"Ton record : "+R.me.d+" m · "+R.me.q+" question"+(R.me.q>1?"s":""):Auth.cur?"Tu n’as pas encore de record.":"Mode invité : ton record ne sera pas enregistré.")+(R.top?" — Record du tunnel : "+R.top.name+", "+R.top.d+" m.":"");
+function introTxt(){const R=records(),r=$("tni-rec");
+ r.textContent=(R.me?"Ton record : "+R.me.d+" m · "+R.me.q+" question"+(R.me.q>1?"s":""):Auth.cur?"Tu n’as pas encore de record.":"Mode invité : ton record ne sera pas enregistré.")+(R.top?" — Record du tunnel : "+R.top.name+", "+R.top.d+" m.":"")}
+function intro(cb){introDone=cb;introTxt();OB.refresh(true,"tunnel").then(()=>{if(!$("tn-intro").hidden)introTxt()});
  $("tn-intro").hidden=false;setTimeout(()=>$("tni-go").focus(),50)}
 function closeIntro(){$("tn-intro").hidden=true;const cb=introDone;introDone=null;cb&&cb()}
 $("tni-back").onclick=closeIntro;
@@ -2917,7 +2939,7 @@ $("next").onclick=()=>{if(window.TUNQ)return Tunnel.result(TUNQ.ok,TUNQ.lost);i+
 /* Écran de connexion */
 let aMode="login";
 function setMode(m){aMode=m;const L=m==="login";$("t-login").classList.toggle("on",L);$("t-signup").classList.toggle("on",!L);$("t-login").setAttribute("aria-selected",L);$("t-signup").setAttribute("aria-selected",!L);$("w-pass2").hidden=L;$("w-terms").hidden=L;$("a-pass").autocomplete=L?"current-password":"new-password";$("a-submit").textContent=L?"Se connecter":"Créer mon compte";$("a-err").textContent=""}
-function openAuth(m){setMode(m);{let nt=$("a-note");if(!nt){nt=document.createElement("p");nt.id="a-note";nt.className="anote";$("f-auth").prepend(nt)}nt.hidden=!Auth.migr;nt.textContent="Nouveau : les comptes sont maintenant en ligne, avec un classement commun à tous les dresseurs ! Crée ton compte en ligne (tu peux reprendre le même pseudo) : ton personnage et tes records de ce navigateur sont gardés."}$("a-name").value=$("a-pass").value=$("a-pass2").value="";$("a-terms").checked=false;$("a-show").checked=false;showPw();show("auth");$("a-name").focus()}
+function openAuth(m){setMode(m);{let nt=$("a-note");if(!nt){nt=document.createElement("p");nt.id="a-note";nt.className="anote";$("f-auth").prepend(nt)}nt.hidden=!Auth.migr;nt.textContent="Nouveau : les comptes sont maintenant en ligne, avec un classement commun à tous les dresseurs ! Crée ton compte en ligne (tu peux reprendre le même pseudo) : ton personnage de ce navigateur est gardé."}$("a-name").value=$("a-pass").value=$("a-pass2").value="";$("a-terms").checked=false;$("a-show").checked=false;showPw();show("auth");$("a-name").focus()}
 function showPw(){const t=$("a-show").checked?"text":"password";$("a-pass").type=$("a-pass2").type=t}
 $("a-show").onchange=showPw;
 $("t-login").onclick=()=>setMode("login");$("t-signup").onclick=()=>setMode("signup");
