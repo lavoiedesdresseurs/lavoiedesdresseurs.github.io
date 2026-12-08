@@ -1016,7 +1016,6 @@ html.noanim .vsp.turn{animation:none}
 <label class="set"><span>Saison du parc</span><select id="s-season"><option value="auto">Selon la date</option><option value="printemps">Printemps</option><option value="automne">Automne</option><option value="hiver">Hiver</option></select></label>
 <label class="set"><span>Animations du décor</span><input type="checkbox" id="s-anim"></label>
 <label class="set"><span>Grand texte</span><input type="checkbox" id="s-big"></label>
-<div class="row"><button class="ghost" id="s-reset">Effacer mes scores</button><button class="ghost" id="s-treset">Effacer mon record du tunnel</button></div>
 <div class="row"><button class="ghost danger" id="s-del">Supprimer mon compte</button></div>
 <p class="links"><a href="#" data-legal="priv">Confidentialité</a> · <a href="#" data-legal="cgu">Conditions</a> · <a href="#" data-legal="ml">Mentions légales</a></p>
 <div class="row"><button class="primary wide" id="s-close">Fermer</button></div>
@@ -1643,7 +1642,7 @@ function applyS(){
 }
 const modal=$("modal");
 function setDecor(){try{const ile=document.body.classList.contains("ile"),ar=document.body.classList.contains("arene");modal.dataset.place=ar?"arene":ile?"ile":"hameau";modal.dataset.sea=(()=>{const s=(ST&&ST.season)||"auto";return s!=="auto"?s:autoSeason()})();if(isDark())modal.dataset.dark="";else delete modal.dataset.dark}catch(e){}}
-function openSet(){setDecor();paintAcct();{const b=$("s-treset");delete b.dataset.c;b.textContent="Effacer mon record du tunnel"}$("s-charrow").hidden=!(scr==="world"&&Auth.char());$("s-music").checked=ST.music;$("s-sfx").checked=ST.sfx;$("s-vol").value=ST.vol*100;$("s-theme").value=ST.theme;$("s-season").value=ST.season||"auto";$("s-anim").checked=ST.anim;$("s-big").checked=ST.big;modal.hidden=false;fitModal();$("s-close").focus({preventScroll:true})}
+function openSet(){setDecor();paintAcct();$("s-charrow").hidden=!(scr==="world"&&Auth.char());$("s-music").checked=ST.music;$("s-sfx").checked=ST.sfx;$("s-vol").value=ST.vol*100;$("s-theme").value=ST.theme;$("s-season").value=ST.season||"auto";$("s-anim").checked=ST.anim;$("s-big").checked=ST.big;modal.hidden=false;fitModal();$("s-close").focus({preventScroll:true})}
 /* La fenêtre des paramètres tient toujours dans l’écran sans défiler : on la réduit juste assez (pas en dessous de 75 %, sinon on garde le défilement). */
 function fitModal(){const m=modal.querySelector(".mbox");if(!m||modal.hidden)return;m.style.zoom="";m.style.maxHeight="none";m.style.overflow="visible";m.scrollTop=0;
  const z0=parseFloat(getComputedStyle(m).zoom)||1,hgt=m.getBoundingClientRect().height,room=innerHeight-24;
@@ -1654,9 +1653,6 @@ $("gear").onclick=openSet;$("s-close").onclick=closeSet;
 modal.addEventListener("click",e=>{if(e.target===modal)closeSet()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeSet()});
 [["s-music","music","checked"],["s-sfx","sfx","checked"],["s-anim","anim","checked"],["s-big","big","checked"],["s-theme","theme","value"],["s-season","season","value"],["s-vol","vol","value"]].forEach(([id,k,p])=>$(id).addEventListener("input",()=>{const v=$(id)[p];ST[k]=k==="vol"?v/100:v;saveST();applyS();if(k==="big")requestAnimationFrame(fitModal);if(k==="season"&&window.World&&World.running)World.banner()}));
-let rt;$("s-reset").onclick=()=>{const b=$("s-reset");if(b.dataset.c){delete b.dataset.c;clearTimeout(rt);b.disabled=true;Net.req("/api/reset",{},{tries:2}).then(()=>{Auth.setRec({});{const u=Auth.users(),me=u[Auth.cur];if(me){delete me.duels;Auth.save(u)}}OB.refresh(true,"duels");b.textContent="Scores effacés";OB.refresh(true)}).catch(e=>{b.textContent="Serveur injoignable, réessaie"}).finally(()=>b.disabled=false)}else{b.dataset.c=1;b.textContent="Confirmer ?";rt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mes scores"},3000)}};
-let rtt=0;$("s-treset").onclick=()=>{const b=$("s-treset");if(!Auth.cur){b.textContent="Aucun record en mode invité";clearTimeout(rtt);rtt=setTimeout(()=>{b.textContent="Effacer mon record du tunnel"},2500);return}
- if(b.dataset.c){delete b.dataset.c;clearTimeout(rtt);b.disabled=true;Net.req("/api/tunnel/reset",{},{tries:2}).then(()=>{const u=Auth.users(),me=u[Auth.cur];if(me){delete me.tun;Auth.save(u)}b.textContent="Record du tunnel effacé";OB.refresh(true,"tunnel")}).catch(()=>{b.textContent="Serveur injoignable, réessaie"}).finally(()=>b.disabled=false)}else{b.dataset.c=1;b.textContent="Confirmer ?";clearTimeout(rtt);rtt=setTimeout(()=>{delete b.dataset.c;b.textContent="Effacer mon record du tunnel"},3000)}};
 /* Records par catégorie */
 /* Comptes : pour l’instant enregistrés dans ce navigateur, à brancher plus tard sur un serveur */
 /* Mentions légales : il suffit de remplacer ces deux lignes par ton pseudo et ton adresse mail. */
@@ -1689,6 +1685,8 @@ cgu:{t:"Conditions d’utilisation",h:`<p class="upd">Dernière mise à jour : 8
 <p>Sont interdits : les pseudos insultants, haineux, à caractère sexuel ou qui imitent une autre personne, ainsi que la triche ou toute tentative de perturber le site. Ne mets pas d’informations personnelles dans ton pseudo.</p>
 <h3>Classements et triche</h3>
 <p>Les points sont calculés par le serveur à partir de tes réponses. Une partie jouée de façon impossible (trop vite, incomplète, modifiée) n’est pas comptée, et les parties suspectes peuvent être vérifiées. En cas de triche ou d’abus, un compte peut être renommé, voir ses points retirés, être suspendu pour un temps ou définitivement.</p>
+<h3>Saisons</h3>
+<p>Les classements fonctionnent par saisons : à la fin d’une saison, les points de tout le monde repartent à zéro et une nouvelle saison commence. Les meilleurs dresseurs de chaque saison sont gardés en mémoire.</p>
 <h3>Suppression</h3>
 <p>Tu peux supprimer ton compte quand tu veux depuis les paramètres. Nous pouvons supprimer un compte qui ne respecte pas ces règles.</p>
 <h3>Propriété</h3>
@@ -2037,7 +2035,7 @@ async function paintBoard(){const ol=$("sc-board");if(!ol)return;const kind=rkKi
  async function more(){let j;try{j=await Net.req("/api/board/"+kind+"?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");rkMe("Classement indisponible pour l’instant.");return}
   if(rkKind!==kind||scr!=="scores")return;
   if(off===0){ol.innerHTML="";OB[kind]=Object.assign({},j,{list:j.list.slice(0,50)});OB.at[kind]=Date.now();
-   sub.textContent=j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+(kind==="tunnel"?" selon leur plus grande distance dans le tunnel.":kind==="duels"?" selon leurs victoires contre les bots.":" selon leurs Points de Parc."):RK[kind].sub;
+   sub.textContent=(j.season&&j.season.name?j.season.name+" · ":"")+(j.total?j.total+" dresseur"+(j.total>1?"s":"")+" classé"+(j.total>1?"s":"")+(kind==="tunnel"?" selon leur plus grande distance dans le tunnel.":kind==="duels"?" selon leurs victoires contre les bots.":" selon leurs Points de Parc."):RK[kind].sub);
    if(!j.list.length)msg(kind==="duels"?"Personne n’a encore gagné de duel contre les bots. Bats un bot avec un compte pour ouvrir le classement !":kind==="tunnel"?"Personne n’a encore de record dans le tunnel. Lance-toi avec un compte pour ouvrir le classement !":"Personne n’a encore gagné de Points de Parc. Joue une partie avec un compte pour ouvrir le classement !");
    const m=j.me&&j.me.rank?j.me:null;rkMe(m?Object.assign({rank:m.rank,name:m.pseudo},fmtRow(m)):null)}
   const old=ol.querySelector(".lbmore");if(old)old.remove();
@@ -2986,7 +2984,7 @@ $("f-auth").onsubmit=async e=>{e.preventDefault();const n=$("a-name").value.trim
 $("a-guest").onclick=()=>{Auth.guest=true;refreshWho();showMenu()};
 $("b-auth").onclick=goHome;
 function refreshWho(){$("who").textContent=Auth.cur?"Connecté : "+Auth.name():Auth.guest?"Mode invité":""}
-function paintAcct(){const n=Auth.name();$("acct-name").textContent=n||(Auth.guest?"Invité":"Non connecté");$("acct-btn").textContent=n?"Se déconnecter":"Se connecter";$("s-reset").hidden=$("s-del").hidden=!n;$("s-del").textContent="Supprimer mon compte";delete $("s-del").dataset.c}
+function paintAcct(){const n=Auth.name();$("acct-name").textContent=n||(Auth.guest?"Invité":"Non connecté");$("acct-btn").textContent=n?"Se déconnecter":"Se connecter";$("s-del").hidden=!n;$("s-del").textContent="Supprimer mon compte";delete $("s-del").dataset.c}
 let dt;$("s-del").onclick=()=>{const b=$("s-del");if(b.dataset.c){clearTimeout(dt);b.disabled=true;Auth.remove().then(()=>{b.disabled=false;refreshWho();closeSet();goHome();$("who").textContent="Ton compte a bien été supprimé."}).catch(e=>{b.disabled=false;delete b.dataset.c;b.textContent=e.message.length<60?e.message:"Serveur injoignable, réessaie plus tard."})}else{b.dataset.c=1;b.textContent="Sûr ? Tout sera effacé";dt=setTimeout(()=>{delete b.dataset.c;b.textContent="Supprimer mon compte"},4000)}};
 /* Pages légales */
 function openLegal(k){const d=LEGAL[k];$("legal-t").textContent=d.t;$("legal-body").innerHTML=d.h;document.querySelectorAll("#s-legal .tab").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(!modal.hidden)modal.hidden=true;show("legal")}
