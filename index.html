@@ -726,6 +726,13 @@ html.noanim .vsp.turn{animation:none}
 .rkme.solo{grid-template-columns:1fr;text-align:center;cursor:default}.rkme button{margin-top:8px}#annbar{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8000;max-width:min(560px,92vw);display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#ffd23f;color:#2a1a00;font-weight:800;font-size:.95rem;box-shadow:0 6px 24px rgba(0,0,0,.35)}#annbar[hidden]{display:none}
 #annbar button{flex:none;border:0;background:rgba(0,0,0,.12);color:inherit;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer}
 .lbmore{display:block;margin:12px auto 0}.dvst{margin:6px 0 0;font-weight:800;font-size:.92rem}.lbme{font-weight:800}
+html.i18n-wait body{visibility:hidden}
+#langpick{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:16px;background:rgba(8,10,24,.78);backdrop-filter:blur(4px)}
+#langpick .lpcard{width:min(560px,100%);background:var(--card,#181c33);color:var(--ink,#fff);border-radius:20px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:center}
+#langpick h2{margin:0 0 16px;font-size:1.5rem}#langpick h2 small{display:block;margin-top:6px;font-size:.82rem;font-weight:700;opacity:.75}
+#langpick .lpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#langpick .lpb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:1.08rem;cursor:pointer}
+#langpick .lpb:hover,#langpick .lpb:focus{border-color:#ffd23f;background:rgba(255,210,63,.12);outline:none}#langpick .lpb span{font-weight:900;opacity:.6;font-size:.85rem}
 </style>
 </head>
 <body data-s="home">
@@ -828,7 +835,7 @@ html.noanim .vsp.turn{animation:none}
   <div class="bar"><i id="t-fill"></i></div>
   <div class="meta"><span id="t-num"></span><span id="t-pts"></span></div>
   <div class="vsbar" id="tv-bar" hidden>
-    <div class="vsp me"><b id="tv-me"></b><span class="vst" id="tv-mest"></span><strong id="tv-mepts">0</strong></div>
+    <div class="vsp me"><b id="tv-me" translate="no"></b><span class="vst" id="tv-mest"></span><strong id="tv-mepts">0</strong></div>
     <div class="vsmid"><span id="tv-round"></span><div class="vtime"><i id="tv-tfill"></i></div><span id="tv-tleft"></span></div>
     <div class="vsp op"><b id="tv-op"></b><span class="vst" id="tv-opst"></span><strong id="tv-oppts">0</strong></div>
   </div>
@@ -852,7 +859,7 @@ html.noanim .vsp.turn{animation:none}
   <div class="gwrap"><h1 class="gtitle" id="x-title"></h1><div><span class="dbadge" id="x-diff"></span></div></div>
   <div class="xtop"><div class="xtimer" id="x-time" role="timer" aria-live="off">3:00</div><div class="xscore"><b id="x-score">0</b><small>Pokémon trouvés</small></div></div>
   <div class="vsbar" id="xv-bar" hidden>
-    <div class="vsp me"><b id="xv-me"></b><span class="vclock" id="xv-meclk">2:00</span><span class="vst"><span id="xv-mest"></span> · <span id="xv-mepts">0</span> trouvé(s)</span></div>
+    <div class="vsp me"><b id="xv-me" translate="no"></b><span class="vclock" id="xv-meclk">2:00</span><span class="vst"><span id="xv-mest"></span> · <span id="xv-mepts">0</span> trouvé(s)</span></div>
     <div class="vsmid"><span class="vsx">VS</span><span id="xv-turn"></span></div>
     <div class="vsp op"><b id="xv-op"></b><span class="vclock" id="xv-opclk">2:00</span><span class="vst"><span id="xv-opst"></span> · <span id="xv-oppts">0</span> trouvé(s)</span></div>
   </div>
@@ -888,7 +895,7 @@ html.noanim .vsp.turn{animation:none}
   <button class="whome px" id="w-home" type="button">Accueil</button>
   <div class="wloc px" id="w-loc" aria-hidden="true">Hameau des Cerisiers</div>
   <div class="whelp px" id="w-help">Z Q S D ou flèches : se déplacer · E, Espace ou Entrée : parler · Maj : courir</div>
-  <div class="wdlg px" id="w-dlg" hidden aria-live="polite"><span class="wnm" id="w-dnm"></span><p id="w-dtx"></p><i class="warr">▼</i></div>
+  <div class="wdlg px" id="w-dlg" hidden aria-live="polite" translate="no"><span class="wnm" id="w-dnm"></span><p id="w-dtx"></p><i class="warr">▼</i></div>
   <div class="wcho px" id="w-cho" hidden><button type="button">Oui</button><button type="button">Non</button></div>
   <div class="wpanel px" id="w-panel" hidden role="dialog" aria-labelledby="wp-title"><h2 id="wp-title"></h2><p id="wp-desc"></p><p class="wpi" id="wp-info"></p><p class="pick">Choisis ta difficulté</p><div class="diffs" id="wp-diffs"></div><p class="wpwarn">⚠️ Pendant une partie, ne quitte pas la page : changer d’onglet ou d’application annule la partie.</p><button class="ghost" id="wp-back" type="button">Retour</button></div>
   <div class="wpad" id="w-pad" aria-label="Joystick : glisse le pouce pour te déplacer"><div class="wjoy" id="w-joy"><i id="w-knob"></i></div></div>
@@ -935,7 +942,7 @@ html.noanim .vsp.turn{animation:none}
   <div class="bar"><i id="m-fill"></i></div>
   <div class="meta"><span id="m-num"></span><span class="mstreak" id="m-streak" hidden></span><span id="m-pts"></span></div>
   <div class="vsbar" id="mv-bar" hidden>
-    <div class="vsp me"><b id="mv-me"></b><span class="vst" id="mv-mest"></span><strong id="mv-mepts">0</strong></div>
+    <div class="vsp me"><b id="mv-me" translate="no"></b><span class="vst" id="mv-mest"></span><strong id="mv-mepts">0</strong></div>
     <div class="vsmid"><span id="mv-round"></span><span class="vsx">VS</span></div>
     <div class="vsp op"><b id="mv-op"></b><span class="vst" id="mv-opst"></span><strong id="mv-oppts">0</strong></div>
   </div>
@@ -961,7 +968,7 @@ html.noanim .vsp.turn{animation:none}
   <button class="ghost back" id="b-vplay">← Quitter le duel</button>
   <div class="gwrap"><h1 class="gtitle" id="v-title">Devine le Pokémon</h1><div><span class="dbadge" id="v-diff"></span></div></div>
   <div class="vsbar">
-    <div class="vsp me"><b id="v-me"></b><span class="vst" id="v-mest"></span><strong id="v-mepts">0</strong></div>
+    <div class="vsp me"><b id="v-me" translate="no"></b><span class="vst" id="v-mest"></span><strong id="v-mepts">0</strong></div>
     <div class="vsmid"><span id="v-round"></span><div class="vtime"><i id="v-tfill"></i></div><span id="v-tleft"></span></div>
     <div class="vsp op"><b id="v-op"></b><span class="vst" id="v-opst"></span><strong id="v-oppts">0</strong></div>
   </div>
@@ -984,7 +991,7 @@ html.noanim .vsp.turn{animation:none}
     <div class="gwrap"><h1 class="gtitle small" id="ve-cat">Devine le Pokémon</h1><div><span class="dbadge" id="ve-diff"></span></div></div>
     <h2 class="vres" id="ve-res"></h2>
     <div class="vcols">
-      <div class="vcol me"><b id="ve-me"></b><span class="vpts" id="ve-mepts"></span><i id="ve-mebar"></i></div>
+      <div class="vcol me"><b id="ve-me" translate="no"></b><span class="vpts" id="ve-mepts"></span><i id="ve-mebar"></i></div>
       <div class="vcol op"><b id="ve-op"></b><span class="vpts" id="ve-oppts"></span><i id="ve-opbar"></i></div>
     </div>
     <p class="endnote" id="ve-note"></p>
@@ -1012,6 +1019,7 @@ html.noanim .vsp.turn{animation:none}
 <label class="set"><span>Musique</span><input type="checkbox" id="s-music"></label>
 <label class="set"><span>Effets sonores</span><input type="checkbox" id="s-sfx"></label>
 <label class="set"><span>Volume</span><input type="range" id="s-vol" min="0" max="100"></label>
+<label class="set"><span>Langue</span><select id="s-lang" translate="no"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="zh">中文</option></select></label>
 <label class="set"><span>Thème</span><select id="s-theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
 <label class="set"><span>Saison du parc</span><select id="s-season"><option value="auto">Selon la date</option><option value="printemps">Printemps</option><option value="automne">Automne</option><option value="hiver">Hiver</option></select></label>
 <label class="set"><span>Animations du décor</span><input type="checkbox" id="s-anim"></label>
@@ -1027,6 +1035,73 @@ html.noanim .vsp.turn{animation:none}
 <!-- Pokémon animés du hameau : fiche créée par le robot GitHub (images/promenade/data.js). -->
 <script src="images/promenade/data.js"></script>
 <script>
+/* ===================== Langues : français, anglais, espagnol, italien, japonais, chinois =====================
+   Le jeu est écrit en français. Pour une autre langue, on charge data/i18n/<langue>.js (window.I18N_PACK) :
+   - ui : phrases françaises → traduction (textes fixes, et modèles avec {0}, {1}… pour les phrases qui contiennent des nombres ou des noms)
+   - names : noms officiels (Pokémon, formes, types, talents, attaques, catégories, descriptions d’attaques)
+   - answers : nom officiel → Pokémon, pour accepter les réponses tapées dans la langue choisie
+   Tout ce qui s’affiche (texte de la page, bulles de dialogue, panneaux dessinés) passe par tx(), qui cherche la phrase entière,
+   puis un modèle, puis remplace les morceaux connus. Les pseudos des joueurs sont marqués translate="no" et ne sont jamais traduits. */
+const LANGS={fr:"Français",en:"English",es:"Español",it:"Italiano",ja:"日本語",zh:"中文"};
+let LANG=null;try{LANG=localStorage.getItem("pkq-lang")}catch(e){}if(!LANGS[LANG])LANG=null;
+const UL=LANG||"fr";document.documentElement.lang=UL==="zh"?"zh-Hans":UL;
+const NLOC={fr:"fr-FR",en:"en-US",es:"es-ES",it:"it-IT",ja:"ja-JP",zh:"zh-CN"}[UL];
+const I18={ui:{},names:{},answers:{},ready:UL==="fr",pats:[],re:null,cache:new Map(),done:new Set()};
+function I18esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function I18init(){const P=window.I18N_PACK||{};I18.ui=P.ui||{};I18.names=P.names||{};I18.answers=P.answers||{};
+ // modèles : « Tu es {0}e au classement » → expression régulière
+ Object.entries(I18.ui).forEach(([k,v])=>{if(/\{\d\}/.test(k)){const src="^"+I18esc(k).replace(/\\\{(\d)\\\}/g,"(.+?)")+"$";try{I18.pats.push([new RegExp(src,"s"),v,k.length])}catch(e){}}});
+ I18.pats.sort((a,b)=>b[2]-a[2]);
+ // morceaux de phrases (≥ 4 caractères) et noms officiels, remplacés en une seule passe, les plus longs d’abord
+ const fr=Object.keys(I18.ui).filter(k=>!/\{\d\}/.test(k)&&k.length>=4&&/\p{L}/u.test(k)),nm=Object.keys(I18.names).filter(k=>k.length>=2&&k[0]!=="#");
+ const all=fr.map(k=>[k,0]).concat(nm.map(k=>[k,1])).sort((a,b)=>b[0].length-a[0].length);
+ // un morceau ne se remplace que s’il forme des mots entiers (« grand » ne touche pas « grande »)
+ const B=k=>(/^[\p{L}\p{N}]/u.test(k)?"(?<![\\p{L}\\p{N}])":"")+I18esc(k)+(/[\p{L}\p{N}]$/u.test(k)?"(?![\\p{L}\\p{N}])":"");
+ try{I18.re=new RegExp(all.map(([k])=>B(k)).join("|"),"gu")}catch(e){I18.re=null}
+ // les phrases déjà traduites ne repassent jamais par la traduction
+ Object.values(I18.ui).forEach(v=>{if(!/\{\d\}/.test(v))I18.done.add(v.trim())});Object.values(I18.names).forEach(v=>I18.done.add(String(v).trim()))
+ // réponses acceptées dans la langue choisie (noms officiels normalisés)
+ try{const by=(L,i)=>{const m=new Map();L.forEach(x=>{if(x[1]==="?")return;const k=String(x[1]);(m.get(k)||m.set(k,[]).get(k)).push(x[0])});return m};
+  if(P.xans){XL.ans=[new Map(P.xans)];XL.by=by(P.xans)}if(P.xmov){XL.mov=[new Map(P.xmov)];XL.movBy=by(P.xmov)}
+  if(P.xtyp){XL.typ=new Map(P.xtyp);XL.typS=P.xtyp.slice().sort((a,b)=>b[0].length-a[0].length)}}catch(e){console.warn("réponses",e)}
+ I18.ready=true}
+function tx(s){if(UL==="fr"||!I18.ready||!s||typeof s!=="string")return s;let r=I18.cache.get(s);if(r!==undefined)return r;r=s;
+ const t=s.trim();if(!t||!/\p{L}/u.test(t)||I18.done.has(t)){I18.cache.set(s,s);return s}
+ let v=I18.ui[t];if(v===undefined)v=I18.names[t];
+ if(v===undefined){for(const [re,tpl] of I18.pats){const m=t.match(re);if(m){v=tpl.replace(/\{(\d)\}/g,(_,i)=>tx(m[+i+1]||""));break}}}
+ if(v===undefined&&I18.re)v=t.replace(I18.re,x=>I18.ui[x]!==undefined?I18.ui[x]:I18.names[x]!==undefined?I18.names[x]:x);
+ if(v!==undefined)r=t===s?v:s.replace(t,v);if(I18.cache.size>6000)I18.cache.clear();I18.cache.set(s,r);if(r!==s)I18.done.add(r.trim());return r}
+/* phrase modèle : Tf("Il est de type {0}.", "Feu") → « It is a Fire-type. » ; les valeurs sont traduites aussi */
+function Tf(fr,...a){const tpl=UL!=="fr"&&I18.ready&&I18.ui[fr]!==undefined?I18.ui[fr]:fr;const o=tpl.replace(/\{(\d)\}/g,(_,i)=>{const x=a[+i];return x==null?"":UL==="fr"?String(x):tx(String(x))});if(UL!=="fr")I18.done.add(o.trim());return o}
+const T=s=>tx(s);
+/* noms d’attaque et descriptions : clés à part (« Vol » est un type et une attaque) */
+const TNm=n=>UL==="fr"||!I18.ready?n:(I18.names["#m:"+n]||n);
+const TNd=m=>UL==="fr"||!I18.ready?m[6]:(I18.names["#d:"+m[0]]||tx(m[6]));
+/* équipes des dresseurs : noms, rôles, lieux et jeux officiels de chaque langue (table à part, jamais découpée en morceaux) */
+function TT(s){if(UL==="fr"||!s)return s;const t=(window.I18N_PACK||{}).teams;return (t&&t[s])||s}
+/* phrase modèle dont les valeurs sont déjà traduites */
+function Tr(fr,...a){const t=UL!=="fr"&&I18.ready&&I18.ui[fr]!==undefined?I18.ui[fr]:fr;const o=t.replace(/\{(\d)\}/g,(_,i)=>a[+i]==null?"":String(a[+i]));if(UL!=="fr")I18.done.add(o.trim());return o}
+/* traduction automatique de la page */
+const I18AT=["placeholder","title","aria-label","alt"];
+function I18skip(n){const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest("script,style,textarea,[translate=no],.notr")}
+function I18node(n){if(n.nodeType===3){if(I18skip(n))return;const d=n.data;if(n.__t===d)return;const r=tx(d);n.__t=r;if(r!==d)n.data=r;return}
+ if(n.nodeType!==1||I18skip(n))return;I18AT.forEach(a=>{const v=n.getAttribute(a);if(v&&n["__a"+a]!==v){const r=tx(v);n["__a"+a]=r;if(r!==v)n.setAttribute(a,r)}});
+ if(n.tagName==="INPUT"&&(n.type==="button"||n.type==="submit")&&n.value){const r=tx(n.value);if(r!==n.value)n.value=r}
+ for(let c=n.firstChild;c;c=c.nextSibling)I18node(c)}
+function I18start(){if(UL==="fr")return;I18init();document.title=tx(document.title);I18node(document.body);
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")I18node(m.target);else if(m.type==="attributes")I18node(m.target);else m.addedNodes.forEach(I18node)}})
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18AT});
+ document.documentElement.classList.remove("i18n-wait")}
+if(UL!=="fr"){document.documentElement.classList.add("i18n-wait");const s=document.createElement("script");s.src="data/i18n/"+UL+".js";
+ s.onload=()=>{const go=()=>{try{I18start()}catch(e){console.warn("langue",e);document.documentElement.classList.remove("i18n-wait")}};document.body?go():addEventListener("DOMContentLoaded",go)};
+ s.onerror=()=>document.documentElement.classList.remove("i18n-wait");document.head.appendChild(s);setTimeout(()=>document.documentElement.classList.remove("i18n-wait"),5000)}
+/* choix de la langue : au premier lancement, puis dans les paramètres */
+function setLang(l){if(!LANGS[l])return;try{localStorage.setItem("pkq-lang",l)}catch(e){}if(l!==UL)location.reload();else{const o=document.getElementById("langpick");if(o)o.remove()}}
+function langPicker(){const o=document.createElement("div");o.id="langpick";o.setAttribute("translate","no");o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+ o.innerHTML="<div class=\"lpcard\"><h2>Choisis ta langue<small>Choose your language · Elige tu idioma · Scegli la lingua · 言語を選んでね · 选择语言</small></h2><div class=\"lpgrid\"></div></div>";
+ const g=o.querySelector(".lpgrid");Object.entries(LANGS).forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="lpb";b.dataset.l=k;b.innerHTML="<b></b><span></span>";b.children[0].textContent=v;b.children[1].textContent={fr:"FR",en:"EN",es:"ES",it:"IT",ja:"JA",zh:"ZH"}[k];b.onclick=()=>setLang(k);g.appendChild(b)});
+ document.body.appendChild(o);setTimeout(()=>{const b=o.querySelector(".lpb");b&&b.focus()},60)}
+
 const CATS=[
 {id:"devine",name:"Devine le Pokémon",short:"Trouve le Pokémon grâce aux indices.",desc:"Trouve le Pokémon grâce aux indices et écris son nom, en français ou en anglais. Les 1025 Pokémon de toutes les générations et 57 formes régionales (Alola, Galar, Hisui, Paldea).",info:"20 manches · note sur 20 · 1 point au 1er indice, 0,75 au 2e, 0,5 au 3e",c:"#d8352a",n:20},
 {id:"equipe",kind:"team",name:"Recompose l’équipe",short:"Retrouve l’équipe d’un dresseur célèbre, des jeux ou de l’anime.",desc:"Un dresseur célèbre, un moment précis de son aventure : coche tous les Pokémon de son équipe à ce moment-là. Plus de 370 équipes, de Pokémon Rouge et Bleu à Légendes Pokémon : Z-A, et de l’anime, dont tous les grands combats de Sacha.",info:"10 manches · 1 point par équipe parfaite, chaque bon Pokémon rapporte 1/n (n = taille de l’équipe), les erreurs ne retirent rien · note finale convertie sur 20",c:"#2f6fd6",n:20,rounds:10,dd:{f:"Toutes les équipes, jeux et anime. Le nombre de Pokémon est indiqué, 8 choix seulement.",m:"Toutes les équipes, jeux et anime. Une fourchette pour le nombre de Pokémon, 12 choix avec des pièges.",d:"Toutes les équipes, jeux et anime. Aucune indication, 15 choix et des pièges redoutables."}},
@@ -1125,8 +1200,8 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":4,"name":"Giovanni","role":"Boss de la Team Rocket","moment":"lors de son retour, après un voyage dans le temps avec Celebi","team":[34,115,430,31],"game":"Pokémon HeartGold et SoulSilver"},
 {"src":"jeu","gen":3,"name":"Roxanne","role":"Championne d’arène","moment":"à l’arène de Mérouville, le premier badge de Hoenn","team":[74,299],"game":"Pokémon Rubis et Saphir · Rubis Oméga et Saphir Alpha"},
 {"src":"jeu","gen":3,"name":"Roxanne","role":"Championne d’arène","moment":"à l’arène de Mérouville, le premier badge de Hoenn","team":[74,74,299],"game":"Pokémon Émeraude"},
-{"src":"jeu","gen":3,"name":"Bastien","role":"Champion d’arène","moment":"à l’arène de Village Myokara","team":[66,296],"game":"Pokémon Rubis et Saphir · Rubis Oméga et Saphir Alpha"},
-{"src":"jeu","gen":3,"name":"Bastien","role":"Champion d’arène","moment":"à l’arène de Village Myokara","team":[66,307,296],"game":"Pokémon Émeraude"},
+{"src":"jeu","gen":3,"name":"Bastien","role":"Champion d’arène","moment":"à l’arène du Village Myokara","team":[66,296],"game":"Pokémon Rubis et Saphir · Rubis Oméga et Saphir Alpha"},
+{"src":"jeu","gen":3,"name":"Bastien","role":"Champion d’arène","moment":"à l’arène du Village Myokara","team":[66,307,296],"game":"Pokémon Émeraude"},
 {"src":"jeu","gen":3,"name":"Voltère","role":"Champion d’arène","moment":"à l’arène de Lavandia","team":[81,100,82],"game":"Pokémon Rubis et Saphir · Rubis Oméga et Saphir Alpha"},
 {"src":"jeu","gen":3,"name":"Voltère","role":"Champion d’arène","moment":"à l’arène de Lavandia","team":[100,309,82,310],"game":"Pokémon Émeraude"},
 {"src":"jeu","gen":3,"name":"Adriane","role":"Championne d’arène","moment":"à l’arène de Vermilava","team":[218,218,324],"game":"Pokémon Rubis et Saphir"},
@@ -1149,7 +1224,7 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":3,"name":"Timmy","role":"Rival","moment":"à la sortie de la Route Victoire","team":[334,301,315,82,282],"game":"Pokémon Rubis et Saphir · Émeraude"},
 {"src":"jeu","gen":3,"name":"Juan","role":"Champion d’arène","moment":"à l’arène d’Atalanopolis, le dernier badge","team":[370,340,364,342,230],"game":"Pokémon Émeraude"},
 {"src":"jeu","gen":3,"name":"Marc","role":"Maître de la Ligue","moment":"à la Ligue Pokémon, en tant que Maître","team":[321,73,272,340,130,350],"game":"Pokémon Émeraude"},
-{"src":"jeu","gen":3,"name":"Pierre Rochard","role":"Ancien Maître","moment":"au fond des Chutes Météore, après la Ligue","team":[227,344,306,346,348,376],"game":"Pokémon Émeraude"},
+{"src":"jeu","gen":3,"name":"Pierre Rochard","role":"Ancien Maître","moment":"au fond du Site Météore, après la Ligue","team":[227,344,306,346,348,376],"game":"Pokémon Émeraude"},
 {"src":"jeu","gen":3,"name":"Max","role":"Chef de la Team Magma","moment":"au sommet du Mont Chimnée","team":[262,41,323],"game":"Pokémon Émeraude"},
 {"src":"jeu","gen":3,"name":"Flora","role":"Rivale","moment":"sur la Route 103, pour le tout premier combat","var":[{"who":"qui a choisi Arcko","team":[252]},
 {"who":"qui a choisi Poussifeu","team":[255]},
@@ -1197,7 +1272,7 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":4,"name":"Lucio","role":"Conseil 4","moment":"à la Ligue Pokémon de Sinnoh, dernier du Conseil 4","team":[122,196,437,65,475],"game":"Pokémon Platine"},
 {"src":"jeu","gen":4,"name":"Cynthia","role":"Maîtresse de la Ligue","moment":"à la Ligue Pokémon de Sinnoh, en tant que Maîtresse","team":[442,407,423,448,350,445],"game":"Pokémon Diamant et Perle · Diamant Étincelant et Perle Scintillante"},
 {"src":"jeu","gen":4,"name":"Cynthia","role":"Maîtresse de la Ligue","moment":"à la Ligue Pokémon de Sinnoh, en tant que Maîtresse","team":[442,407,468,448,350,445],"game":"Pokémon Platine"},
-{"src":"jeu","gen":4,"name":"Hélio","role":"Chef de la Team Galaxie","moment":"au Lancier, au sommet du Mont Couronné","team":[430,169,130,461],"game":"Pokémon Diamant et Perle"},
+{"src":"jeu","gen":4,"name":"Hélio","role":"Chef de la Team Galaxie","moment":"aux Colonnes Lances, au sommet du Mont Couronné","team":[430,169,130,461],"game":"Pokémon Diamant et Perle"},
 {"src":"jeu","gen":4,"name":"Hélio","role":"Chef de la Team Galaxie","moment":"dans le QG de la Team Galaxie, à Voilaroc","team":[215,169,430],"game":"Pokémon Platine"},
 {"src":"jeu","gen":4,"name":"Hélio","role":"Chef de la Team Galaxie","moment":"dans le Monde Distorsion","team":[229,430,169,130,461],"game":"Pokémon Platine"},
 {"src":"jeu","gen":4,"name":"Louka","role":"Rival","moment":"sur la Route 203, en route vers Charbourg","var":[{"who":"qui a choisi Tiplouf","team":[396,393]},
@@ -1215,7 +1290,7 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":5,"name":"Rachid, Armando ou Noa","role":"Champions d’arène","moment":"à l’arène d’Ogoesse, le premier badge d’Unys","var":[{"who":"ici Rachid, si tu as choisi Moustillon","team":[506,511]},
 {"who":"ici Armando, si tu as choisi Vipélierre","team":[506,513]},
 {"who":"ici Noa, si tu as choisi Gruikui","team":[506,515]}],"game":"Pokémon Noir et Blanc"},
-{"src":"jeu","gen":5,"name":"Aloé","role":"Championne d’arène","moment":"à l’arène d’Arabelle","team":[507,505],"game":"Pokémon Noir et Blanc"},
+{"src":"jeu","gen":5,"name":"Aloé","role":"Championne d’arène","moment":"à l’arène de Maillard","team":[507,505],"game":"Pokémon Noir et Blanc"},
 {"src":"jeu","gen":5,"name":"Artie","role":"Champion d’arène","moment":"à l’arène de Volucité","team":[544,557,542],"game":"Pokémon Noir et Blanc"},
 {"src":"jeu","gen":5,"name":"Inezia","role":"Championne d’arène","moment":"à l’arène de Méanville","team":[587,587,523],"game":"Pokémon Noir et Blanc"},
 {"src":"jeu","gen":5,"name":"Bardane","role":"Champion d’arène","moment":"à l’arène de Port Yoneuve","team":[552,536,530],"game":"Pokémon Noir et Blanc"},
@@ -1232,11 +1307,11 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":5,"name":"Kunz","role":"Conseil 4","moment":"à la Ligue Pokémon d’Unys, lors du premier affrontement","team":[538,539,534,620],"game":"Pokémon Noir et Blanc · Noir 2 et Blanc 2"},
 {"src":"jeu","gen":5,"name":"Kunz","role":"Conseil 4","moment":"à la Ligue Pokémon d’Unys, lors de la revanche après l’aventure","team":[286,538,539,454,620,534],"game":"Pokémon Noir et Blanc"},
 {"src":"jeu","gen":5,"name":"Goyah","role":"Maître de la Ligue","moment":"à la Ligue Pokémon d’Unys, en tant que Maître, après l’aventure","team":[617,626,621,584,589,637],"game":"Pokémon Noir et Blanc"},
-{"src":"jeu","gen":5,"name":"N","role":"Roi de la Team Plasma","moment":"dans son château, lors de l’affrontement final","team":[644,565,584,567,571,601],"game":"Pokémon Noir"},
-{"src":"jeu","gen":5,"name":"N","role":"Roi de la Team Plasma","moment":"dans son château, lors de l’affrontement final","team":[643,565,584,567,571,601],"game":"Pokémon Blanc"},
-{"src":"jeu","gen":5,"name":"Ghetis","role":"Sage de la Team Plasma","moment":"dans le château de N, juste après N","team":[563,626,537,625,604,635],"game":"Pokémon Noir et Blanc"},
+{"src":"jeu","gen":5,"name":"N","role":"Roi de la Team Plasma","moment":"dans son palais, lors de l’affrontement final","team":[644,565,584,567,571,601],"game":"Pokémon Noir"},
+{"src":"jeu","gen":5,"name":"N","role":"Roi de la Team Plasma","moment":"dans son palais, lors de l’affrontement final","team":[643,565,584,567,571,601],"game":"Pokémon Blanc"},
+{"src":"jeu","gen":5,"name":"Ghetis","role":"Sage de la Team Plasma","moment":"dans le Palais de N, juste après N","team":[563,626,537,625,604,635],"game":"Pokémon Noir et Blanc"},
 {"src":"jeu","gen":5,"name":"Tcheren","role":"Champion d’arène","moment":"à l’arène de Pavonnay, le premier badge","team":[504,506],"game":"Pokémon Noir 2 et Blanc 2"},
-{"src":"jeu","gen":5,"name":"Strykna","role":"Championne d’arène","moment":"à l’arène de Ondes-sur-Mer","team":[109,544],"game":"Pokémon Noir 2 et Blanc 2"},
+{"src":"jeu","gen":5,"name":"Strykna","role":"Championne d’arène","moment":"à l’arène d’Ondes-sur-Mer","team":[109,544],"game":"Pokémon Noir 2 et Blanc 2"},
 {"src":"jeu","gen":5,"name":"Artie","role":"Champion d’arène","moment":"à l’arène de Volucité","team":[541,557,542],"game":"Pokémon Noir 2 et Blanc 2"},
 {"src":"jeu","gen":5,"name":"Inezia","role":"Championne d’arène","moment":"à l’arène de Méanville","team":[587,180,523],"game":"Pokémon Noir 2 et Blanc 2"},
 {"src":"jeu","gen":5,"name":"Bardane","role":"Champion d’arène","moment":"à l’arène de Port Yoneuve","team":[552,28,530],"game":"Pokémon Noir 2 et Blanc 2"},
@@ -1245,16 +1320,16 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":5,"name":"Amana","role":"Champion d’arène","moment":"à l’arène de Papeloa, le dernier badge","team":[565,321,593],"game":"Pokémon Noir 2 et Blanc 2"},
 {"src":"jeu","gen":5,"name":"Anis","role":"Conseil 4","moment":"à la Ligue Pokémon d’Unys, lors du premier affrontement","team":[563,426,623,609],"game":"Pokémon Noir 2 et Blanc 2"},
 {"src":"jeu","gen":5,"name":"Iris","role":"Maîtresse de la Ligue","moment":"à la Ligue Pokémon d’Unys, en tant que Maîtresse","team":[635,621,306,567,131,612],"game":"Pokémon Noir 2 et Blanc 2"},
-{"src":"jeu","gen":5,"name":"Nikolaï","role":"Chef de la Team Plasma","moment":"à bord du Frégate Plasma, lors du dernier combat","team":[82,462,375,606,601],"game":"Pokémon Noir 2 et Blanc 2"},
-{"src":"jeu","gen":5,"name":"Ghetis","role":"Chef de la Team Plasma","moment":"dans la Grotte Glaciaire, lors de l’affrontement final","team":[563,604,452,454,537,635],"game":"Pokémon Noir 2 et Blanc 2"},
+{"src":"jeu","gen":5,"name":"Nikolaï","role":"Chef de la Team Plasma","moment":"à bord de la Frégate Plasma, lors du dernier combat","team":[82,462,375,606,601],"game":"Pokémon Noir 2 et Blanc 2"},
+{"src":"jeu","gen":5,"name":"Ghetis","role":"Chef de la Team Plasma","moment":"dans la Grotte Cyclopéenne, lors de l’affrontement final","team":[563,604,452,454,537,635],"game":"Pokémon Noir 2 et Blanc 2"},
 {"src":"jeu","gen":6,"name":"Violette","role":"Championne d’arène","moment":"à l’arène de Neuvartault, le premier badge de Kalos","team":[283,666],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Lino","role":"Champion d’arène","moment":"à l’arène de Relifac-le-Haut","team":[698,696],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Cornélia","role":"Championne d’arène","moment":"à l’arène de Yantreizh","team":[619,67,701],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Amaro","role":"Champion d’arène","moment":"à l’arène de Port Tempères","team":[189,70,673],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Lem","role":"Champion d’arène","moment":"à l’arène d’Illumis","team":[587,82,695],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Valériane","role":"Championne d’arène","moment":"à l’arène de Romant-sous-Bois","team":[122,303,700],"game":"Pokémon X et Y"},
-{"src":"jeu","gen":6,"name":"Astera","role":"Championne d’arène","moment":"à l’arène d’Anistar","team":[561,199,678],"game":"Pokémon X et Y"},
-{"src":"jeu","gen":6,"name":"Urup","role":"Champion d’arène","moment":"à l’arène de Frimapic, le dernier badge","team":[460,713,615],"game":"Pokémon X et Y"},
+{"src":"jeu","gen":6,"name":"Astera","role":"Championne d’arène","moment":"à l’arène de Flusselles","team":[561,199,678],"game":"Pokémon X et Y"},
+{"src":"jeu","gen":6,"name":"Urup","role":"Champion d’arène","moment":"à l’arène d’Auffrac-les-Congères, le dernier badge","team":[460,713,615],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Thyméo","role":"Conseil 4","moment":"à la Ligue Pokémon de Kalos, membre du Conseil 4","team":[707,476,681,212],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Malva","role":"Conseil 4","moment":"à la Ligue Pokémon de Kalos, membre du Conseil 4","team":[668,663,324,609],"game":"Pokémon X et Y"},
 {"src":"jeu","gen":6,"name":"Dracéna","role":"Conseil 4","moment":"à la Ligue Pokémon de Kalos, membre du Conseil 4","team":[691,334,715,621],"game":"Pokémon X et Y"},
@@ -1270,9 +1345,9 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":6,"name":"Aragon","role":"Conseil 4","moment":"à la Ligue Pokémon, dernier du Conseil 4, lors d’une revanche","team":[334,691,230,330,612,373],"game":"Pokémon Rubis Oméga et Saphir Alpha"},
 {"src":"jeu","gen":6,"name":"Pierre Rochard","role":"Maître de la Ligue","moment":"à la Ligue Pokémon, lors d’une revanche","team":[227,344,703,142,306,376],"game":"Pokémon Rubis Oméga et Saphir Alpha"},
 {"src":"jeu","gen":7,"name":"Pectorius","role":"Doyen de Mele-Mele","moment":"au Grand Défi de Lili’i","team":[56,296,739],"game":"Pokémon Soleil et Lune"},
-{"src":"jeu","gen":7,"name":"Alyxia","role":"Doyenne d’Akala","moment":"au Grand Défi des Ruines de la Vie","team":[299,525,745],"game":"Pokémon Soleil et Lune"},
+{"src":"jeu","gen":7,"name":"Alyxia","role":"Doyenne d’Akala","moment":"au Grand Défi des Ruines de l’Éveil","team":[299,525,745],"game":"Pokémon Soleil et Lune"},
 {"src":"jeu","gen":7,"name":"Danh","role":"Doyen d’Ula-Ula","moment":"au Grand Défi de Malié","team":[302,552,53],"game":"Pokémon Soleil et Lune"},
-{"src":"jeu","gen":7,"name":"Paulie","role":"Doyenne de Poni","moment":"au Grand Défi du Canyon de Poni","team":[51,423,330,750],"game":"Pokémon Soleil et Lune"},
+{"src":"jeu","gen":7,"name":"Paulie","role":"Doyenne de Poni","moment":"au Grand Défi du Grand Canyon de Poni","team":[51,423,330,750],"game":"Pokémon Soleil et Lune"},
 {"src":"jeu","gen":7,"name":"Pectorius","role":"Conseil 4","moment":"à la Ligue Pokémon d’Alola, membre du Conseil 4","team":[297,57,760,62,740],"game":"Pokémon Soleil et Lune"},
 {"src":"jeu","gen":7,"name":"Alyxia","role":"Conseil 4","moment":"à la Ligue Pokémon d’Alola, membre du Conseil 4","team":[369,703,76,476,745],"game":"Pokémon Soleil et Lune"},
 {"src":"jeu","gen":7,"name":"Margie","role":"Conseil 4","moment":"à la Ligue Pokémon d’Alola, membre du Conseil 4","team":[302,426,781,478,770],"game":"Pokémon Soleil et Lune · Ultra-Soleil et Ultra-Lune"},
@@ -1289,7 +1364,7 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"who":"qui a fait évoluer Otaquin en Oratoria","team":[745,38,628,462,143,730]},
 {"who":"qui a fait évoluer Brindibou en Archéduc","team":[745,38,628,462,143,724]}],"game":"Pokémon Soleil et Lune"},
 {"src":"jeu","gen":7,"name":"Pectorius","role":"Doyen de Mele-Mele","moment":"au Grand Défi de Lili’i","team":[66,296,739],"game":"Pokémon Ultra-Soleil et Ultra-Lune"},
-{"src":"jeu","gen":7,"name":"Alyxia","role":"Doyenne d’Akala","moment":"au Grand Défi des Ruines de la Vie","team":[347,345,745],"game":"Pokémon Ultra-Soleil et Ultra-Lune"},
+{"src":"jeu","gen":7,"name":"Alyxia","role":"Doyenne d’Akala","moment":"au Grand Défi des Ruines de l’Éveil","team":[347,345,745],"game":"Pokémon Ultra-Soleil et Ultra-Lune"},
 {"src":"jeu","gen":7,"name":"Danh","role":"Doyen d’Ula-Ula","moment":"au Grand Défi de Malié","team":[302,359,53],"game":"Pokémon Ultra-Soleil et Ultra-Lune"},
 {"src":"jeu","gen":7,"name":"Paulie","role":"Doyenne de Poni","moment":"au Grand Défi de l’Île aux Noadkoko","team":[623,423,330,750],"game":"Pokémon Ultra-Soleil et Ultra-Lune"},
 {"src":"jeu","gen":7,"name":"Molène","role":"Conseil 4","moment":"à la Ligue Pokémon d’Alola, membre du Conseil 4","team":[707,625,462,376,51],"game":"Pokémon Ultra-Soleil et Ultra-Lune"},
@@ -1349,7 +1424,7 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":9,"name":"Kombu","role":"Champion d’arène","moment":"à l’arène de Jarramanca","team":[976,961,740],"game":"Pokémon Écarlate et Violet"},
 {"src":"jeu","gen":9,"name":"Okuba","role":"Champion d’arène","moment":"à l’arène de Mezclamora","team":[775,982,398],"game":"Pokémon Écarlate et Violet"},
 {"src":"jeu","gen":9,"name":"Laïm","role":"Championne d’arène","moment":"à l’arène de Frigao","team":[354,778,972,849],"game":"Pokémon Écarlate et Violet"},
-{"src":"jeu","gen":9,"name":"Tully","role":"Championne d’arène","moment":"à l’arène d’Alfoneira","team":[981,282,956,671],"game":"Pokémon Écarlate et Violet"},
+{"src":"jeu","gen":9,"name":"Tully","role":"Championne d’arène","moment":"à l’arène d’Alforneira","team":[981,282,956,671],"game":"Pokémon Écarlate et Violet"},
 {"src":"jeu","gen":9,"name":"Grusha","role":"Champion d’arène","moment":"à l’arène du Mont Nappé","team":[873,614,975,334],"game":"Pokémon Écarlate et Violet"},
 {"src":"jeu","gen":9,"name":"Meloco","role":"Boss de la Team Star","moment":"lors de la revanche au Groupe Schedar","team":[324,839,229,59,936],"game":"Pokémon Écarlate et Violet"},
 {"src":"jeu","gen":9,"name":"Erio","role":"Boss de la Team Star","moment":"lors de l’assaut du Groupe Tsih","team":[435,89,966],"game":"Pokémon Écarlate et Violet"},
@@ -1367,12 +1442,12 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"jeu","gen":9,"name":"Zachary","role":"Chauffeur","moment":"lors du match de promotion vers le rang Y du Royale Z-A","team":[79,16,25],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Yvonne","role":"Employée de bureau","moment":"lors du match de promotion vers le rang X du Royale Z-A","team":[682,684,666],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Xavi","role":"Jeune Élève","moment":"lors du match de promotion vers le rang W du Royale Z-A","team":[543,315,64,676],"game":"Légendes Pokémon : Z-A"},
-{"src":"jeu","gen":9,"name":"Willem","role":"Serveur","moment":"lors du match de promotion du Royale Z-A, au Restaurant l’Étoilé","team":[512,516,514],"game":"Légendes Pokémon : Z-A"},
+{"src":"jeu","gen":9,"name":"Willem","role":"Serveur","moment":"lors du match de promotion du Royale Z-A, au restaurant L’Étoilé","team":[512,516,514],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Musquat","role":"Secrétaire de la Société Quazar","moment":"lors de son match de promotion du Royale Z-A","team":[229,319,427,780],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Narica","role":"Idole des Digi-Z4P","moment":"lors de son premier match du Royale Z-A, au Bâti-Racines","team":[695,181,618,604],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Nivis","role":"Poings de la Justice","moment":"lors de son premier match du Royale Z-A, au dojo","team":[214,308,68,870],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Corvault","role":"Chef du Clan Dérouillard","moment":"lors de son premier match du Royale Z-A","team":[24,130,407,545],"game":"Légendes Pokémon : Z-A"},
-{"src":"jeu","gen":9,"name":"Violine","role":"Dresseuse du Royale Z-A","moment":"lors de son match du Royale Z-A, à l’Hôtel Crésus","team":[703,303,699,282,36],"game":"Légendes Pokémon : Z-A"},
+{"src":"jeu","gen":9,"name":"Violine","role":"Dresseuse du Royale Z-A","moment":"lors de son match du Royale Z-A, au Grand Hôtel Le Crésus","team":[703,303,699,282,36],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Cendro","role":"Néo Team Flare","moment":"lors du match de promotion vers le rang A du Royale Z-A","team":[675,687,668,248,373,6],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Albia","role":"Dresseuse du Royale Z-A","moment":"lors de son premier combat, dans les égouts d’Illumis","team":[354,711,609],"game":"Légendes Pokémon : Z-A"},
 {"src":"jeu","gen":9,"name":"Gypso","role":"Clan Dérouillard","moment":"lors de son premier combat, à l’agence du Clan Dérouillard","team":[208,212,227],"game":"Légendes Pokémon : Z-A"},
@@ -1454,8 +1529,8 @@ const TEAMS=[{"src":"jeu","gen":1,"name":"Pierre","role":"Champion d’arène","
 {"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène de Port Tempères, contre Amaro","team":[662,701,657],"game":"Anime · Kalos"},
 {"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène d’Illumis, contre Lem","team":[25,706,701],"game":"Anime · Kalos"},
 {"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène de Romant-sous-Bois, contre Valériane","team":[662,701],"game":"Anime · Kalos"},
-{"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène de Mozheim, lors du combat duo contre Astera","team":[657,663],"game":"Anime · Kalos"},
-{"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène de Flusselles, lors de la revanche contre Urup","team":[25,663,658],"game":"Anime · Kalos"},
+{"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène de Flusselles, lors du combat duo contre Astera","team":[657,663],"game":"Anime · Kalos"},
+{"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"à l’arène d’Auffrac-les-Congères, lors de la revanche contre Urup","team":[25,663,658],"game":"Anime · Kalos"},
 {"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"lors de sa toute première épreuve des Îles, face à l’Argouste dominant","team":[25,722],"game":"Anime · Alola"},
 {"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"lors de son Grand Défi contre Pectorius, le Doyen de Mele-Mele","team":[722,25],"game":"Anime · Alola"},
 {"src":"anime","gen":0,"name":"Sacha","role":"Héros","moment":"lors de son Grand Défi en duo contre Alyxia, la Doyenne d’Akala","team":[744,722],"game":"Anime · Alola"},
@@ -1642,7 +1717,7 @@ function applyS(){
 }
 const modal=$("modal");
 function setDecor(){try{const ile=document.body.classList.contains("ile"),ar=document.body.classList.contains("arene");modal.dataset.place=ar?"arene":ile?"ile":"hameau";modal.dataset.sea=(()=>{const s=(ST&&ST.season)||"auto";return s!=="auto"?s:autoSeason()})();if(isDark())modal.dataset.dark="";else delete modal.dataset.dark}catch(e){}}
-function openSet(){setDecor();paintAcct();$("s-charrow").hidden=!(scr==="world"&&Auth.char());$("s-music").checked=ST.music;$("s-sfx").checked=ST.sfx;$("s-vol").value=ST.vol*100;$("s-theme").value=ST.theme;$("s-season").value=ST.season||"auto";$("s-anim").checked=ST.anim;$("s-big").checked=ST.big;modal.hidden=false;fitModal();$("s-close").focus({preventScroll:true})}
+function openSet(){setDecor();paintAcct();{const sl=$("s-lang");if(sl){sl.value=UL;sl.onchange=()=>setLang(sl.value)}}$("s-charrow").hidden=!(scr==="world"&&Auth.char());$("s-music").checked=ST.music;$("s-sfx").checked=ST.sfx;$("s-vol").value=ST.vol*100;$("s-theme").value=ST.theme;$("s-season").value=ST.season||"auto";$("s-anim").checked=ST.anim;$("s-big").checked=ST.big;modal.hidden=false;fitModal();$("s-close").focus({preventScroll:true})}
 /* La fenêtre des paramètres tient toujours dans l’écran sans défiler : on la réduit juste assez (pas en dessous de 75 %, sinon on garde le défilement). */
 function fitModal(){const m=modal.querySelector(".mbox");if(!m||modal.hidden)return;m.style.zoom="";m.style.maxHeight="none";m.style.overflow="visible";m.scrollTop=0;
  const z0=parseFloat(getComputedStyle(m).zoom)||1,hgt=m.getBoundingClientRect().height,room=innerHeight-24;
@@ -1663,7 +1738,7 @@ priv:{t:"Politique de confidentialité",h:`<p class="upd">Dernière mise à jour
 <h3>Ce que nous enregistrons</h3>
 <p>Seulement si tu crées un compte : ton <b>pseudo</b>, une <b>empreinte chiffrée de ton mot de passe</b> (ton mot de passe lui-même n’est jamais gardé), tes <b>parties</b> (les questions posées, les réponses que tu as données et l’heure, pour que le serveur puisse calculer et vérifier tes points), tes <b>scores et Points de Parc</b>, la date de création du compte et l’<b>adresse IP</b> de ta dernière connexion. Nous ne demandons ni ton nom, ni ton adresse email, ni ton âge, ni ta position.</p>
 <p>Ton pseudo et tes Points de Parc apparaissent dans les <b>classements</b>, visibles par tous les visiteurs du site.</p>
-<p>Pour tout le monde, invités compris, le site retient tes <b>réglages</b> (thème, son, volume, taille du texte) pour que tu les retrouves à ta prochaine visite.</p>
+<p>Pour tout le monde, invités compris, le site retient tes <b>réglages</b> (thème, son, volume, taille du texte, langue) pour que tu les retrouves à ta prochaine visite.</p>
 <h3>Pourquoi</h3>
 <p>Uniquement pour faire fonctionner le jeu : te reconnaître quand tu te connectes, calculer tes points, tenir les classements et empêcher la triche. L’adresse IP sert seulement à limiter les abus (trop de comptes créés ou trop d’essais de mot de passe). Ces informations ne servent à aucune publicité, ne sont pas vendues et ne sont partagées avec personne.</p>
 <h3>Où sont-elles stockées</h3>
@@ -1707,7 +1782,7 @@ ml:{t:"Mentions légales",h:`<p class="upd">Dernière mise à jour : 8 décembre
 <h3>Propriété intellectuelle</h3>
 <p>Site de fans non officiel, ni affilié, ni soutenu, ni approuvé par Nintendo, Creatures Inc., Game Freak ou The Pokémon Company. Pokémon et les noms associés sont des marques de leurs propriétaires respectifs. Les images et sprites de Pokémon appartiennent à leurs ayants droit ; les Pokémon animés du hameau utilisent les sprites du projet communautaire PMD SpriteCollab (merci à ses artistes). Les questions, le design et le code du site appartiennent à leur auteur.</p>
 <h3>Données personnelles</h3>
-<p>Le site ne collecte aucune donnée sur un serveur : les comptes, scores et réglages restent dans ton navigateur. Tous les détails sont dans la page <b>Confidentialité</b>.</p>
+<p>Les comptes, les parties et les classements sont enregistrés en ligne chez Cloudflare (voir l’hébergeur ci-dessus) ; tes réglages restent dans ton navigateur. Tous les détails sont dans la page <b>Confidentialité</b>.</p>
 <h3>Signaler un problème</h3>
 <p>Un contenu te semble poser problème (erreur, droit d’auteur, comportement d’un joueur) ? Écris à <b>${LEGAL_MAIL}</b> : il sera examiné et, si besoin, retiré rapidement.</p>`}};
 const TERMS_V=1;
@@ -1837,7 +1912,7 @@ const Auth={
 /* Annonce de l'administrateur (affichée en haut, jusqu'à ce qu'on la ferme) */
 function annCheck(){Net.req("/api/info",null,{tries:1}).then(j=>{const t=(j.announce||"").trim();let b=$("annbar");
  if(!t||storeGet("pkq-ann-seen")===t){if(b)b.hidden=true;return}
- if(!b){b=document.createElement("div");b.id="annbar";b.setAttribute("role","status");b.innerHTML="<span></span><button type=\"button\" aria-label=\"Fermer l’annonce\">✕</button>";document.body.appendChild(b)}
+ if(!b){b=document.createElement("div");b.id="annbar";b.setAttribute("role","status");b.innerHTML="<span translate=\"no\"></span><button type=\"button\" aria-label=\"Fermer l’annonce\">✕</button>";document.body.appendChild(b)}
  b.firstChild.textContent="📣 "+t;b.querySelector("button").onclick=()=>{storeSet("pkq-ann-seen",t);b.hidden=true};b.hidden=false}).catch(()=>{})}
 annCheck();setInterval(()=>{if(!document.hidden)annCheck()},300000);
 Auth.load();OB.refresh(true);OB.refresh(true,"tunnel");OB.refresh(true,"duels");setInterval(()=>{if(Auth.cur&&storeGet("pkq-pending"))ogFlush();if(Auth.cur&&storeGet("pkq-tpending"))tunFlush()},60000);
@@ -1860,47 +1935,59 @@ const ALLKEYS=new Set();DEX.concat(DFORMS).forEach(p=>keysOf(p).forEach(k=>ALLKE
 function lev(a,b){if(Math.abs(a.length-b.length)>1)return 2;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 const AMBIG=new Set(["nidoran"]);
-function isRight(v,p){const g=norm(v),ks=keysOf(p);if(AMBIG.has(g))return false;if(ks.includes(g))return true;if(ALLKEYS.has(g))return false;return g.length>=5&&ks.some(k=>k.length>=5&&lev(g,k)<=1)}
-const joinOu=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" ou "+a[a.length-1];
+/* réponses dans les autres langues : noms officiels déjà normalisés (le jeu : la langue choisie ; le serveur : toutes les langues) */
+const normL=v=>String(v).normalize("NFKC").toLowerCase().replace(/♀/g,"f").replace(/♂/g,"m").replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC").replace(/œ/g,"oe").replace(/[^\p{L}\p{N}]/gu,"");
+const XL={ans:null,by:null,mov:null,movBy:null,typ:null,typS:null};
+function isRight(v,p){const g=norm(v),ks=keysOf(p);if(AMBIG.has(g))return false;if(ks.includes(g))return true;const other=ALLKEYS.has(g);
+ if(XL.ans){const gl=normL(v),key=String(dkey(p));let hit=false,oth=false;for(const M of XL.ans){const h=M.get(gl);if(h===undefined)continue;if(h===key)hit=true;else oth=true}
+  if(hit)return true;if(oth)return false;if(!other&&gl.length>=5&&(XL.by.get(key)||[]).some(k=>k.length>=5&&lev(gl,k)<=1))return true}
+ if(other)return false;return g.length>=5&&ks.some(k=>k.length>=5&&lev(g,k)<=1)}
+const LCOM={fr:", ",en:", ",es:", ",it:", ",ja:"、",zh:"、"}[UL],LOR={fr:" ou ",en:" or ",es:" o ",it:" o ",ja:"または",zh:"或"}[UL],LAND={fr:" et ",en:" and ",es:" y ",it:" e ",ja:"と",zh:"和"}[UL];
+const joinOu=a=>a.length<2?a[0]:a.slice(0,-1).join(LCOM)+LOR+a[a.length-1];
 const dot=x=>x.endsWith(".")?x:x+".";
-const num=(v,u)=>(v/10).toLocaleString("fr-FR",{maximumFractionDigits:1})+" "+u;
-const ord=g=>g+(g===1?"re":"e")+" génération";
+const LOC={fr:"fr-FR",en:"en-US",es:"es-ES",it:"it-IT",ja:"ja-JP",zh:"zh-CN"}[UL];
+const num=(v,u)=>(v/10).toLocaleString(LOC,{maximumFractionDigits:1})+" "+u;
+const ord=g=>UL==="fr"?g+(g===1?"re":"e")+" génération":Tf("génération {0}",g);
 const sizeWord=h=>h<5?"petit":h<15?"de taille moyenne":h<30?"grand":"immense";
 const weightWord=w=>w<100?"léger":w<500?"d’un poids moyen":w<2000?"lourd":"très lourd";
 function maskOf(fr,mode){if(mode===true)mode="first";if(mode===false)mode="none";let letters=0,idx=0;const total=[...fr].filter(ch=>/[\p{L}\p{N}]/u.test(ch)).length;
  const m=fr.split(/\s+/).map(w=>[...w].map((ch,k)=>{if(!/[\p{L}\p{N}]/u.test(ch))return ch;letters++;const j=idx++;
   const show=mode==="half"?(j===0||j===total-1||j%2===0):mode==="first"?j===0:false;return (k>0?" ":"")+(show?(j===0?ch.toUpperCase():ch):"_")}).join("")).join(" ");return {m,letters}}
 const STATN=["les PV","l’Attaque","la Défense","l’Attaque Spéciale","la Défense Spéciale","la Vitesse"],STATB=["PV","Attaque","Défense","Attaque Spéciale","Défense Spéciale","Vitesse"];
-const joinEt=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" et "+a[a.length-1];
-const q=x=>"« "+x+" »";
-function statLine(sts){const mx=Math.max(...sts),mn=Math.min(...sts);if(mx===mn)return pick(["Ses statistiques sont parfaitement équilibrées.","Toutes ses statistiques sont identiques."]);
+const joinEt=a=>a.length<2?a[0]:a.slice(0,-1).join(LCOM)+LAND+a[a.length-1];
+const q=x=>({fr:"« "+x+" »",en:"“"+x+"”",es:"«"+x+"»",it:"«"+x+"»",ja:"「"+x+"」",zh:"“"+x+"”"})[UL];
+/* nom officiel dans la langue choisie (Pokémon, type, talent, attaque…) */
+const TN=x=>UL==="fr"||!I18.ready?x:(I18.names[x]!==undefined?I18.names[x]:tx(x));
+function statLine(sts){const mx=Math.max(...sts),mn=Math.min(...sts);if(mx===mn)return T(pick(["Ses statistiques sont parfaitement équilibrées.","Toutes ses statistiques sont identiques."]));
  const hi=sts.map((v,k)=>v===mx?k:-1).filter(k=>k>=0),lo=sts.map((v,k)=>v===mn?k:-1).filter(k=>k>=0);
- const v=[()=>(hi.length>1?"Ses points forts : ":"Son point fort : ")+joinEt(hi.map(k=>STATN[k]))+" ; "+(lo.length>1?"ses points faibles : ":"son point faible : ")+joinEt(lo.map(k=>STATN[k]))+"."];
- if(hi.length===1&&lo.length===1)v.push(()=>"Il excelle en "+STATB[hi[0]]+" mais pèche en "+STATB[lo[0]]+".",()=>"Sa meilleure statistique : "+STATB[hi[0]]+". Sa plus faible : "+STATB[lo[0]]+".");
+ const v=[()=>Tf(hi.length>1?(lo.length>1?"Ses points forts : {0} ; ses points faibles : {1}.":"Ses points forts : {0} ; son point faible : {1}."):(lo.length>1?"Son point fort : {0} ; ses points faibles : {1}.":"Son point fort : {0} ; son point faible : {1}."),joinEt(hi.map(k=>T(STATN[k]))),joinEt(lo.map(k=>T(STATN[k]))))];
+ if(hi.length===1&&lo.length===1)v.push(()=>Tf("Il excelle en {0} mais pèche en {1}.",STATB[hi[0]],STATB[lo[0]]),()=>Tf("Sa meilleure statistique : {0}. Sa plus faible : {1}.",STATB[hi[0]],STATB[lo[0]]));
  return pick(v)()}
 function cluesOf(p,dif){const [n,fr,,ty,gen,from_,fl,genus,col,h,w,shp,abN,abH,sts]=p,t=shuffle(ty.map(x=>TYPES[x])),kids=p.form?p.kidsN.slice():(KIDS[n]||[]).map(k=>BY[k][1]),fromN=p.form?p.fromN:from_?BY[from_][1]:"",from=fromN;
- const dR=p.form?(p.reg==="Alola"?"d’Alola":"de "+p.reg):"",RG=p.form?pick(["C’est une forme régionale "+dR+".","Il s’agit d’une forme régionale "+dR+".","Attention : c’est la forme "+dR+" d’un Pokémon connu."]):"";
- const T=t.length>1?pick(["Types "+t[0]+" et "+t[1]+".","Il est de type "+t[0]+" et "+t[1]+".","C’est un Pokémon "+t[0]+" / "+t[1]+"."]):pick(["Type "+t[0]+".","Il est de type "+t[0]+".","C’est un Pokémon de type "+t[0]+"."]);
- const S=pick(SHAPES[shp]),col_=COLORS[col],C=pick(["Il est de couleur "+col_+".","Sa couleur dominante est le "+col_+".","On le reconnaît à sa couleur "+col_+"."]);
- const hm=num(h,"m"),wk=num(w,"kg"),HW=pick(["Il mesure "+hm+" et pèse "+wk+".","Taille : "+hm+", poids : "+wk+".","Il fait "+hm+" de haut pour "+wk+"."]);
- const G=p.form?pick(["Cette forme est apparue en "+ord(gen)+".","Cette forme a été introduite dans la "+ord(gen)+"."]):pick(["Il est apparu en "+ord(gen)+".","Il a été introduit dans la "+ord(gen)+".","Sa première apparition remonte à la "+ord(gen)+"."]);
- const gn="Pokémon "+genus.replace("/"," ou "),CAT=pick(["On l’appelle le "+q(gn)+".","Sa catégorie : "+q(gn)+".","Le Pokédex le classe comme "+q(gn)+"."]);
- const ab=shuffle(abN.map(x=>q(ABIL[x]))),hid=abH>=0?q(ABIL[abH]):"";
- const TAL=ab.length>1?pick([(hid?"Ses talents : "+joinOu(ab)+", et en talent caché "+hid:"Ses talents : "+joinOu(ab))+".","Il peut avoir le talent "+joinOu(ab)+(hid?" ; son talent caché est "+hid:"")+"."]):pick(["Son talent : "+ab[0]+(hid?", et en talent caché "+hid:"")+".","Il possède le talent "+ab[0]+(hid?" (talent caché : "+hid+")":"")+"."]);
- const a1=pick(ab),TAL1=pick(["Un de ses talents : "+a1+".","Il peut posséder le talent "+a1+".","L’un de ses talents possibles est "+a1+"."]);
- const TALD=hid?pick(["Son talent caché : "+hid+".","Son talent caché s’appelle "+hid+".","Avec un peu de chance, il a le talent caché "+hid+"."]):pick(["Un de ses talents : "+a1+".","Il peut posséder le talent "+a1+"."]);
+ const F=(a,...x)=>Tf(pick(a),...x),dR=p.form?(p.reg==="Alola"?"d’Alola":"de "+p.reg):"",RG=p.form?F(["C’est une forme régionale {0}.","Il s’agit d’une forme régionale {0}.","Attention : c’est la forme {0} d’un Pokémon connu."],dR):"";
+ const T2=t.length>1?F(["Types {0} et {1}.","Il est de type {0} et {1}.","C’est un Pokémon {0} / {1}."],t[0],t[1]):F(["Type {0}.","Il est de type {0}.","C’est un Pokémon de type {0}."],t[0]);
+ const S=T(pick(SHAPES[shp])),col_=COLORS[col],C=F(["Il est de couleur {0}.","Sa couleur dominante est le {0}.","On le reconnaît à sa couleur {0}."],col_);
+ const hm=num(h,"m"),wk=num(w,"kg"),HW=F(["Il mesure {0} et pèse {1}.","Taille : {0}, poids : {1}.","Il fait {0} de haut pour {1}."],hm,wk);
+ const G=p.form?F(["Cette forme est apparue en {0}.","Cette forme a été introduite dans la {0}."],ord(gen)):F(["Il est apparu en {0}.","Il a été introduit dans la {0}.","Sa première apparition remonte à la {0}."],ord(gen));
+ const gn0="Pokémon "+genus.replace("/"," ou "),gn=UL==="fr"?gn0:(I18.names["#g:"+p[0]]||I18.names[gn0]||genus.split("/").map(x=>TN("Pokémon "+x)).join(LOR)),CAT=F(["On l’appelle le {0}.","Sa catégorie : {0}.","Le Pokédex le classe comme {0}."],q(gn));
+ const ab=shuffle(abN.map(x=>q(TN(ABIL[x])))),hid=abH>=0?q(TN(ABIL[abH])):"";
+ const TAL=ab.length>1?(pick([0,1])?(hid?Tf("Ses talents : {0}, et en talent caché {1}.",joinOu(ab),hid):Tf("Ses talents : {0}.",joinOu(ab))):(hid?Tf("Il peut avoir le talent {0} ; son talent caché est {1}.",joinOu(ab),hid):Tf("Il peut avoir le talent {0}.",joinOu(ab))))
+  :(pick([0,1])?(hid?Tf("Son talent : {0}, et en talent caché {1}.",ab[0],hid):Tf("Son talent : {0}.",ab[0])):(hid?Tf("Il possède le talent {0} (talent caché : {1}).",ab[0],hid):Tf("Il possède le talent {0}.",ab[0])));
+ const a1=pick(ab),TAL1=F(["Un de ses talents : {0}.","Il peut posséder le talent {0}.","L’un de ses talents possibles est {0}."],a1);
+ const TALD=hid?F(["Son talent caché : {0}.","Son talent caché s’appelle {0}.","Avec un peu de chance, il a le talent caché {0}."],hid):F(["Un de ses talents : {0}.","Il peut posséder le talent {0}."],a1);
  const ST=statLine(sts);
- const stat=[];if(fl&4)stat.push(pick(["C’est un Pokémon bébé.","Il fait partie des Pokémon bébés."]));if(fl&2)stat.push(pick(["C’est un Pokémon fabuleux.","Il fait partie des Pokémon fabuleux, très rares."]));else if(fl&1)stat.push(pick(["C’est un Pokémon légendaire.","Il fait partie des Pokémon légendaires."]));
- const noEvo=pick(["Il n’évolue pas.","Il ne possède aucune évolution.","Il n’a ni pré-évolution ni évolution."]);
- const EVO=from?pick(["C’est l’évolution de "+dot(fromN),"Il évolue à partir de "+dot(fromN),"Sa pré-évolution est "+dot(fromN)]):kids.length>1?pick(["Il peut évoluer en "+dot(joinOu(shuffle(kids))),"Ses évolutions possibles : "+dot(joinOu(shuffle(kids)))]):kids.length?pick(["Il évolue en "+dot(kids[0]),"Son évolution est "+dot(kids[0]),"Il peut devenir "+dot(kids[0])]):(fl&3?"":noEvo);
- const STAGE=!from&&!kids.length?(fl&3?"":noEvo):!from?pick(["C’est la forme de base de sa famille d’évolution.","Il est au début de sa lignée d’évolution.","Il n’a pas de pré-évolution, mais il peut évoluer."]):kids.length?pick(["C’est une forme intermédiaire de sa famille d’évolution.","Il a à la fois une pré-évolution et une évolution."]):pick(["C’est le dernier stade de sa famille d’évolution.","C’est la forme finale de sa lignée.","Il a une pré-évolution mais n’évolue plus."]);
- const SW=pick(["Il est "+sizeWord(h)+" et "+weightWord(w)+".","Côté gabarit, il est "+sizeWord(h)+" et "+weightWord(w)+"."]);
- const J=a=>shuffle(a.filter(Boolean)).join(" ");
- const M=(lead,first)=>{const x=maskOf(fr,first);return {t:(lead?lead+" ":"")+"Son nom français : ",m:x.m,e:" ("+x.letters+(x.letters>1?" caractères)":" caractère)")}};
- const t1=pick(t);cluesOf.t1=TYPES.indexOf(t1);const T1=t.length>1?pick(["Un de ses types : "+t1+".","Il est en partie de type "+t1+"."]):pick(["Il n’a qu’un seul type, mais on ne te dit pas lequel !","C’est un Pokémon à type unique."]);
- const F1=x=>RG?RG+" "+x:x;
- if(dif==="f")return [F1(J([T,CAT,...stat,G])),J([EVO,TAL,S,C]),M("","half")];
- if(dif==="m")return [F1(J([T,TAL1,C,G])),J([...stat,EVO,CAT,HW]),M("","first")];
+ const stat=[];if(fl&4)stat.push(T(pick(["C’est un Pokémon bébé.","Il fait partie des Pokémon bébés."])));if(fl&2)stat.push(T(pick(["C’est un Pokémon fabuleux.","Il fait partie des Pokémon fabuleux, très rares."])));else if(fl&1)stat.push(T(pick(["C’est un Pokémon légendaire.","Il fait partie des Pokémon légendaires."])));
+ const noEvo=T(pick(["Il n’évolue pas.","Il ne possède aucune évolution.","Il n’a ni pré-évolution ni évolution."]));
+ const EVO=from?F(["C’est l’évolution de {0}.","Il évolue à partir de {0}.","Sa pré-évolution est {0}."],TN(fromN)):kids.length>1?F(["Il peut évoluer en {0}.","Ses évolutions possibles : {0}."],joinOu(shuffle(kids).map(TN))):kids.length?F(["Il évolue en {0}.","Son évolution est {0}.","Il peut devenir {0}."],TN(kids[0])):(fl&3?"":noEvo);
+ const STAGE=!from&&!kids.length?(fl&3?"":noEvo):T(!from?pick(["C’est la forme de base de sa famille d’évolution.","Il est au début de sa lignée d’évolution.","Il n’a pas de pré-évolution, mais il peut évoluer."]):kids.length?pick(["C’est une forme intermédiaire de sa famille d’évolution.","Il a à la fois une pré-évolution et une évolution."]):pick(["C’est le dernier stade de sa famille d’évolution.","C’est la forme finale de sa lignée.","Il a une pré-évolution mais n’évolue plus."]));
+ const SW=F(["Il est {0} et {1}.","Côté gabarit, il est {0} et {1}."],sizeWord(h),weightWord(w));
+ const J=a=>shuffle(a.filter(Boolean)).join(UL==="ja"||UL==="zh"?"":" ");
+ // dernier indice : les lettres du nom, dans la langue choisie
+ const nm=UL==="fr"?fr:TN(fr),M=(lead,first)=>{const x=maskOf(nm,first);return {t:(lead?lead+" ":"")+T(UL==="fr"?"Son nom français : ":"Son nom : "),m:x.m,e:x.letters>1?Tf(" ({0} caractères)",x.letters):T(" (1 caractère)")}};
+ const t1=pick(t);cluesOf.t1=TYPES.indexOf(t1);const T1=t.length>1?F(["Un de ses types : {0}.","Il est en partie de type {0}."],t1):T(pick(["Il n’a qu’un seul type, mais on ne te dit pas lequel !","C’est un Pokémon à type unique."]));
+ const F1=x=>RG?RG+(UL==="ja"||UL==="zh"?"":" ")+x:x;
+ if(dif==="f")return [F1(J([T2,CAT,...stat,G])),J([EVO,TAL,S,C]),M("","half")];
+ if(dif==="m")return [F1(J([T2,TAL1,C,G])),J([...stat,EVO,CAT,HW]),M("","first")];
  return [F1(J([T1,ST,SW])),J([TALD,STAGE,G]),M(J([S,C]),"none")];
 }
 /* Tirage : Pokémon tous différents, une seule fois par famille d’évolution, en évitant ceux vus récemment */
@@ -1909,7 +1996,7 @@ const DPOOL={f:()=>true,m:()=>true,d:()=>true};
 function drawDeck(k,flt){{const g=ogTake();if(g)return g}const POOL=DEX.concat(DFORMS).filter(flt||(()=>true));
  const out=[],fam=new Set();for(const p of Cyc.order("devine",POOL,dkey,k)){const r=rootOf(p[0]);if(fam.has(r))continue;fam.add(r);out.push(p);if(out.length===k)break}
  return out}
-const PTS=[1,.75,.5],fmt=v=>(+v).toLocaleString("fr-FR",{maximumFractionDigits:2});
+const PTS=[1,.75,.5],fmt=v=>(+v).toLocaleString(NLOC,{maximumFractionDigits:2});
 let cat,dif,deck,i,score,tries,locked,cl,found=[0,0,0,0];const recKey=()=>cat.id+"-"+dif.id;
 function start(c,d){runStart();OG.on=!!OG.pend&&!!OG.inject;OG.pend=false;if(!OG.on){OG.inject=null}if(c.kind==="moves")return startMoves(c,d);if(c.kind==="team")return startTeam(c,d);if(c.kind==="types")return startTypes(c,d);cat=c;dif=d||dif||DIFFS[0];setAccent(c.c);$("g-title").textContent=c.name;$("g-diff").textContent=dif.name;$("g-diff").style.background=dif.c;deck=drawDeck(c.n,DPOOL[dif.id]);i=0;score=0;found=[0,0,0,0];show("play");render()}
 const CHEX=["#2b2b33","#3f7fe0","#8a5a32","#9a9aa8","#4caf50","#f48fb1","#8e5cc8","#e03c31","#f4f4f4","#f6d23a"];
@@ -1948,7 +2035,7 @@ function endRound(ok){
   const gain=ok?PTS[tries]:0,r=$("reveal");r.className="reveal "+(ok?(tries===0?"ok gold":"ok"):"ko");r.hidden=false;
   r.innerHTML="<span></span><br><b></b><br><small></small><br><i class=\"gain\"></i>";
   r.children[0].textContent=ok?(tries===0?"Parfait, trouvé dès le 1er indice !":tries===1?"Bien joué, trouvé au 2e indice !":"Trouvé de justesse, au 3e indice !"):"Dommage, c’était :";
-  r.children[2].textContent=p[1];r.children[4].textContent=(p[2]!==p[1]?p[2]+" en anglais · ":"")+"n° "+p[0]+(p.form?" · forme "+(p.reg==="Alola"?"d’Alola":"de "+p.reg):"");
+  r.children[2].textContent=p[1];r.children[4].textContent=(UL==="fr"?(p[2]!==p[1]?p[2]+" en anglais · ":""):UL!=="en"&&p[2]!==TN(p[1])?Tr("{0} en anglais",p[2])+" · ":"")+(p.form?(p.reg==="Alola"?Tr("n° {0} · forme d’Alola",p[0]):Tr("n° {0} · forme de {1}",p[0],(({Galar:{ja:"ガラル",zh:"伽勒尔"},Hisui:{ja:"ヒスイ",zh:"洗翠"},Paldea:{ja:"パルデア",zh:"帕底亚"}})[p.reg]||{})[UL]||p.reg)):Tr("n° {0}",p[0]));r.children[4].setAttribute("translate","no");
   r.querySelector(".gain").textContent=ok?"+"+fmt(gain)+(gain>1?" points":" point"):"+0 point";
   pokeImg($("p-myst"),p);
   found[ok?tries:3]++;score+=gain;
@@ -1958,10 +2045,10 @@ function endRound(ok){
   if(window.TUNQ){TUNQ.ok=ok;TUNQ.lost=ok?0:1;$("next").textContent="Retour au tunnel"}
 }
 $("g-form").onsubmit=e=>{e.preventDefault();if(locked)return;const v=$("g-in").value;
-  if(!norm(v)){$("fb").textContent="Écris le nom d’un Pokémon.";$("g-in").focus();return}
+  if(!norm(v)&&!normL(v)){$("fb").textContent="Écris le nom d’un Pokémon.";$("g-in").focus();return}
   ogNote(i,v);
   if(isRight(v,deck[i])){endRound(true);return}
-  {const P=deck[i],g=norm(v);if(P.form&&baseKeys(P).includes(g)){sfx("ko");$("fb").textContent="Presque ! C’est bien une forme de "+BY[P[0]][1]+", mais précise laquelle (ex. « "+BY[P[0]][1]+" de… »). Pas d’essai perdu.";$("g-in").focus();return}
+  {const P=deck[i],g=norm(v);if(P.form&&(baseKeys(P).includes(g)||XL.ans&&XL.ans.some(M=>M.get(normL(v))===String(P[0])))){sfx("ko");$("fb").textContent="Presque ! C’est bien une forme de "+BY[P[0]][1]+", mais précise laquelle (ex. « "+BY[P[0]][1]+" de… »). Pas d’essai perdu.";$("g-in").focus();return}
   if(BREED[P.form]&&baseKeys(P).some(b=>REGW.Paldea.some(r=>b+r===g||r+b===g))){sfx("ko");$("fb").textContent="Presque ! Précise la race : Combative, Flamboyante ou Aquatique. Pas d’essai perdu.";$("g-in").focus();return}}
   tries++;paintLives();const f=$("g-form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
   if(tries>=3){endRound(false);return}
@@ -2002,11 +2089,11 @@ function parkPoints(pts,max){const id=cat.id,rows=[];let sub=0;const add=(l,v)=>
 function ppPaint(r,before,after){const box=$("ppbox");box.hidden=false;box.innerHTML="";
  const t=document.createElement("div");t.className="ppt";t.textContent="Points de Parc gagnés";const v=document.createElement("div");v.className="ppv";v.textContent="+0";
  const ul=document.createElement("ul");r.rows.forEach(([l,x],k)=>{const li=document.createElement("li");li.style.animationDelay=(.15+k*.12)+"s";li.innerHTML="<span></span><b></b>";li.children[0].textContent=l;li.children[1].textContent="+"+x;ul.appendChild(li)});
- box.append(t,v,ul);const t0=performance.now(),dur=900+r.rows.length*120;(function cnt(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);v.textContent="+"+Math.round(r.total*e).toLocaleString("fr-FR");if(p<1)requestAnimationFrame(cnt)})(t0);
+ box.append(t,v,ul);const t0=performance.now(),dur=900+r.rows.length*120;(function cnt(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);v.textContent="+"+Math.round(r.total*e).toLocaleString(NLOC);if(p<1)requestAnimationFrame(cnt)})(t0);
  if(before===null)return;const rk=document.createElement("div");rk.className="pprank";
  const a=rankOf(before),b=rankOf(after),nx=nextRank(after);rk.innerHTML="<span></span><div class=\"ppbar\"><i></i></div><small></small>";
- rk.children[0].textContent=b[1]+" · "+after.toLocaleString("fr-FR")+" points au total";
- rk.children[2].textContent=nx?"Encore "+(nx[0]-after).toLocaleString("fr-FR")+" points pour devenir "+nx[1]+".":"Tu as atteint le plus haut rang du Parc !";box.appendChild(rk);
+ rk.children[0].textContent=b[1]+" · "+after.toLocaleString(NLOC)+" points au total";
+ rk.children[2].textContent=nx?"Encore "+(nx[0]-after).toLocaleString(NLOC)+" points pour devenir "+nx[1]+".":"Tu as atteint le plus haut rang du Parc !";box.appendChild(rk);
  const lo=b[0],hi=nx?nx[0]:b[0]+1;setTimeout(()=>{rk.querySelector(".ppbar i").style.width=Math.min(100,(after-lo)/(hi-lo)*100)+"%"},60);
  if(b[0]>a[0]){const up=document.createElement("div");up.className="ppup";up.textContent="Nouveau rang : "+b[1]+" !";box.appendChild(up);confetti(70);setTimeout(()=>sfx("top"),500)}}
 function ppMsg(txt,title){const box=$("ppbox");box.hidden=false;box.innerHTML="<div class=\"ppt\"></div><div class=\"pprank\"></div>";box.children[0].textContent=title||"Points de Parc";box.children[1].textContent=txt}
@@ -2031,7 +2118,7 @@ async function paintBoard(){const ol=$("sc-board");if(!ol)return;const kind=rkKi
  const msg=t=>{const li=document.createElement("li");li.className="lempty";li.textContent=t;ol.appendChild(li)};
 
  msg("Chargement du classement…");let off=0;
- const fmtRow=x=>kind==="duels"?{sub:fmt(Math.round((x.pts||0)*2)/2)+" point"+((x.pts||0)>1?"s":"")+" · "+(x.l||0)+" défaite"+((x.l||0)>1?"s":""),val:(x.w||0)+" victoire"+((x.w||0)>1?"s":"")}:kind==="tunnel"?{sub:x.q+" question"+(x.q>1?"s":"")+" réussie"+(x.q>1?"s":""),val:(x.dist||0).toLocaleString("fr-FR")+" m"}:(pp=>({sub:rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":""),val:pp.toLocaleString("fr-FR")+" pts"}))(Math.round(x.pts||0));
+ const fmtRow=x=>kind==="duels"?{sub:fmt(Math.round((x.pts||0)*2)/2)+" point"+((x.pts||0)>1?"s":"")+" · "+(x.l||0)+" défaite"+((x.l||0)>1?"s":""),val:(x.w||0)+" victoire"+((x.w||0)>1?"s":"")}:kind==="tunnel"?{sub:x.q+" question"+(x.q>1?"s":"")+" réussie"+(x.q>1?"s":""),val:(x.dist||0).toLocaleString(NLOC)+" m"}:(pp=>({sub:rankOf(pp)[1]+" · "+x.games+" partie"+(x.games>1?"s":""),val:pp.toLocaleString(NLOC)+" pts"}))(Math.round(x.pts||0));
  async function more(){let j;try{j=await Net.req("/api/board/"+kind+"?limit=100&offset="+off,null,{tries:2})}catch(e){ol.innerHTML="";msg("Le classement n’est pas disponible pour l’instant : le serveur ne répond pas. Réessaie dans un moment.");rkMe("Classement indisponible pour l’instant.");return}
   if(rkKind!==kind||scr!=="scores")return;
   if(off===0){ol.innerHTML="";OB[kind]=Object.assign({},j,{list:j.list.slice(0,50)});OB.at[kind]=Date.now();
@@ -2165,7 +2252,10 @@ let mdeck,mi,mlock,mcur,mtries=0,mscene=null;
 const mnorm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/œ/g,"oe").replace(/[^a-z0-9]/g,"");
 function levF(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 const MKEYS=new Map(MOVES.map(m=>[mnorm(m[0]),m[0]]));
-function moveMatch(v,m){const g=mnorm(v),k=mnorm(m[0]);if(!g)return 0;if(g===k)return 2;if(MKEYS.has(g))return 0;const tol=k.length>=10?2:k.length>=5?1:0;return tol&&levF(g,k)<=tol?1:0}
+function moveMatch(v,m){const g=mnorm(v),k=mnorm(m[0]);if(g&&g===k)return 2;
+ if(XL.mov){const gl=normL(v),own=XL.movBy.get(m[0])||[];if(gl&&own.includes(gl))return 2;let oth=false;if(gl)for(const M of XL.mov){const h=M.get(gl);if(h!==undefined&&h!==m[0])oth=true}
+  if(gl&&!oth&&!MKEYS.has(g))for(const o of own){const t=o.length>=10?2:o.length>=5?1:0;if(t&&levF(gl,o)<=t)return 1}if(oth)return 0}
+ if(!g)return 0;if(MKEYS.has(g))return 0;const tol=k.length>=10?2:k.length>=5?1:0;return tol&&levF(g,k)<=tol?1:0}
 // « Lance-Flammes » → « L____-F______ » : première lettre de chaque mot, le reste masqué
 const moveMask=n=>n.replace(/[\p{L}\p{N}]+/gu,w=>w[0].toUpperCase()+"_".repeat(w.length-1));
 const MODE={f:"choix",m:"initiales",d:"libre"};
@@ -2183,13 +2273,13 @@ const MCLUE={
  m:[{d:.5,cat:1},{d:1,cat:1,ty:1},{d:1,cat:1,ty:1,pw:1,mask:1}],
  d:[{d:.3},{d:.55,cat:1},{d:.8,cat:1,ty:1,pw:1,first:1}]};
 const MGAIN=[2,1.5,1];
-function descPart(t,r){if(r>=1)return t;const w=t.split(/\s+/),k=Math.max(4,Math.ceil(w.length*r));return k>=w.length?t:w.slice(0,k).join(" ").replace(/[,;:.]$/,"")+"…"}
+function descPart(t,r){if(r>=1)return t;if(!/\s/.test(t.trim())){const c=[...t],k=Math.max(6,Math.ceil(c.length*r));return k>=c.length?t:c.slice(0,k).join("").replace(/[、。，．,;:.]$/,"")+"…"}const w=t.split(/\s+/),k=Math.max(4,Math.ceil(w.length*r));return k>=w.length?t:w.slice(0,k).join(" ").replace(/[,;:.]$/,"")+"…"}
 function paintMoveClues(){const m=mcur,L=MCLUE[dif.id][Math.min(mtries,2)],st=$("m-stats");st.innerHTML="";
  const box=(cls,lab,val,css,on)=>{const d=document.createElement("div");d.className="mstat "+cls+(on?"":" hid");d.innerHTML="<small></small><b></b>";d.children[0].textContent=lab;d.children[1].textContent=on?val:"?";if(on&&css)Object.entries(css).forEach(([k,v])=>d.style.setProperty(k,v));st.appendChild(d);return d};
  box("ty","Type",TYPES[m[1]],{"--tc":TCOL[m[1]]},L.ty);box("mcat","Catégorie",MCAT[m[2]][0],{"--cc":MCAT[m[2]][1]},L.cat);
  box("","Puissance",m[3]===null?"—":m[3],null,L.pw);box("","Précision",m[4]===null?(m[2]==="T"?"—":"Infaillible"):m[4]+" %",null,L.pw);
- $("m-desc").textContent=descPart(m[6],L.d);
- const mk=$("m-mask");mk.hidden=!(L.mask||L.first);mk.textContent=L.mask?moveMask(m[0]):L.first?"Elle commence par « "+m[0][0].toUpperCase()+" »":"";mk.classList.toggle("first",!L.mask);
+ $("m-desc").setAttribute("translate","no");$("m-desc").textContent=descPart(TNd(m),L.d);
+ const mk=$("m-mask");mk.hidden=!(L.mask||L.first);mk.setAttribute("translate","no");mk.textContent=L.mask?moveMask(TNm(m[0])):L.first?Tr("Elle commence par « {0} »",[...TNm(m[0])][0].toUpperCase()):"";mk.classList.toggle("first",!L.mask);
  const lv=$("m-clue");if(lv)lv.textContent="Indice "+(Math.min(mtries,2)+1)+" sur 3";
  const sk=$("m-skip");if(sk)sk.textContent=mtries>=2?"Je ne sais pas":"Indice suivant"}
 function moveMiss(){mtries++;paintMLives();sfx("ko");const cv=$("m-card");cv.classList.remove("shake");void cv.offsetWidth;cv.classList.add("shake");
@@ -2198,7 +2288,7 @@ function renderMove(){mlock=false;mtries=0;const m=mcur=mdeck[mi];runMark();Cyc.
  $("m-num").textContent="Question "+(mi+1)+" sur "+mdeck.length;$("m-pts").textContent="Note : "+fmt(score)+" / 20";$("m-fill").style.width=(mi/mdeck.length*100)+"%";
   paintMoveClues();$("m-card").classList.remove("flash-ok","flash-ko");
  const typed=dif.id!=="f",o=$("m-opts");o.innerHTML="";o.hidden=typed;$("m-typed").hidden=!typed;
- if(!typed)moveOpts(m).forEach((n,k)=>{const b=document.createElement("button");b.type="button";b.className="mopt";b.textContent=n;b.dataset.k=k+1;b.onclick=()=>answerMove(b,n);o.appendChild(b)});
+ if(!typed)moveOpts(m).forEach((n,k)=>{const b=document.createElement("button");b.type="button";b.className="mopt";b.textContent=TNm(n);b.setAttribute("translate","no");b.dataset.mv=n;b.dataset.k=k+1;b.onclick=()=>answerMove(b,n);o.appendChild(b)});
  else{const inp=$("m-in");inp.value="";inp.disabled=$("m-ok").disabled=$("m-skip").disabled=false;$("m-fb").textContent="";$("m-fb").className="fb"}
  paintMLives();$("m-reveal").hidden=true;$("m-next").hidden=true;const sk=$("m-streak");sk.hidden=RUN.streak<2;sk.textContent="🔥 Série de "+RUN.streak;
  setTimeout(()=>{if(scr!=="mplay")return;const f=typed?$("m-in"):o.querySelector(".mopt");if(f)f.focus({preventScroll:true})},60);mvBar();if(MVS.on){$("m-streak").hidden=true;mvRound()}}
@@ -2206,19 +2296,19 @@ function moveDone(ok,gain,note){mlock=true;const m=mcur;runHit(ok);
  if(ok){score+=gain;found[0]++}else found[3]++;$("m-card").classList.add(ok?"flash-ok":"flash-ko");
  if(dif.id!=="f"){$("m-in").disabled=$("m-ok").disabled=$("m-skip").disabled=true}
  const r=$("m-reveal");r.hidden=false;r.className="reveal "+(ok?"ok":"ko");r.innerHTML="<span></span><br><b></b><br><small></small><br><i class=\"gain\"></i>";
- r.children[0].textContent=ok?(note||"Bonne réponse !"):"Raté ! La bonne réponse était :";r.children[2].textContent=m[0];
+ r.children[0].textContent=ok?(note||"Bonne réponse !"):"Raté ! La bonne réponse était :";r.children[2].textContent=TNm(m[0]);r.children[2].setAttribute("translate","no");
  r.children[4].textContent=TYPES[m[1]]+" · "+MCAT[m[2]][0]+(m[3]?" · puissance "+m[3]:"");r.querySelector(".gain").textContent=ok?"+"+fmt(gain)+" point"+(gain>1?"s":""):"+0 point";
  sfx(ok?(gain===2&&dif.id==="d"?"top":"ok"):"ko");if(ok&&RUN.streak>=3&&RUN.streak%3===0)confetti(24);
  $("m-pts").textContent="Note : "+fmt(score)+" / 20";const sk=$("m-streak");sk.hidden=RUN.streak<2;sk.textContent="🔥 Série de "+RUN.streak;
  const nx=$("m-next");nx.textContent=mi===mdeck.length-1?"Voir ma note":"Attaque suivante";if(window.TUNQ){TUNQ.ok=ok;TUNQ.lost=ok?0:1;nx.textContent="Retour au tunnel"}nx.hidden=false;nx.focus()}
 function answerMove(b,n){if(mlock)return;if(MVS.on)return mvAnswer(n,b);ogNote(mi,n);const m=mcur,ok=n===m[0];
  if(!ok){b.classList.add("bad");b.disabled=true;if(!moveMiss())return}
- document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.textContent===m[0])x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim")});
+ document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.dataset.mv===m[0])x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim")});
  moveDone(ok,MGAIN[Math.min(mtries,2)])}
 $("m-form").onsubmit=e=>{e.preventDefault();if(mlock)return;const v=$("m-in").value.trim();if(!v)return;if(MVS.on)return mvAnswer(v);ogNote(mi,v);const r=moveMatch(v,mcur),fb=$("m-fb");
  if(r){moveDone(true,MGAIN[Math.min(mtries,2)],r===1?"Bonne réponse ! (petite faute de frappe acceptée)":mtries?"Bonne réponse avec "+(mtries+1)+" indices !":"Bonne réponse du premier coup !");fb.textContent="";return}
  if(moveMiss()){fb.textContent="";moveDone(false,0);return}
- fb.className="fb ko";fb.textContent=(MKEYS.has(mnorm(v))?"« "+MKEYS.get(mnorm(v))+" » existe bien, mais ce n’est pas celle-ci.":"Ce n’est pas ça.")+" Voici un nouvel indice !";$("m-in").select()};
+ fb.className="fb ko";{const kn=MKEYS.get(mnorm(v))||(XL.mov&&XL.mov[0].get(normL(v)));fb.textContent=kn&&kn!=="?"?Tr("« {0} » existe bien, mais ce n’est pas celle-ci. Voici un nouvel indice !",TNm(kn)):T("Ce n’est pas ça. Voici un nouvel indice !")}$("m-in").select()};
 $("m-skip").onclick=()=>{if(mlock)return;ogNote(mi,null);$("m-fb").textContent="";if(mtries>=2){moveDone(false,0);return}moveMiss();const i=$("m-in");if(i&&!i.disabled)i.focus()};
 $("m-next").onclick=()=>{if(window.TUNQ)return Tunnel.result(TUNQ.ok,TUNQ.lost);if(MVS.on){sfx("clk");mi++;if(mi<mdeck.length)return renderMove();return vsShowEnd(MVS.me,MVS.op,MVS.bot.name,()=>startMovesVs(cat,dif))}mi++;if(mi<mdeck.length)renderMove();else{$("m-fill").style.width="100%";endScreen(score,20,[["Bonnes réponses",found[0],"#17855a"],["Ratées",found[3],"#b3261e"],["Meilleure série",RUN.best,"#e8701c"]])}};
 $("b-mplay").onclick=()=>{clearTimeout(MVS.timer);enterWorld()};
@@ -2248,10 +2338,11 @@ function trainerImg(av,r){const im=new Image(),ex=["png","webp"];let k=0;im.alt=
 function renderTeam(){runMark();tlocked=false;if(tdeck[ti]._j!==undefined)Cyc.mark("equipe",tdeck[ti]._j);const r=tcur=tdeck[ti],uniq=[...new Set(r.team)],n=uniq.length;
  $("t-num").textContent="Manche "+(ti+1)+" sur "+tdeck.length;$("t-pts").textContent="Note : "+fmt(score)+" / "+tdeck.length;$("t-fill").style.width=(ti/tdeck.length*100)+"%";
  const src=$("t-src");src.textContent=r.src==="anime"?"Anime":"Jeu";src.className="srcb "+(r.src==="anime"?"an":"jv");
- $("t-game").textContent=r.src==="anime"?r.game.replace("Anime · ","Série : "):r.game;
- {const av=$("t-av");av.classList.remove("img");av.textContent=r.name.split(/[\s’']/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();trainerImg(av,r)}
- $("t-name").textContent=r.name;$("t-role").textContent=r.role;
- $("t-moment").textContent=(r.src==="anime"?"Les Pokémon utilisés par "+r.name:"L’équipe de "+r.name)+(r.who?", "+r.who+",":"")+" "+r.moment+".";
+ $("t-game").textContent=UL!=="fr"?TT(r.game):r.src==="anime"?r.game.replace("Anime · ","Série : "):r.game;
+ {const av=$("t-av");av.classList.remove("img");av.textContent=TT(r.name).split(/[\s’']/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();trainerImg(av,r)}
+ ["t-game","t-name","t-role","t-moment"].forEach(k=>$(k).setAttribute("translate","no"));
+ $("t-name").textContent=TT(r.name);$("t-role").textContent=TT(r.role);
+ $("t-moment").textContent=r.who?Tr(r.src==="anime"?"Les Pokémon utilisés par {0}, {1}, {2}.":"L’équipe de {0}, {1}, {2}.",TT(r.name),TT(r.who),TT(r.moment)):Tr(r.src==="anime"?"Les Pokémon utilisés par {0} {1}.":"L’équipe de {0} {1}.",TT(r.name),TT(r.moment));
  let hint="";if(dif.id==="f")hint="Son équipe compte "+n+(n>1?" Pokémon différents.":" Pokémon.");
  else if(dif.id==="m"){let lo=Math.max(1,n-Math.floor(rand()*3)),hi=Math.min(6,lo+2);if(hi-lo<2)lo=Math.max(1,hi-2);hint="Son équipe compte entre "+lo+" et "+hi+" Pokémon différents.";tmax=hi}
  else hint="À toi de deviner combien de Pokémon il possède (6 au maximum) !";if(dif.id==="f")tmax=n;else if(dif.id==="d")tmax=6;
@@ -2273,7 +2364,7 @@ $("t-ok").onclick=()=>{if(tlocked)return;tlocked=true;{const ids=[...document.qu
  const r=$("t-reveal");r.hidden=false;r.className="reveal "+(perfect?"ok gold":gain>0?"ok":"ko");
  r.innerHTML="<span></span><br><b></b><br><small></small><br><i class=\"gain\"></i>";
  r.children[0].textContent=perfect?"Équipe parfaite !":gain>0?good+" bon"+(good>1?"s":"")+" sur "+n+(bad?", "+bad+" erreur"+(bad>1?"s":""):"")+".":"Raté !";
- r.children[2].textContent=tcur.team.map(id=>BY[id][1]).join(", ");r.children[4].textContent=tcur.src==="anime"?"Pokémon utilisés lors de ce combat de l’anime":tcur.game;
+ r.children[2].textContent=tcur.team.map(id=>TN(BY[id][1])).join(LCOM);r.children[4].textContent=tcur.src==="anime"?T("Pokémon utilisés lors de ce combat de l’anime"):TT(tcur.game);r.children[4].setAttribute("translate","no");
  r.querySelector(".gain").textContent="+"+fmt(gain)+(gain>1?" points":" point");
  sfx(perfect?"top":gain>0?"ok":"ko");$("t-pts").textContent="Note : "+fmt(score)+" / "+tdeck.length;$("t-ok").hidden=true;
  $("t-next").textContent=ti===tdeck.length-1?"Voir ma note":"Dresseur suivant";$("t-next").hidden=false;$("t-next").focus()};
@@ -2289,15 +2380,21 @@ addEventListener("pagehide",cheatAbort);
 $("cheat-ok").onclick=()=>{$("cheat").hidden=true;enterWorld();if(cheatTun)setTimeout(()=>{try{(World.atTunnel?World.atTunnel():World.tp(16,4,"down"))}catch(e){}},40);cheatTun=false};
 
 /* Trouve le type */
-(function(){let pend=0;const idx=()=>new Map(TYPES.map((t,i)=>[t,i]));let M=null;
- const deco=()=>{pend=0;M=M||idx();document.querySelectorAll(".tchip:not([data-ic]),.xpad button:not([data-ic]),.tty em:not([data-ic])").forEach(el=>{el.dataset.ic=1;const t=M.get(el.textContent.trim());if(t===undefined)return;try{const im=new Image();im.src=PXI.icon(t,32);im.className="tico";im.alt="";el.prepend(im)}catch(e){}})};
+(function(){let pend=0;const idx=()=>new Map(TYPES.map((t,i)=>[t,i]).concat(TYPES.map((t,i)=>[TN(t),i])));let M=null;
+ const deco=()=>{pend=0;M=idx();document.querySelectorAll(".tchip:not([data-ic]),.xpad button:not([data-ic]),.tty em:not([data-ic])").forEach(el=>{el.dataset.ic=1;const t=M.get(el.textContent.trim());if(t===undefined)return;try{const im=new Image();im.src=PXI.icon(t,32);im.className="tico";im.alt="";el.prepend(im)}catch(e){}})};
  addEventListener("DOMContentLoaded",()=>new MutationObserver(()=>{if(!pend)pend=requestAnimationFrame(deco)}).observe(document.body,{childList:true,subtree:true}));if(document.body)new MutationObserver(()=>{if(!pend)pend=requestAnimationFrame(deco)}).observe(document.body,{childList:true,subtree:true})})();
 const TCOL=["#9a9a78","#c03028","#8f7fd8","#a040a0","#d0a850","#b8a038","#98b020","#705898","#9898b8","#e8701c","#4f86e8","#5fb83a","#e0b000","#f04e88","#5ec8c8","#6a3cf0","#5c4636","#e06ea8"];
 const TALIAS={};[["normal"],["combat","fighting","fight","combattant"],["vol","flying","fly","volant"],["poison"],["sol","ground","terre"],["roche","rock","roc","rocher"],["insecte","bug","insect","insectes"],["spectre","ghost","fantome"],["acier","steel","metal"],["feu","fire"],["eau","water"],["plante","grass","herbe","plantes"],["electrik","electrique","electric","elec","electricite"],["psy","psychic","psychique"],["glace","ice"],["dragon"],["tenebres","tenebre","dark","tenebreux"],["fee","fairy","fees","fee"]].forEach((a,k)=>a.forEach(w=>TALIAS[w]=k));
 const TSTOP=new Set(["et","and","type","types","de","du","le","la","les","plus","ou","or"]);
-function parseTypes(v){const words=v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").split(/[^a-z]+/).filter(w=>w&&!TSTOP.has(w));
- const got=new Set(),bad=[];
- for(const w of words){let k=TALIAS[w];if(k===undefined&&w.length>=4){const m=Object.keys(TALIAS).filter(a=>a.length>=4&&lev(w,a)<=1).map(a=>TALIAS[a]);if(m.length&&m.every(x=>x===m[0]))k=m[0]}
+function parseTypes(v){const got=new Set(),bad=[];
+ if(XL.typ&&/[^\x00-\u024f]/.test(v)){let s=normL(v);const S=XL.typS;
+  while(s){const f=S.find(x=>s.startsWith(x[0]));if(f){if(f[1]>=0)got.add(f[1]);s=s.slice(f[0].length);continue}
+   let j=1;while(j<s.length&&!S.some(x=>s.startsWith(x[0],j)))j++;bad.push(s.slice(0,j));s=s.slice(j)}
+  return {got,bad}}
+ const words=v.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").split(/[^a-z]+/).filter(w=>w&&!TSTOP.has(w));
+ for(const w of words){let k=TALIAS[w];if(k===undefined&&XL.typ){const x=XL.typ.get(w);if(x===-1)continue;if(x!==undefined)k=x}
+  if(k===undefined&&w.length>=4){const al=Object.keys(TALIAS).map(a=>[a,TALIAS[a]]).concat(XL.typS?XL.typS.filter(x=>x[1]>=0&&/^[a-z]+$/.test(x[0])):[]);
+   const m=al.filter(a=>a[0].length>=4&&lev(w,a[0])<=1).map(a=>a[1]);if(m.length&&m.every(x=>x===m[0]))k=m[0]}
   if(k===undefined)bad.push(w);else got.add(k)}
  return {got,bad}}
 const chip=(t,el)=>{const e=document.createElement(el||"em");e.className="tchip";e.style.setProperty("--tc",TCOL[t]);e.textContent=TYPES[t];return e};
@@ -2329,7 +2426,7 @@ $("x-go").onclick=async()=>{if(xrun||xgoBusy)return;
  if(Auth.cur&&!XVS.on&&!window.TUNQ){xgoBusy=true;const r=await ogBegin("types",dif.id);xgoBusy=false;if(r===null)return;if(r){xdeck=ogTake();xi=0;OG.on=true;OG.pend=false}if(scr!=="xplay")return}
  xgo()};
 function xgo(){if(xrun)return;xrun=true;sfx("clk");$("x-go").hidden=true;$("x-rules").hidden=true;$("x-form").hidden=false;
- if(dif.id==="f"){const pad=$("x-pad");TORDER.forEach(k=>{const b=chip(k,"button");b.type="button";b.dataset.k=k;b.onclick=()=>{const inp=$("x-in");inp.value=xhave.size&&xcur&&xcur[3].length>1?TYPES[k]+" ":(inp.value.trim()+" "+TYPES[k]).trim()+" ";inp.focus()};pad.appendChild(b)})}
+ if(dif.id==="f"){const pad=$("x-pad");TORDER.forEach(k=>{const b=chip(k,"button");b.type="button";b.dataset.k=k;b.onclick=()=>{const inp=$("x-in");inp.value=xhave.size&&xcur&&xcur[3].length>1?TN(TYPES[k])+" ":(inp.value.trim()+" "+TN(TYPES[k])).trim()+" ";inp.focus()};pad.appendChild(b)})}
  if(XVS.on)XVS.turn=DV.live?DV.first:Math.random()<.5?"me":"op";
  xlast=performance.now();xtick=setInterval(xloop,50);xshow()}
 /* Image du Pokémon : images/pokemon/<n°>.webp ; forme régionale <n°>-<forme>.webp ; autre forme (Méga…) <id PokéAPI>.webp */
@@ -2345,7 +2442,7 @@ function xpic(p){const box=$("x-img");box.hidden=true;box.innerHTML="";const o=x
 function xshow(){runMark();xcur=xdeck[xi%xdeck.length];Cyc.mark("types",xcur.length===5?xcur[4]:xcur[0]);xhave=new Set();xmiss=0;xbusy=false;const p=xcur,n=p[3].length;
  $("x-card").classList.remove("good");$("x-time").classList.remove("good");$("x-ok").textContent="";$("x-chips").innerHTML="";
  $("x-num").textContent="n° "+String(p[0]).padStart(3,"0");const nm=$("x-name");nm.textContent=p[1];nm.classList.remove("pop");void nm.offsetWidth;nm.classList.add("pop");
- $("x-en").textContent=p[2]!==p[1]?p[2]+" en anglais":"";xpic(p);
+ $("x-en").setAttribute("translate","no");$("x-en").textContent=UL==="fr"?(p[2]!==p[1]?p[2]+" en anglais":""):UL!=="en"&&p[2]!==TN(p[1])?Tr("{0} en anglais",p[2]):"";xpic(p);
  $("x-count").textContent=dif.id==="f"?(n>1?"2 types à trouver":"1 seul type à trouver"):"";
  $("x-fb").textContent="";const f=$("x-form");f.classList.remove("bad","part");const inp=$("x-in");inp.value="";inp.disabled=false;$("x-sub").disabled=false;inp.focus();paintPad();
  if(XVS.on)xvShow()}
@@ -2398,7 +2495,7 @@ const VS={N:10,TMAX:20000,deck:null,i:0,k:0,me:0,op:0,cl:null,ans:null,bot:null,
  BOT:{f:{name:"Malia",p:[.3,.55,.75],d:[5000,15000]},m:{name:"Malia",p:[.45,.7,.88],d:[4000,13000]},d:{name:"Malia",p:[.6,.82,.95],d:[3000,11000]}}};
 function vsClear(){clearInterval(VS.tick);VS.timers.forEach(clearTimeout);VS.timers=[]}
 function vsLater(f,ms){VS.timers.push(setTimeout(f,ms))}
-function vsName(){return (Auth.name&&Auth.name())||"Toi"}
+function vsName(){return (Auth.name&&Auth.name())||T("Toi")}
 function vsInfo(p,k){const ty=p[3],d=dif.id,I={};if(d==="d"){I.types=ty.length>1?[cluesOf.t1,-1]:[-1];if(k>=2)I.color=CHEX[p[8]]}else{I.types=ty.slice();if(d==="m"||k>=1)I.color=CHEX[p[8]];if((d==="m"&&k>=1)||(d==="f"&&k>=2))I.h=p[9]}return I}
 function vsClue(k){const p=VS.deck[VS.i];try{const cv=$("v-myst");if(k===0){cv.style.display="";document.querySelectorAll(".pkwrap").forEach(x=>x.remove());PXI.mysteryScene(cv,vsInfo(p,0))}else PXI.scene(cv,vsInfo(p,k))}catch(e){}
  const li=document.createElement("li"),c=VS.cl[k];li.className="new";if(typeof c==="string")li.textContent=c;else{const d=document.createElement("div"),m=document.createElement("span");m.className="mask";m.textContent=c.m;d.append(c.t,m,c.e);li.appendChild(d)}
@@ -2419,8 +2516,8 @@ function vsWrong(p){const ty=new Set(p[3]),pool=DEX.filter(q=>q[0]!==p[0]&&q[3].
 function vsTime(){const left=Math.max(0,VS.TMAX-(performance.now()-VS.t0));$("v-tfill").style.width=(left/VS.TMAX*100)+"%";$("v-tleft").textContent=Math.ceil(left/1000)+" s";$("v-tfill").parentNode.classList.toggle("low",left<5000);
  if(left<=0){clearInterval(VS.tick);if(VS.ans.me===undefined){VS.ans.me={v:"",ok:false,late:true};if(DV.live)DV.log.rounds[VS.i][VS.k]=null;$("v-in").disabled=$("v-ok").disabled=true;$("v-mest").textContent="temps écoulé";$("v-fb").textContent="Temps écoulé !"}if(VS.ans.op===undefined){VS.ans.op={v:"",ok:false,late:true}}vsCheck()}}
 $("v-form").onsubmit=e=>{e.preventDefault();if(VS.lock||!VS.ans||VS.ans.me!==undefined)return;const v=$("v-in").value,p=VS.deck[VS.i];
- if(!norm(v)){$("v-fb").textContent="Écris le nom d’un Pokémon.";$("v-in").focus();return}
- const g=norm(v);if(!isRight(v,p)){if(p.form&&baseKeys(p).includes(g)){$("v-fb").textContent="Presque ! Précise la forme (ex. « "+BY[p[0]][1]+" de… »).";$("v-in").focus();return}
+ if(!norm(v)&&!normL(v)){$("v-fb").textContent="Écris le nom d’un Pokémon.";$("v-in").focus();return}
+ const g=norm(v);if(!isRight(v,p)){if(p.form&&(baseKeys(p).includes(g)||XL.ans&&XL.ans.some(M=>M.get(normL(v))===String(p[0])))){$("v-fb").textContent="Presque ! Précise la forme (ex. « "+BY[p[0]][1]+" de… »).";$("v-in").focus();return}
   if(BREED[p.form]&&baseKeys(p).some(b=>REGW.Paldea.some(r=>b+r===g||r+b===g))){$("v-fb").textContent="Presque ! Précise la race : Combative, Flamboyante ou Aquatique.";$("v-in").focus();return}}
  VS.ans.me={v:v.trim().slice(0,30),ok:isRight(v,p)};if(DV.live)DV.log.rounds[VS.i][VS.k]=v.slice(0,80);$("v-in").disabled=$("v-ok").disabled=true;$("v-mest").textContent="a répondu";sfx("clk");
  $("v-fb").textContent=VS.ans.op===undefined?"Réponse envoyée ! On attend la réponse de "+VS.bot.name+"…":"";vsCheck()};
@@ -2477,7 +2574,7 @@ function tvsCheck(){if(!TVS.mine||!TVS.his)return;clearInterval(TVS.tick);const 
  TVS.me+=gm;TVS.op+=go;tvsBar();runHit(gm===1);
  const sum=x=>x.good+" bon"+(x.good>1?"s":"")+", "+x.bad+" erreur"+(x.bad>1?"s":"");$("tv-mest").textContent=sum(me);$("tv-opst").textContent=sum(op);
  const r=$("t-reveal");r.hidden=false;r.className="reveal "+(gm>go?"ok gold":gm===go?"ok":"ko");r.innerHTML="<span></span><br><b></b><br><small></small>";
- r.children[0].textContent=msg;r.children[2].textContent=tcur.team.map(id=>BY[id][1]).join(", ");r.children[4].textContent="Toi : "+sum(me)+" · "+TVS.bot.name+" : "+sum(op)+" (sur "+n+")";
+ r.children[0].textContent=msg;r.children[2].textContent=tcur.team.map(id=>TN(BY[id][1])).join(LCOM);r.children[4].textContent="Toi : "+sum(me)+" · "+TVS.bot.name+" : "+sum(op)+" (sur "+n+")";
  $("t-fb").textContent="";sfx(gm>go?"top":gm===go?"ok":"ko");$("t-next").textContent=ti===tdeck.length-1?"Voir le résultat":"Dresseur suivant";$("t-next").hidden=false;$("t-next").focus()}
 
 /* ===================== Duel contre l’IA : Trouve le type (uniquement sur l’île) =====================
@@ -2499,7 +2596,7 @@ function xvShow(){clearTimeout(XVS.timer);if(DV.live&&DV.pen){const k=DV.pen.who
  inp.placeholder=me?"Son ou ses types, ex. : Feu Vol":XVS.bot.name+" réfléchit…";if(me)inp.focus();else{const b=XVS.bot,p=xcur,sc=DV.live?DV.bot[DV.bi++%DV.bot.length]:null;DV.cur=sc;XVS.timer=setTimeout(()=>xvBot(p),sc?Math.max(0,sc[1]-2200):b.d[0]+Math.random()*(b.d[1]-b.d[0]))}}
 function xvBot(p){if(!XVS.on||!xrun||xcur!==p||XVS.turn!=="op")return;const T=p[3],sc=DV.live?DV.cur:null,ok=sc?!!sc[0]:Math.random()<XVS.bot.p;let ans;
  if(ok)ans=shuffle(T.slice());else{const others=TORDER.filter(k=>!T.includes(k));ans=T.length>1&&Math.random()<.5?[T[Math.floor(Math.random()*2)]]:T.length>1?[T[0],others[Math.floor(Math.random()*others.length)]]:[others[Math.floor(Math.random()*others.length)]]}
- const txt=ans.map(k=>TYPES[k]).join(" "),inp=$("x-in");let n=0;inp.value="";$("xv-opst").textContent="écrit…";
+ const txt=ans.map(k=>TN(TYPES[k])).join(" "),inp=$("x-in");let n=0;inp.value="";$("xv-opst").textContent="écrit…";
  const per=sc?Math.max(20,(2200-570)/txt.length):0;
  const step=()=>{if(!XVS.on||!xrun||xcur!==p||XVS.turn!=="op")return;n++;inp.value=txt.slice(0,n);if(n<txt.length)XVS.timer=setTimeout(step,sc?per:70+Math.random()*90);else XVS.timer=setTimeout(()=>{if(XVS.on&&xrun&&xcur===p){if(sc)XVS.top=Math.max(1,DV.topStart-sc[1]);xvJudge("op",new Set(ans),[])}},450)};XVS.timer=setTimeout(step,120)}
 function xvJudge(who,got,bad){if(xbusy)return;const T=new Set(xcur[3]),ok=!bad.length&&got.size===T.size&&[...T].every(k=>got.has(k)),ch=$("x-chips");xbusy=true;
@@ -2523,12 +2620,12 @@ function mvBar(){const on=MVS.on;$("mv-bar").hidden=!on;$("mv-act").hidden=!on;$
  $("mv-me").textContent=vsName();$("mv-op").textContent=MVS.bot.name+" (IA)";$("mv-mepts").textContent=fmt(MVS.me);$("mv-oppts").textContent=fmt(MVS.op);$("mv-round").textContent="Manche "+(mi+1)+" / "+mdeck.length;
  $("mv-mest").textContent=mlock?"":MVS.my?"a répondu":"à toi de répondre";$("mv-opst").textContent=mlock?"":MVS.bt?"a répondu":"réfléchit…"}
 function mvRound(){clearTimeout(MVS.timer);MVS.my=0;MVS.bt=0;MVS.lvl=MVS.LV[dif.id]||1;mtries=MVS.lvl;paintMoveClues();$("mv-log").innerHTML="";mvBar();const b=MVS.bot,sc=DV.live&&DV.bot[mi];MVS.t0=performance.now();MVS.timer=setTimeout(mvBot,sc?sc[1]:b.d[0]+Math.random()*(b.d[1]-b.d[0]))}
-function mvLog(who,txt,ok){const d=document.createElement("div");d.className="mvl "+who+" "+(ok?"ok":"ko");d.innerHTML="<b></b><span></span>";d.children[0].textContent=who==="me"?vsName():MVS.bot.name;d.children[1].textContent="« "+txt+" » "+(ok?"✓":"✗");const L=$("mv-log");L.prepend(d);while(L.children.length>4)L.lastChild.remove()}
+function mvLog(who,txt,ok){const d=document.createElement("div");d.className="mvl "+who+" "+(ok?"ok":"ko");d.innerHTML="<b></b><span></span>";d.children[0].setAttribute("translate","no");d.children[0].textContent=who==="me"?vsName():tx(MVS.bot.name);const sh=MOVES.some(x=>x[0]===txt)?TNm(txt):txt;d.children[1].setAttribute("translate","no");d.children[1].textContent=q(sh)+" "+(ok?"✓":"✗");const L=$("mv-log");L.prepend(d);while(L.children.length>4)L.lastChild.remove()}
 function mvClue(){if(MVS.lvl<2){MVS.lvl++;mtries=MVS.lvl;paintMoveClues()}mvBar()}
 function mvBot(){if(!MVS.on||mlock||scr!=="mplay"||MVS.bt)return;const m=mcur,sc=DV.live&&DV.bot[mi],ok=sc?!!sc[0]:Math.random()<MVS.bot.p;
  if(ok){mvLog("op",m[0],true);return mvDone("op")}
- let wrong;const opts=[...document.querySelectorAll("#m-opts .mopt")].filter(x=>x.firstChild.textContent!==m[0]&&!x.dataset.bot&&!x.classList.contains("bad"));
- if(opts.length&&dif.id==="f"){const x=opts[Math.floor(Math.random()*opts.length)];x.dataset.bot=1;x.classList.add("bad");x.disabled=true;const t=document.createElement("i");t.className="tbot";t.textContent=MVS.bot.name;x.appendChild(t);wrong=x.firstChild.textContent}
+ let wrong;const opts=[...document.querySelectorAll("#m-opts .mopt")].filter(x=>x.dataset.mv!==m[0]&&!x.dataset.bot&&!x.classList.contains("bad"));
+ if(opts.length&&dif.id==="f"){const x=opts[Math.floor(Math.random()*opts.length)];x.dataset.bot=1;x.classList.add("bad");x.disabled=true;const t=document.createElement("i");t.className="tbot";t.textContent=MVS.bot.name;x.appendChild(t);wrong=x.dataset.mv}
  else{const pool=MOVES.filter(x=>x!==m&&x[1]===m[1]);wrong=(pool.length?pool:MOVES)[Math.floor(Math.random()*(pool.length||MOVES.length))][0]}
  MVS.bt=1;mvLog("op",wrong,false);sfx("bump");mvBar();mvCheckEnd()}
 function mvAnswer(v,b){const m=mcur;if(mlock||MVS.my)return;if(DV.live)DV.log.rounds[mi]={a:String(v).slice(0,80),t:Math.round(performance.now()-MVS.t0)};const ok=b?v===m[0]:!!moveMatch(v,m);
@@ -2539,7 +2636,7 @@ function mvAnswer(v,b){const m=mcur;if(mlock||MVS.my)return;if(DV.live)DV.log.ro
 function mvCheckEnd(){if(!mlock&&MVS.my&&MVS.bt)mvDone(null)}
 function mvDone(w){mlock=true;clearTimeout(MVS.timer);const m=mcur;if(w==="me")MVS.me++;else if(w==="op")MVS.op++;runHit(w==="me");
  $("m-card").classList.add(w==="me"?"flash-ok":"flash-ko");$("m-in").disabled=$("m-ok").disabled=true;
- document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.textContent.startsWith(m[0])&&x.firstChild.textContent===m[0])x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim")});
+ document.querySelectorAll("#m-opts .mopt").forEach(x=>{x.disabled=true;if(x.dataset.mv===m[0])x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim")});
  const r=$("m-reveal");r.hidden=false;r.className="reveal "+(w==="me"?"ok gold":w?"ko":"ko");r.innerHTML="<span></span><br><b></b><br><small></small>";
  r.children[0].textContent=w==="me"?"Tu as trouvé le premier ! +1 point":w==="op"?MVS.bot.name+" a trouvé… +1 point pour lui":"Personne n’a trouvé ! C’était :";r.children[2].textContent=m[0];
  r.children[4].textContent=TYPES[m[1]]+" · "+MCAT[m[2]][0]+(m[3]?" · puissance "+m[3]:"");$("m-fb").textContent="";sfx(w==="me"?"top":"ko");mvBar();
@@ -2796,7 +2893,7 @@ function paint(now){const zp=zstyle(zoneOf(Math.max(0,-P.y)));
  if(JNG)jungleLight(now);if(ARN)arenaLight(now);
  // bandeau de zone
  if(banner&&now-banner.t<3600){const a=Math.min(1,(now-banner.t)/300,(3600-(now-banner.t))/500);cx.globalAlpha=a;const fs=Math.round(7*S);cx.font="900 "+fs+"px system-ui,sans-serif";cx.textAlign="center";cx.textBaseline="middle";
-  const w=cx.measureText(banner.txt).width+fs*2,y0=Math.round(CH*.22);cx.fillStyle="rgba(10,8,20,.75)";cx.fillRect(CW/2-w/2,y0-fs,w,fs*2.2);cx.fillStyle="#ffd23f";cx.fillText(banner.sub,CW/2,y0-fs*.35);cx.fillStyle="#fff";cx.font="900 "+Math.round(fs*.8)+"px system-ui,sans-serif";cx.fillText(banner.txt,CW/2,y0+fs*.55);cx.globalAlpha=1}}
+  const btx=tx(banner.txt),w=cx.measureText(btx).width+fs*2,y0=Math.round(CH*.22);cx.fillStyle="rgba(10,8,20,.75)";cx.fillRect(CW/2-w/2,y0-fs,w,fs*2.2);cx.fillStyle="#ffd23f";cx.fillText(tx(banner.sub),CW/2,y0-fs*.35);cx.fillStyle="#fff";cx.font="900 "+Math.round(fs*.8)+"px system-ui,sans-serif";cx.fillText(btx,CW/2,y0+fs*.55);cx.globalAlpha=1}}
 const CXw=()=>IN0+INW/2;
 /* ---------- Déplacement : en avant et sur les côtés, jamais en arrière ---------- */
 const nextGate=()=>{let k=1;while(open[k])k++;return k};
@@ -2947,7 +3044,7 @@ function scoreRows(c,box){const rec=Auth.rec(),st=Auth.stats();box.innerHTML="";
   d.innerHTML='<div class="top"><b></b><strong></strong></div><div class="meter"><i></i></div><div class="det"></div>';
   d.querySelector("b").textContent=df.name;d.querySelector("strong").textContent=b!==undefined?recTxt(c,b):"—";
   d.querySelector("i").style.width=(b!==undefined?Math.min(1,b/(c.open?60:n))*100:0)+"%";
-  d.querySelector(".det").textContent=s?[s.plays+(s.plays>1?" parties":" partie"),"moyenne "+(c.open?fmt(Math.round(s.sum/s.plays*10)/10)+" "+c.unit:fmt(Math.round(s.sum/s.plays*n*100)/100)+" / "+n),s.perfect?s.perfect+" sans faute":"","dernière : "+new Date(s.last).toLocaleDateString("fr-FR")].filter(Boolean).join(" · "):(b!==undefined?"Record enregistré":"Pas encore joué");
+  d.querySelector(".det").textContent=s?[s.plays+(s.plays>1?" parties":" partie"),"moyenne "+(c.open?fmt(Math.round(s.sum/s.plays*10)/10)+" "+c.unit:fmt(Math.round(s.sum/s.plays*n*100)/100)+" / "+n),s.perfect?s.perfect+" sans faute":"","dernière : "+new Date(s.last).toLocaleDateString(NLOC)].filter(Boolean).join(" · "):(b!==undefined?"Record enregistré":"Pas encore joué");
   box.appendChild(d)})}
 /* Classements : une seule liste dans l'ordre, et ta place épinglée en bas, en couleur */
 const RK={solo:{t:"Classement du Parc",sub:"Tous les dresseurs, classés selon leurs Points de Parc.",c:"#d8352a"},
@@ -2956,7 +3053,7 @@ const RK={solo:{t:"Classement du Parc",sub:"Tous les dresseurs, classés selon l
 let rkKind="solo";
 const rkOrd=r=>r===1?"1er":r+"e";
 function rkLi(o){const li=document.createElement("li"),k=o.rank-1;li.className=(k<3?"g"+(k+1):"")+(o.me?" me lme":"");li.innerHTML="<span class=\"lr\"></span><span class=\"ln\"><b></b><small></small></span><span class=\"lp\"></span>";
- li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||o.rank;li.querySelector("b").textContent=o.name;li.querySelector("small").textContent=o.sub;li.querySelector(".lp").textContent=o.val;return li}
+ li.querySelector(".lr").textContent=["🥇","🥈","🥉"][k]||o.rank;li.querySelector("b").textContent=o.name;li.querySelector("b").setAttribute("translate","no");li.querySelector("small").textContent=o.sub;li.querySelector(".lp").textContent=o.val;return li}
 function rkMe(o){const d=$("rk-me");d.hidden=false;d.className="rkme";d.innerHTML="";d.onclick=null;
  if(!o||typeof o==="string"){d.classList.add("solo");const t=document.createElement("div");t.textContent=o||(Auth.cur?"Tu n’es pas encore classé : joue une partie pour apparaître ici !":"Tu joues en invité : crée un compte pour apparaître dans le classement.");d.appendChild(t);
   if(!Auth.cur){const b=document.createElement("button");b.className="ghost";b.textContent="Créer un compte";b.onclick=e=>{e.stopPropagation();openAuth("signup")};d.appendChild(b)}return}
@@ -2983,15 +3080,16 @@ $("f-auth").onsubmit=async e=>{e.preventDefault();const n=$("a-name").value.trim
  $("a-submit").disabled=false};
 $("a-guest").onclick=()=>{Auth.guest=true;refreshWho();showMenu()};
 $("b-auth").onclick=goHome;
-function refreshWho(){$("who").textContent=Auth.cur?"Connecté : "+Auth.name():Auth.guest?"Mode invité":""}
-function paintAcct(){const n=Auth.name();$("acct-name").textContent=n||(Auth.guest?"Invité":"Non connecté");$("acct-btn").textContent=n?"Se déconnecter":"Se connecter";$("s-del").hidden=!n;$("s-del").textContent="Supprimer mon compte";delete $("s-del").dataset.c}
+function refreshWho(){const w=$("who");w.setAttribute("translate",Auth.cur?"no":"yes");w.textContent=Auth.cur?Tr("Connecté : {0}",Auth.name()):Auth.guest?"Mode invité":""}
+function paintAcct(){const n=Auth.name();$("acct-name").setAttribute("translate",n?"no":"yes");$("acct-name").textContent=n||(Auth.guest?"Invité":"Non connecté");$("acct-btn").textContent=n?"Se déconnecter":"Se connecter";$("s-del").hidden=!n;$("s-del").textContent="Supprimer mon compte";delete $("s-del").dataset.c}
 let dt;$("s-del").onclick=()=>{const b=$("s-del");if(b.dataset.c){clearTimeout(dt);b.disabled=true;Auth.remove().then(()=>{b.disabled=false;refreshWho();closeSet();goHome();$("who").textContent="Ton compte a bien été supprimé."}).catch(e=>{b.disabled=false;delete b.dataset.c;b.textContent=e.message.length<60?e.message:"Serveur injoignable, réessaie plus tard."})}else{b.dataset.c=1;b.textContent="Sûr ? Tout sera effacé";dt=setTimeout(()=>{delete b.dataset.c;b.textContent="Supprimer mon compte"},4000)}};
 /* Pages légales */
-function openLegal(k){const d=LEGAL[k];$("legal-t").textContent=d.t;$("legal-body").innerHTML=d.h;document.querySelectorAll("#s-legal .tab").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(!modal.hidden)modal.hidden=true;show("legal")}
+function openLegal(k){const P=window.I18N_PACK,tr=UL!=="fr"&&P&&P.legal&&P.legal[k],d=tr||LEGAL[k];$("legal-t").textContent=d.t;const lb=$("legal-body");if(tr)lb.setAttribute("translate","no");else lb.removeAttribute("translate");lb.innerHTML=tr?d.h.replace(/\{PSEUDO\}/g,LEGAL_PSEUDO).replace(/\{MAIL\}/g,LEGAL_MAIL):d.h;$("legal-t").setAttribute("translate",tr?"no":"yes");document.querySelectorAll("#s-legal .tab").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(!modal.hidden)modal.hidden=true;show("legal")}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();openLegal(a.dataset.legal)}const tb=e.target.closest("#s-legal .tab");if(tb)openLegal(tb.dataset.tab)});
 $("b-legal").onclick=()=>{prevScr==="home"?goHome():show(prevScr)};
 $("acct-btn").onclick=()=>{if(Auth.cur){Auth.logout();refreshWho();closeSet();goHome()}else{closeSet();openAuth("login")}};
 refreshWho();
+if(!LANG)langPicker();
 /* Couper le son quand la page est cachée ou fermée */
 let lastFrame=performance.now(),pausedByHide=false;
 (function hb(){lastFrame=performance.now();requestAnimationFrame(hb)})();
@@ -3334,7 +3432,11 @@ W:["10001","10001","10001","10101","10101","11011","10001"],X:["10001","10001","
 "'":["1","1","0","0","0","0","0"]," ":["000","000","000","000","000","000","000"]};
 function pxText(s){const out=[];for(let ch of s.replace(/[’‘`]/g,"'").toUpperCase()){if(ch==="É"){out.push({g:PXF.E,acc:true});continue}if(!PXF[ch])ch=ch.normalize("NFD")[0];const g=PXF[ch];if(g)out.push({g})}return out}
 const SIGN={};
-function signImg(txt,col){const k=txt+col;if(SIGN[k])return SIGN[k];const gl=pxText(txt);let W=0;gl.forEach((g,i)=>W+=g.g[0].length+(i<gl.length-1?1:0));
+function signImg(txt,col){txt=tx(txt);const k=txt+col;if(SIGN[k])return SIGN[k];
+ if([...txt.replace(/[’‘`]/g,"'").toUpperCase()].some(ch=>ch!=="É"&&!PXF[ch]&&!PXF[ch.normalize("NFD")[0]])){const m=mk(8,8).getContext("2d"),F="bold 9px system-ui,-apple-system,'Hiragino Sans','Microsoft YaHei',sans-serif";m.font=F;
+  const W2=Math.ceil(m.measureText(txt).width),w=W2+10,h=16,t=mk(w,h+3),c=t.getContext("2d");c.fillStyle="#6b3f22";c.fillRect(3,h-1,2,4);c.fillRect(w-5,h-1,2,4);c.fillStyle="#2a1d18";c.fillRect(1,0,w-2,h);c.fillRect(0,1,w,h-2);
+  c.fillStyle="#93592f";c.fillRect(1,1,w-2,h-2);c.fillStyle="#fff3d6";c.fillRect(2,2,w-4,h-4);c.fillStyle=col;c.fillRect(2,2,w-4,1);c.font=F;c.fillStyle="#3a2418";c.textBaseline="middle";c.fillText(txt,5,h/2+1);return SIGN[k]=t}
+ const gl=pxText(txt);let W=0;gl.forEach((g,i)=>W+=g.g[0].length+(i<gl.length-1?1:0));
  const w=W+8,h=7+2+8,t=mk(w,h+3),c=t.getContext("2d");
  c.fillStyle="#6b3f22";c.fillRect(3,h-1,2,4);c.fillRect(w-5,h-1,2,4);
  c.fillStyle="#2a1d18";c.fillRect(1,0,w-2,h);c.fillRect(0,1,w,h-2);
@@ -3408,7 +3510,7 @@ function stallArt(kind,f){const t=mk(SW,SH),c=t.getContext("2d");
 const STALL={};
 /* Texte net (en surimpression) du grand tableau et du podium */
 function topList(){try{return typeof leaderboard==="function"?leaderboard():[]}catch(e){return []}}
-function lbl(c,txt,x,y,col,fs,al){c.font="800 "+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign=al||"left";c.lineWidth=Math.max(2,fs/5);c.strokeStyle="rgba(10,12,30,.85)";c.strokeText(txt,x,y);c.fillStyle=col;c.fillText(txt,x,y)}
+function lbl(c,txt,x,y,col,fs,al,raw){if(!raw&&typeof tx==="function")txt=tx(txt);c.font="800 "+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign=al||"left";c.lineWidth=Math.max(2,fs/5);c.strokeStyle="rgba(10,12,30,.85)";c.strokeText(txt,x,y);c.fillStyle=col;c.fillText(txt,x,y)}
 function duelList(){try{return typeof duelTop==="function"?duelTop():[]}catch(e){return []}}
 function boardText(c,X,Y,k,duel){const on=duel==="online",L2=on?[]:duel?duelList():topList(),me=typeof Auth!=="undefined"?Auth.cur:null,fs=Math.max(9,Math.round(5*k)),t=performance.now();
  c.save();c.textBaseline="middle";c.shadowColor="rgba(255,200,60,.7)";c.shadowBlur=Math.round(k*(2+Math.sin(t/400)));lbl(c,on?"CLASSEMENT EN LIGNE":duel?"CLASSEMENT DES DUELS":"CLASSEMENT DU PARC",X+52*k,Y+28.5*k,"#ffd23f",Math.round(fs*1.08),"center");c.shadowBlur=0;
@@ -3416,12 +3518,12 @@ function boardText(c,X,Y,k,duel){const on=duel==="online",L2=on?[]:duel?duelList
  let rows=L2.slice(0,5);const mi=L2.findIndex(r=>r.k===me);if(mi>4)rows=rows.slice(0,4).concat([Object.assign({},L2[mi],{rank:L2[mi].rank||mi+1})]);
  rows.forEach((r,i)=>{const y=Y+(47+i*9.4)*k,rk=r.rank||i+1,col=["#ffd23f","#e6e8f0","#e8a060"][rk-1]||"#b8c2ff",isMe=r.k===me;
   if(isMe){c.fillStyle="rgba(255,255,255,"+(.10+.06*Math.sin(t/300))+")";c.fillRect(X+21*k,y-4*k,62*k,8*k)}
-  lbl(c,rk+".",X+23*k,y,col,fs);const nm=duel?10:11;lbl(c,(r.name.length>nm?r.name.slice(0,nm-1)+"…":r.name),X+31*k,y,isMe?"#ffffff":"#e8ecff",fs);
+  lbl(c,rk+".",X+23*k,y,col,fs);const nm=duel?10:11;lbl(c,(r.name.length>nm?r.name.slice(0,nm-1)+"…":r.name),X+31*k,y,isMe?"#ffffff":"#e8ecff",fs,"left",true);
   if(duel){lbl(c,String(r.w),X+64*k,y,col,fs,"right");lbl(c,(Math.round(r.p*2)/2).toLocaleString("fr-FR"),X+83*k,y,col,fs,"right")}else lbl(c,r.pp.toLocaleString("fr-FR"),X+83*k,y,col,fs,"right")});
  if(rows.length){const hs=Math.max(6,Math.round(fs*.62));if(duel)lbl(c,"VICT.",X+64*k,Y+40*k,"#9fe0b8",hs,"right");lbl(c,"POINTS",X+83*k,Y+40*k,duel?"#9fe0b8":"#ffe9a0",hs,"right")}
  c.restore()}
 function podiumText(c,X,Y,k,duel){const L2=(duel==="online"?[]:duel?duelList():topList()).slice(0,3);if(!L2.length)return;const fs=Math.max(8,Math.round(3.6*k));c.save();c.textBaseline="bottom";
- [[1,11,13],[0,30,5],[2,49,17]].forEach(([i,x,y])=>{const r=L2[i];if(!r)return;lbl(c,r.name.length>10?r.name.slice(0,9)+"…":r.name,X+x*k,Y+y*k,["#ffd23f","#e6e8f0","#e8a060"][i],fs,"center")});c.restore()}const stallFrame=(kind,f)=>{const k=kind+f;return STALL[k]=STALL[k]||stallArt(kind,f)};
+ [[1,11,13],[0,30,5],[2,49,17]].forEach(([i,x,y])=>{const r=L2[i];if(!r)return;lbl(c,r.name.length>10?r.name.slice(0,9)+"…":r.name,X+x*k,Y+y*k,["#ffd23f","#e6e8f0","#e8a060"][i],fs,"center",true)});c.restore()}const stallFrame=(kind,f)=>{const k=kind+f;return STALL[k]=STALL[k]||stallArt(kind,f)};
 
 const SIMG={};function drawStall(c,X,Y,col){SIMG[col]=SIMG[col]||stallImg(col);c.drawImage(SIMG[col],X-4,Y-22)}
 function drawToriiPosts(c,X,Y){c.drawImage(IMG.toriiP,X-4,Y-26)}
@@ -3449,7 +3551,7 @@ IMG.tboard=(()=>{const t=mk(56,40),c=t.getContext("2d");box(c,0,0,56,34,["#3a241
  c.fillStyle="#2a1a55";c.fillRect(4,4,48,8);c.fillStyle="#ff4dd8";c.fillRect(4,12,48,1);box(c,8,34,3,6,RAMP.wood);box(c,45,34,3,6,RAMP.wood);outline(t,"#15131c");return t})();
 function tunBoardText(c,X,Y,k){const R=window.tunRecords?window.tunRecords():{},fs=Math.max(7,Math.round(4*k));c.save();c.textBaseline="middle";
  lbl(c,"TUNNEL INFINI",X+28*k,Y+8*k,"#ffd23f",Math.round(fs*1.05),"center");
- lbl(c,R.top?"Record : "+(R.top.name.length>10?R.top.name.slice(0,9)+"…":R.top.name):"Aucun record",X+28*k,Y+17*k,"#ffffff",fs,"center");
+ lbl(c,R.top?tx("Record :")+" "+(R.top.name.length>10?R.top.name.slice(0,9)+"…":R.top.name):tx("Aucun record"),X+28*k,Y+17*k,"#ffffff",fs,"center",true);
  if(R.top)lbl(c,R.top.d+" m · "+R.top.q+" q.",X+28*k,Y+22.5*k,"#ffd23f",fs,"center");
  lbl(c,R.me?"Toi : "+R.me.d+" m · "+R.me.q+" q.":"Toi : —",X+28*k,Y+28*k,"#9fe0ff",fs,"center");c.restore()}
 add({x:20,y:2,w:3,h:1,im:()=>IMG.tboard,dx:-4,dy:-30,tboard:true,talk:()=>{const R=window.tunRecords?window.tunRecords():{};say("",["Le tableau des records du Tunnel infini.",(R.top?"Record du tunnel : "+R.top.name+", "+R.top.d+" m et "+R.top.q+" question"+(R.top.q>1?"s":"")+".":"Personne n’a encore établi de record.")+" "+(R.me?"Ton record : "+R.me.d+" m et "+R.me.q+" question"+(R.me.q>1?"s":"")+".":"Tu n’as pas encore de record.")],tunQ)}});
@@ -4370,7 +4472,7 @@ function render(){const c=wg,nt=night(),[px,py]=pos();
 const GLC={},GLOWI=r=>{const R=Math.max(4,Math.round(r/3)*3);if(GLC[R])return GLC[R];const t=mk(2*R,2*R),g=t.getContext("2d"),gr=g.createRadialGradient(R,R,0,R,R,R);gr.addColorStop(0,"rgba(255,190,90,.4)");gr.addColorStop(1,"rgba(255,190,90,0)");g.fillStyle=gr;g.fillRect(0,0,2*R,2*R);return GLC[R]=t};
 const RMQ=false;
 function drawTag(){const ta=TP&&TP.alpha!==undefined?TP.alpha:1;if(ta<.05)return;wg.globalAlpha=ta;drawTag0();wg.globalAlpha=1}
-function drawTag0(){const nm=(typeof Auth!=="undefined"&&Auth.name())||"Invité",[px,py]=pos(),p=proj(px*T+8,(py+1)*T);if(!p)return;
+function drawTag0(){const nm=(typeof Auth!=="undefined"&&Auth.name())||tx("Invité"),[px,py]=pos(),p=proj(px*T+8,(py+1)*T);if(!p)return;
  const c=wg,dpr=window.devicePixelRatio||1,k=CS(),fs=Math.max(10,Math.round(11*dpr));c.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";
  const tw=Math.ceil(c.measureText(nm).width),pd=Math.round(5*dpr),bw=tw+2*pd,bh=fs+Math.round(6*dpr),x=Math.round(p[0]-bw/2),y=Math.round(p[1]-(TP?TP.lift*p[2]:0))-25*k-bh-Math.round(3*dpr);
  c.fillStyle="rgba(28,28,38,.82)";c.fillRect(x,y,bw,bh);c.fillStyle="rgba(255,255,255,.18)";c.fillRect(x,y,bw,Math.max(1,Math.round(dpr)));
@@ -4383,8 +4485,9 @@ const lumOf=hx=>{const n=parseInt(hx.slice(1),16);return (.299*(n>>16)+.587*(n>>
 const nameBg=who=>{const p=PAL[who],hp=(HERO["npc_"+who]||{}).p||{},L=p?[p.c[1],p.c[0],p.p[1],p.h[1],p.p[0]]:[hp.j,hp.k,hp.i,hp.x,hp.h];return L.find(x=>x&&lumOf(x)<.55)||"#2a2433"};
 const dlg=$("w-dlg"),dtx=$("w-dtx"),dnm=$("w-dnm"),cho=$("w-cho"),pnl=$("w-panel");
 let Q=null;
-function say(name,lines,opt){mode="dialog";held.length=0;Q={name,lines:lines.slice(),opt:opt||{},i:-1};
- const n=npcs.find(n=>n.name===name);if(n){n.talking=true;const o={up:"down",down:"up",left:"right",right:"left"};n.dir=o[P.dir];Q.npc=n}
+function say(name,lines,opt){mode="dialog";held.length=0;opt=opt||{};if(UL!=="fr"){lines=lines.map(tx);opt=Object.assign({},opt);if(opt.q)opt.q=tx(opt.q);if(opt.choices)opt.choices=opt.choices.map(tx)}
+ const nm0=name;name=tx(name);Q={name,lines:lines.slice(),opt,i:-1};
+ const n=npcs.find(n=>n.name===nm0);if(n){n.talking=true;const o={up:"down",down:"up",left:"right",right:"left"};n.dir=o[P.dir];Q.npc=n}
  dlg.hidden=false;dnm.textContent=name;dnm.hidden=!name;dnm.style.background=Q.npc?nameBg(Q.npc.who):"";sfx("clk");next()}
 let typing=0,full="";
 function next(){clearInterval(typing);Q.i++;
@@ -4396,7 +4499,7 @@ function next(){clearInterval(typing);Q.i++;
 function close(){clearInterval(typing);typing=0;dlg.hidden=true;cho.hidden=true;if(Q&&Q.npc)Q.npc.talking=false;Q=null;if(mode!=="panel")mode="walk"}
 function advance(){if(!Q)return;if(!cho.hidden)return pick();if(typing){clearInterval(typing);typing=0;dtx.textContent=full;dlg.classList.toggle("more",Q.i<Q.lines.length-1||!!Q.opt.q);return}next()}
 let ci=0;
-function openChoice(){ci=0;const labs=(Q&&Q.opt.choices)||["Oui","Non"];cho.innerHTML="";labs.forEach((l,i)=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=e=>{e.stopPropagation();ci=i;pick()};b.onmouseenter=()=>{ci=i;paintCho()};cho.appendChild(b)});cho.hidden=false;paintCho()}
+function openChoice(){ci=0;const labs=(Q&&Q.opt.choices)||[tx("Oui"),tx("Non")];cho.innerHTML="";labs.forEach((l,i)=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=e=>{e.stopPropagation();ci=i;pick()};b.onmouseenter=()=>{ci=i;paintCho()};cho.appendChild(b)});cho.hidden=false;paintCho()}
 const choMove=d=>{const n=cho.children.length;ci=(ci+(d==="up"?-1:1)+n)%n;paintCho()};
 function paintCho(){[...cho.children].forEach((b,i)=>b.classList.toggle("on",i===ci))}
 function pick(){const o=Q.opt,i=ci;if(o.choices){const last=i===o.choices.length-1;sfx(last?"clk":"ok");close();if(o.pick)o.pick(i);return}const yes=i===0;sfx(yes?"ok":"clk");close();if(yes&&o.yes)o.yes();else if(!yes&&o.no)o.no()}
@@ -4430,9 +4533,10 @@ const CRY={};function cryPlay(key){if(typeof ST!=="undefined"&&ST.sfx===false)re
  if(!a){a=CRY[n]=new Audio("images/cris/"+n+".mp3");a.onerror=()=>{CRY[n]=false}}try{a.volume=Math.max(0,Math.min(1,(typeof ST!=="undefined"&&ST.vol!==undefined?ST.vol:.7)*.55));a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 function cryWord(name){const sy=(name.normalize("NFC").match(/[^aeiouyàâäéèêëîïôöûüœ]*[aeiouyàâäéèêëîïôöûüœ]+/gi)||[name]);const s=sy.slice(0,Math.min(2,Math.max(1,sy.length-1))).join("");return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase()}
 const MOODS=["{n} a l’air content de te voir !","{n} te regarde avec curiosité.","{n} semble vouloir jouer avec toi.","{n} remue joyeusement.","{n} se laisse caresser.","{n} pousse un petit cri et reprend sa promenade."];
-function pokeTalk(a){const n=parseInt(a.key,10),p=typeof BY!=="undefined"&&BY[n],name=p?p[1]:"Pokémon",w=cryWord(name);
+function pokeTalk(a){const n=parseInt(a.key,10),p=typeof BY!=="undefined"&&BY[n],name=p?p[1]:"Pokémon";
  const ddx=P.x-a.x,ddy=P.y-a.y;a.dir=Math.abs(ddx)>Math.abs(ddy)?(ddx>0?"right":"left"):(ddy>0?"down":"up");a.wait=Math.max(a.wait,3500);a.talkT=performance.now();a.hop=performance.now();
- cryPlay(a.key);say(name,["« "+w+" "+w.toLowerCase()+"… "+name+" ! »",MOODS[Math.floor(arand()*MOODS.length)].replace("{n}",name)])}
+ cryPlay(a.key);const ln=typeof TN==="function"?TN(name):name,cw=/[\u3000-\u9fff]/.test(ln)?[...ln].slice(0,2).join(""):cryWord(ln);
+ say(name,[Tr("« {0} {1}… {2} ! »",cw,cw.toLowerCase(),ln),tx(MOODS[Math.floor(arand()*MOODS.length)]).replace("{n}",ln)])}
 let hintOn=false;function syncHint(){const on=running&&mode==="walk"&&!!target();if(on!==hintOn){hintOn=on;const h=$("w-e");if(h){h.classList.toggle("on",on);h.setAttribute("aria-hidden",!on)}}}
 addEventListener("keydown",e=>{if(!running||!$("modal").hidden)return;const k=e.code;
  if(k==="ShiftLeft"||k==="ShiftRight")run=true;
@@ -5431,7 +5535,7 @@ let SCN_BUILD="hameau";
 try{declutter()}catch(e){console.warn("décor",e)}SCN_BUILD="ile";try{buildIsland()}catch(e){console.warn("île",e)}SCN_BUILD="arene";try{buildArena()}catch(e){console.warn("sommet",e)}try{const sp=loadPos();if(sp&&(sp.s==="ile"||(sp.s==="arene"&&ARE))){switchScene(sp.s);lastSave=""}}catch(e){console.warn("lieu",e)}
 
 
-return {_d:()=>({objs,FT,npcs,G,solid,T,MW,MH,IMG,TG,DECL_LOG,AMB}),get scene(){return SCN},warp:warpTo,teleport,get tping(){return !!TP},get rain(){return iRain()},setRain(v){IW.force=v===undefined?null:v},sound:iSound,secrets:secGot,atTunnel(){const s=SCN==="ile"?ITUN:SCN==="arene"?ATUN:[16,4,"down"];P.x=s[0];P.y=s[1];P.vx=P.vy=0;P.dir=s[2];P.moving=false;P.mv=false;P.chain=false;P.turn=0},amb:()=>AMB.map(a=>({k:a.key,z:a.z,x:+a.x,y:+a.y})),fly:()=>(AFLY||[]).map(f=>({k:f.key,x:f.x,y:f.y,path:Array.from({length:360},(_,i)=>{const s=f.a;f.a=i/360*6.283;const p=aflyPos(f);f.a=s;return p})})),gnd:(x,y)=>gnd(x,y),stallFrame,banner,reach(){const sx=SCN==="ile"?ISPAWN[0]:SCN==="arene"?ASPAWN[0]:16,sy=SCN==="ile"?ISPAWN[1]:SCN==="arene"?ASPAWN[1]:21,bad=v=>v===2||v===3||v===11,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(bad(G[Y][X])||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(!bad(G[y][x])&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):({0:".",1:"=",2:"~",3:"^",4:"P",5:"o",6:"B",10:":",11:"R",12:"_",13:","})[v]||"?"}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
+return {_d:()=>({objs,FT,npcs,G,solid,T,MW,MH,IMG,TG,DECL_LOG,AMB,P}),get scene(){return SCN},warp:warpTo,teleport,get tping(){return !!TP},get rain(){return iRain()},setRain(v){IW.force=v===undefined?null:v},sound:iSound,secrets:secGot,atTunnel(){const s=SCN==="ile"?ITUN:SCN==="arene"?ATUN:[16,4,"down"];P.x=s[0];P.y=s[1];P.vx=P.vy=0;P.dir=s[2];P.moving=false;P.mv=false;P.chain=false;P.turn=0},amb:()=>AMB.map(a=>({k:a.key,z:a.z,x:+a.x,y:+a.y})),fly:()=>(AFLY||[]).map(f=>({k:f.key,x:f.x,y:f.y,path:Array.from({length:360},(_,i)=>{const s=f.a;f.a=i/360*6.283;const p=aflyPos(f);f.a=s;return p})})),gnd:(x,y)=>gnd(x,y),stallFrame,banner,reach(){const sx=SCN==="ile"?ISPAWN[0]:SCN==="arene"?ASPAWN[0]:16,sy=SCN==="ile"?ISPAWN[1]:SCN==="arene"?ASPAWN[1]:21,bad=v=>v===2||v===3||v===11,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(bad(G[Y][X])||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(!bad(G[y][x])&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):({0:".",1:"=",2:"~",3:"^",4:"P",5:"o",6:"B",10:":",11:"R",12:"_",13:","})[v]||"?"}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
 })();
 
 /* Transition : cercle noir pixelisé qui se ferme puis se rouvre */
