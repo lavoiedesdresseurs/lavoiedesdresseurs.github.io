@@ -4173,9 +4173,9 @@ const AMB_BASE=new Set(["194","195","658","25","133","58","585","585-automne","5
 const PHGT=k=>{const n=parseInt(k,10),p=typeof BY!=="undefined"&&BY[n];return p?p[9]/10:1};
 const PSCC=new Map();
 /* Retouches à la main : ces Pokémon paraissaient trop imposants à l’écran (géants du Sommet, Milobellus, singes de l’île, Akwakwak, Ronflex) */
-const PSZK={"249":.45,"250":.5,"350":.72,"812":.78,"766":.8,"55":.55,"143":.64};
+const PSZK={"249":.45,"250":.5,"350":.72,"812":.62,"766":.62,"770":.7,"55":.55,"143":.64},PSZK_SEA={"350":.42}; // en mer (île), Milobellus est encore plus réduit
 function psc(key,an,cap){const c=key+"|"+an+"|"+cap;let v=PSCC.get(c);if(v!==undefined)return v;const m=pmeta(key,an)||pmeta(key,"walk");if(!m)return .5;
- const h=PHGT(key),H=Math.max(10,Math.min(cap||60,h<=2.5?20*h:50+28*Math.pow(h-2.5,.8))*(PSZK[key.split("-")[0]]||1)),body=Math.max(8,m.by-(m.ty||0));v=Math.max(.2,Math.min(3,H/body));PSCC.set(c,v);return v}
+ const h=PHGT(key),H=Math.max(10,Math.min(cap||60,h<=2.5?20*h:50+28*Math.pow(h-2.5,.8))*((cap===130&&PSZK_SEA[key.split("-")[0]])||PSZK[key.split("-")[0]]||1)),body=Math.max(8,m.by-(m.ty||0));v=Math.max(.2,Math.min(3,H/body));PSCC.set(c,v);return v}
 const capOf=z=>z==="sea"?130:z==="water"?44:z==="fly"?100:60;
 const PSC=(k,z)=>psc(k,"walk",capOf(z||(SCN==="ile"?"sea":"water")));
 /* Un Pokémon aquatique ne va que là où tout son corps reste au-dessus de l’eau : la case et ses voisines couvertes par son image
@@ -4209,9 +4209,11 @@ let AMB_Z=ambZones();
 // le coin du portail (sous la Promenade) est réservé : aucun Pokémon n’y va
 const PRIV=(x,y)=>SCN==="arene"?(x>=20&&x<=26&&y>=16)||(x>=33&&x<=43&&y>=12&&y<=18):SCN==="ile"?((x>=20&&x<=26&&y>=16&&y<=20)||(x>=29&&y<=2)||(x>=29&&x<=30&&y>=20)):x>=40&&x<=45&&y>=17&&y<=21;
 const landOK=(x,y)=>x>=2&&y>=2&&x<MW-2&&y<MH-2&&!PRIV(x,y)&&!isSolid(x,y)&&[0,1,5,10,13].includes(G[y][x]);
+// plage de l’île : la case, ses voisines de gauche et de droite et les trois cases au-dessus (où dépasse le corps) sont du sable ou de l’eau, jamais de l’herbe
+const sandOK=(x,y)=>{if(G[y][x]!==10)return false;for(let b=-1;b<=0;b++)for(let a=-1;a<=1;a++){const g=G[y+b]&&G[y+b][x+a];if(g!==10&&g!==2)return false}return true};
 const nearPond=(x,y)=>[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].some(([a,b])=>AMB_Z.pond.has((x+a)+","+(y+b)));
 // chaque Pokémon garde son coin : il se promène autour de son point de départ (rayon), ce qui les répartit partout dans le hameau
-const AOK=(a,x,y)=>{if(a.z==="sea")return seaOK(x,y)&&wfit(a.key,x,y);if(a.z==="shore"&&SCN==="ile")return landOK(x,y)&&G[y][x]===10&&lfit(a.key,x,y);if(a.z==="water")return x>=0&&y>=0&&x<MW&&y<MH&&AMB_Z.comp[y][x]===a.comp&&!solid[y][x]&&wfit(a.key,x,y);
+const AOK=(a,x,y)=>{if(a.z==="sea")return seaOK(x,y)&&wfit(a.key,x,y);if(a.z==="shore"&&SCN==="ile")return landOK(x,y)&&sandOK(x,y)&&lfit(a.key,x,y);if(a.z==="water")return x>=0&&y>=0&&x<MW&&y<MH&&AMB_Z.comp[y][x]===a.comp&&!solid[y][x]&&wfit(a.key,x,y);
  if(a.z==="shore")return landOK(x,y)&&nearPond(x,y)&&lfit(a.key,x,y);return landOK(x,y)&&lfit(a.key,x,y)&&Math.abs(x-a.hx)+Math.abs(y-a.hy)<=6};
 function ambBusy(x,y,me){if(Math.round(P.x)===x&&Math.round(P.y)===y)return true;if(P.mv&&P.tx===x&&P.ty===y)return true;
  return AMB.some(a=>a!==me&&((a.tx===x&&a.ty===y)||(Math.round(a.x)===x&&Math.round(a.y)===y)))}
@@ -4228,7 +4230,7 @@ function ambSpawn(){const sn=season(),L=SCN==="ile"?AMB_ILE:SCN==="arene"?AMB_AR
   AMB_Z.comps.forEach((c,ci)=>{const n=Math.max(2,Math.round(AMB_MAX.water*c.length/tot)),free=c.filter(([x,y])=>!solid[y][x]);
    const tk=[];for(let i=0;i<n;i++){const k=apick(wl),c2=free.filter(([x,y])=>wfit(k,x,y)),t=spread(c2,1,tk)[0];if(t){tk.push(t);mk1(k,"water",t,{comp:ci})}}})}
  const sl=L.shore.filter(k=>pmeta(k,"walk")),sk=sl.filter(k=>AMB_BASE.has(k)).concat(ashuf(sl.filter(k=>!AMB_BASE.has(k)))).slice(0,MX.shore),st=[];
- for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(SCN==="ile"?landOK(x,y)&&G[y][x]===10:landOK(x,y)&&nearPond(x,y))st.push([x,y]);{const tk=[];sk.forEach(k=>{const t=spread(st.filter(([x,y])=>lfit(k,x,y)),1,tk)[0];if(t){tk.push(t);mk1(k,"shore",t)}})}
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(SCN==="ile"?landOK(x,y)&&sandOK(x,y):landOK(x,y)&&nearPond(x,y))st.push([x,y]);{const tk=[];sk.forEach(k=>{const t=spread(st.filter(([x,y])=>lfit(k,x,y)),1,tk)[0];if(t){tk.push(t);mk1(k,"shore",t)}})}
  const ll=L.land.filter(k=>pmeta(k,"walk"));if(ll.length){const base=ll.filter(k=>AMB_BASE.has(k)),keys=base.concat(Array.from({length:Math.max(0,MX.land-base.length)},(_,i)=>{const ex=ll.filter(k=>!AMB_BASE.has(k));return ex.length?ex[i%ex.length]:apick(ll)}));
   const lt=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landOK(x,y)&&(SCN==="ile"?G[y][x]!==10:!nearPond(x,y)))lt.push([x,y]);
   {const tk=[[RONX,RONY]];keys.forEach(k=>{const t=spread(lt.filter(([x,y])=>lfit(k,x,y)),1,tk)[0];if(t){tk.push(t);mk1(k,"land",t)}})}}
