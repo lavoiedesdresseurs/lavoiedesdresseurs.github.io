@@ -3832,8 +3832,7 @@ IMG.vsign=(()=>{const lines=["VALLÉE DES","CASCADES"],gl=lines.map(pxText),wid=
 /* ---------- Placement : cascade adossée à la falaise de l’ouest, étang au pavillon, arbres variés ---------- */
 // petite cascade à la source de la rivière
 add({x:36,y:2,w:3,h:1,solid:false,im:()=>IMG.falls2[Math.floor(performance.now()/80)%8],dx:0,dy:-50});
-// nénuphars et lotus
-[[24,16,0],[31,16,1],[25,19,2],[31,19,0],[29,17,1],[4,18,1],[5,20,0],[37,6,0],[37,18,1]].forEach(([x,y,k])=>{if(G[y]&&G[y][x]===2)add({x,y,w:1,h:1,solid:false,lily:1,im:()=>season()==="hiver"?EMPTY:IMG.lily[k],dx:0,dy:4})});
+// (nénuphars retirés : les Pokémon nageurs passaient à travers)
 // petit pavillon à lanterne sur l’île de l’étang, et son pont rouge
 add({x:27,y:17,w:2,h:1,sc:.8,im:()=>IMG.shrine,dx:-1,dy:-22,talk:()=>say("",["Un petit sanctuaire de bois, au milieu de l’étang.","On y sent une présence apaisante… Les dresseurs viennent y faire un vœu avant leurs défis."])});
 [[27,19,-2],[27,19,12],[27,20,-2],[27,20,12]].forEach(([x,y,dx])=>add({x,y,w:1,h:1,solid:false,im:()=>IMG.post,dx,dy:-6}));
