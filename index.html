@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Voie des Dresseurs</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,700&display=swap">
 <style>
 :root{--signbg:rgba(255,255,255,.55);--signc:#c8322a;--ink:#14224a;--mute:#4a5578;--card:rgba(255,255,255,.88);--line:rgba(20,34,74,.18);--ok:#17703f;--okbg:#d9f3e3;--ko:#b3261e;--kobg:#fbe0dd;
 --sky:linear-gradient(#7cc6ff,#cfeaff 55%,#fff1cf);--stars:none;--clouds:radial-gradient(ellipse 240px 55px at 18% 16%,rgba(255,255,255,.9),transparent),radial-gradient(ellipse 300px 65px at 78% 28%,rgba(255,255,255,.8),transparent),radial-gradient(ellipse 200px 45px at 48% 8%,rgba(255,255,255,.7),transparent);
@@ -5618,9 +5618,315 @@ function iris(mid,done){const cv=$("iris"),c=cv.getContext("2d");
   const hw=Math.round(Math.sqrt(r*r-dy*dy)/B)*B,l=Math.round((cx-hw)/B)*B,rr=Math.round((cx+hw)/B)*B;c.fillRect(0,y,l,B);c.fillRect(rr,y,w-rr,B)}};
  const anim=(a,b,ms,cb)=>{const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(a+(b-a)*e);p<1?requestAnimationFrame(f):cb()})(t0)};
  anim(R0,0,480,()=>{draw(0);mid();setTimeout(()=>anim(0,R0,480,()=>{cv.hidden=true;done&&done()}),160)})}
+/* ---------- Lettre de bienvenue ----------
+   Après « Jouer » (et le choix du personnage), avant la carte du monde :
+   une enveloppe arrive (« Vous avez reçu un message ! »), on l’ouvre, la lettre en sort,
+   3 pages qui se tournent, puis « J’ai lu ! » : la lettre retourne dans l’enveloppe, qui s’envole.
+   Invités : à chaque partie. Comptes : une seule fois (mémorisé dans ce navigateur, par compte). */
+const Lettre=(()=>{
+const TXT={"fr":{"ui":{"got":"Vous avez reçu un message !","from":"De : Xolbor_XYZ","open":"Ouvrir","next":"Page suivante","prev":"Page précédente","done":"J’ai lu !","page":"Page {0} / {1}"},"pages":[[{"h":"Bonjour à toutes et à tous, et bienvenue !"},{"p":"C’est avec énormément de plaisir que je vous accueille sur ce site entièrement consacré à l’univers de Pokémon !"},{"p":"Avant toute chose, j’aimerais vous raconter rapidement l’histoire derrière ce projet."},{"p":"À l’origine, ce site est né d’une simple envie : je cherchais une plateforme qui proposerait différents quiz et défis autour de Pokémon, avec suffisamment de variété pour pouvoir s’amuser, se tester et progresser. Après plusieurs recherches, je n’ai malheureusement pas trouvé tout ce que je cherchais."},{"p":"J’ai donc décidé de me lancer dans l’aventure et de créer moi-même le site que j’aurais aimé trouver !"},{"p":"Ce projet a été réalisé avant tout par passion pour Pokémon, avec l’envie de proposer un espace dans lequel chacun pourrait venir s’amuser, relever des défis et tester ses connaissances, que l’on soit un grand connaisseur de la licence ou simplement un fan qui souhaite passer un bon moment."}],[{"p":"Le site propose plusieurs activités et fonctionnalités pour que chacun puisse trouver son bonheur :"},{"ul":[["Des mini-jeux en solo","pour vous entraîner tranquillement, tester vos connaissances et essayer de vous améliorer à votre rythme."],["Des défis contre des bots et l’intelligence artificielle","pour vous mesurer à différents adversaires et mettre vos connaissances à l’épreuve."],["Un tunnel regroupant les différentes catégories","retrouvez plusieurs types de quiz et de défis au même endroit pour varier les plaisirs."],["Des records à battre","tentez de réaliser les meilleurs scores et repoussez vos propres limites !"],["Un système de classement","comparez vos performances avec celles des autres joueurs et essayez de grimper dans le classement."],["Un système de saisons","de nouveaux objectifs, des défis et des occasions de vous démarquer au fil du temps."]]},{"p":"Et ce n’est pas tout ! Un mode multijoueur est également en préparation et devrait arriver prochainement. Il vous permettra de vous mesurer directement à d’autres joueurs. Une nouvelle fonctionnalité que j’ai particulièrement hâte de vous faire découvrir !"}],[{"p":"Je tiens à préciser que ce site a été créé entièrement par passion. Il représente beaucoup de travail, de temps et d’investissement, mais surtout une véritable envie de proposer quelque chose de sympa à la communauté Pokémon."},{"p":"J’espère sincèrement qu’il vous plaira, que vous prendrez plaisir à découvrir les différentes activités et que vous trouverez de quoi vous amuser pendant de nombreuses heures."},{"p":"Bien évidemment, le site continuera d’évoluer ! De nouvelles idées, de nouvelles fonctionnalités et des améliorations pourront arriver au fil du temps. Vos retours, vos suggestions et vos remarques seront donc toujours les bienvenus. Ils permettront de faire évoluer la plateforme et de l’améliorer progressivement."},{"p":"Que vous soyez ici pour battre des records, grimper dans le classement, affronter l’intelligence artificielle, vous entraîner ou simplement passer un bon moment autour de Pokémon, vous êtes au bon endroit !"},{"p":"Merci à toutes les personnes qui prendront le temps de découvrir ce projet et de le faire vivre."},{"p":"J’espère vous voir nombreux sur la plateforme et surtout, j’espère que vous prendrez autant de plaisir à l’utiliser que j’en ai pris à la créer !"},{"em":"Alors, prêts à relever les défis ?"},{"em":"Bonne chance à tous, amusez-vous bien et surtout… attrapez-les tous !"},{"sig":"— Xolbor_XYZ"}]]},"en":{"ui":{"got":"You’ve received a message!","from":"From: Xolbor_XYZ","open":"Open","next":"Next page","prev":"Previous page","done":"I’ve read it!","page":"Page {0} / {1}"},"pages":[[{"h":"Hello everyone, and welcome!"},{"p":"It is with enormous pleasure that I welcome you to this site devoted entirely to the world of Pokémon!"},{"p":"Before anything else, I’d like to quickly tell you the story behind this project."},{"p":"It all started with a simple wish: I was looking for a platform that offered a range of Pokémon quizzes and challenges, with enough variety to have fun, test myself and improve. After a lot of searching, I unfortunately couldn’t find everything I was looking for."},{"p":"So I decided to take the plunge and create the site I would have loved to find myself!"},{"p":"This project was made first and foremost out of a passion for Pokémon, with the wish to offer a space where everyone could come to have fun, take on challenges and test their knowledge, whether you’re a true expert on the franchise or simply a fan who wants to have a good time."}],[{"p":"The site offers several activities and features, so there’s something for everyone:"},{"ul":[["Solo mini-games","practice at a relaxed pace, test your knowledge and try to improve at your own speed."],["Challenges against bots and artificial intelligence","measure yourself against different opponents and put your knowledge to the test."],["A tunnel bringing all the categories together","find several kinds of quizzes and challenges in one place for plenty of variety."],["Records to beat","go for the best scores and push your own limits!"],["A ranking system","compare your performance with other players and try to climb the leaderboard."],["A season system","new goals, challenges and chances to stand out over time."]]},{"p":"And that’s not all! A multiplayer mode is also in the works and should arrive soon. It will let you go head-to-head with other players. It’s a new feature I especially can’t wait for you to discover!"}],[{"p":"I’d like to point out that this site was created entirely out of passion. It represents a lot of work, time and effort, but above all a genuine wish to offer something fun to the Pokémon community."},{"p":"I sincerely hope you’ll like it, that you’ll enjoy discovering the different activities and that you’ll find plenty to keep you entertained for many hours."},{"p":"Of course, the site will keep evolving! New ideas, new features and improvements may arrive over time. Your feedback, suggestions and comments will therefore always be welcome. They will help the platform grow and improve step by step."},{"p":"Whether you’re here to break records, climb the leaderboard, take on the artificial intelligence, practice or simply have a good time with Pokémon, you’re in the right place!"},{"p":"Thank you to everyone who takes the time to discover this project and bring it to life."},{"p":"I hope to see lots of you on the platform and, above all, I hope you’ll enjoy using it as much as I enjoyed creating it!"},{"em":"So, ready to take on the challenges?"},{"em":"Good luck, everyone, have fun and above all… gotta catch ’em all!"},{"sig":"— Xolbor_XYZ"}]]},"es":{"ui":{"got":"¡Has recibido un mensaje!","from":"De: Xolbor_XYZ","open":"Abrir","next":"Página siguiente","prev":"Página anterior","done":"¡Leído!","page":"Página {0} / {1}"},"pages":[[{"h":"¡Hola a todos y a todas, y bienvenidos!"},{"p":"¡Es un enorme placer daros la bienvenida a esta web dedicada por completo al universo Pokémon!"},{"p":"Antes que nada, me gustaría contaros brevemente la historia de este proyecto."},{"p":"En un principio, esta web nació de un simple deseo: buscaba una plataforma que ofreciera distintos quizzes y desafíos sobre Pokémon, con la variedad suficiente para divertirse, ponerse a prueba y mejorar. Tras mucho buscar, por desgracia no encontré todo lo que quería."},{"p":"¡Así que decidí lanzarme a la aventura y crear yo mismo la web que me habría gustado encontrar!"},{"p":"Este proyecto nació ante todo de la pasión por Pokémon, con las ganas de ofrecer un espacio donde cualquiera pudiera venir a divertirse, superar desafíos y poner a prueba sus conocimientos, tanto si sois grandes expertos de la saga como si simplemente sois fans con ganas de pasar un buen rato."}],[{"p":"La web ofrece varias actividades y funciones para que todo el mundo encuentre lo que busca:"},{"ul":[["Minijuegos en solitario","para entrenar con calma, poner a prueba vuestros conocimientos e intentar mejorar a vuestro ritmo."],["Desafíos contra bots y la inteligencia artificial","para mediros con distintos rivales y poner a prueba vuestros conocimientos."],["Un túnel que reúne las distintas categorías","encontrad varios tipos de quizzes y desafíos en un mismo lugar para no aburriros nunca."],["Récords que batir","¡intentad conseguir las mejores puntuaciones y superad vuestros propios límites!"],["Un sistema de clasificación","comparad vuestros resultados con los de otros jugadores e intentad escalar en la clasificación."],["Un sistema de temporadas","nuevos objetivos, desafíos y oportunidades de destacar con el paso del tiempo."]]},{"p":"¡Y eso no es todo! También se está preparando un modo multijugador que debería llegar pronto. Os permitirá enfrentaros directamente a otros jugadores. ¡Es una nueva función que tengo muchísimas ganas de que descubráis!"}],[{"p":"Quiero aclarar que esta web se ha creado únicamente por pasión. Supone mucho trabajo, tiempo y dedicación, pero sobre todo unas ganas sinceras de ofrecer algo bonito a la comunidad Pokémon."},{"p":"Espero de corazón que os guste, que disfrutéis descubriendo las distintas actividades y que encontréis con qué divertiros durante muchas horas."},{"p":"¡Por supuesto, la web seguirá evolucionando! Con el tiempo irán llegando nuevas ideas, nuevas funciones y mejoras. Vuestros comentarios, sugerencias y observaciones serán siempre bienvenidos. Permitirán que la plataforma evolucione y mejore poco a poco."},{"p":"Tanto si estáis aquí para batir récords, escalar en la clasificación, enfrentaros a la inteligencia artificial, entrenar o simplemente pasar un buen rato con Pokémon, ¡estáis en el lugar adecuado!"},{"p":"Gracias a todas las personas que se tomen el tiempo de descubrir este proyecto y de darle vida."},{"p":"Espero veros a muchos en la plataforma y, sobre todo, ¡espero que disfrutéis usándola tanto como yo he disfrutado creándola!"},{"em":"Entonces, ¿preparados para afrontar los desafíos?"},{"em":"Mucha suerte a todos, divertíos mucho y, sobre todo… ¡hazte con todos!"},{"sig":"— Xolbor_XYZ"}]]},"it":{"ui":{"got":"Hai ricevuto un messaggio!","from":"Da: Xolbor_XYZ","open":"Apri","next":"Pagina successiva","prev":"Pagina precedente","done":"Ho letto!","page":"Pagina {0} / {1}"},"pages":[[{"h":"Ciao a tutte e a tutti, e benvenuti!"},{"p":"È con enorme piacere che vi do il benvenuto su questo sito interamente dedicato al mondo dei Pokémon!"},{"p":"Prima di tutto, vorrei raccontarvi in breve la storia di questo progetto."},{"p":"All’inizio, questo sito è nato da un semplice desiderio: cercavo una piattaforma che proponesse vari quiz e sfide sui Pokémon, con abbastanza varietà per divertirsi, mettersi alla prova e migliorare. Dopo tante ricerche, purtroppo non ho trovato tutto ciò che cercavo."},{"p":"Così ho deciso di lanciarmi nell’avventura e di creare io stesso il sito che avrei voluto trovare!"},{"p":"Questo progetto è nato prima di tutto dalla passione per i Pokémon, con il desiderio di offrire uno spazio in cui chiunque possa venire a divertirsi, affrontare sfide e mettere alla prova le proprie conoscenze, che siate grandi esperti del franchise o semplici fan che vogliono passare un bel momento."}],[{"p":"Il sito propone diverse attività e funzionalità, così che ognuno possa trovare ciò che fa per sé:"},{"ul":[["Minigiochi in solitario","per allenarvi con calma, mettere alla prova le vostre conoscenze e cercare di migliorare al vostro ritmo."],["Sfide contro bot e l’intelligenza artificiale","per misurarvi con avversari diversi e mettere alla prova le vostre conoscenze."],["Un tunnel che riunisce le varie categorie","trovate diversi tipi di quiz e sfide in un unico posto, per variare il divertimento."],["Record da battere","cercate di ottenere i punteggi migliori e superate i vostri limiti!"],["Un sistema di classifica","confrontate i vostri risultati con quelli degli altri giocatori e cercate di scalare la classifica."],["Un sistema di stagioni","nuovi obiettivi, sfide e occasioni per distinguervi nel corso del tempo."]]},{"p":"E non è tutto! È in preparazione anche una modalità multigiocatore, che dovrebbe arrivare presto. Vi permetterà di sfidare direttamente altri giocatori. È una nuova funzionalità che non vedo davvero l’ora di farvi scoprire!"}],[{"p":"Ci tengo a precisare che questo sito è stato creato interamente per passione. Rappresenta molto lavoro, tempo e impegno, ma soprattutto il sincero desiderio di offrire qualcosa di bello alla community Pokémon."},{"p":"Spero davvero che vi piaccia, che vi divertiate a scoprire le varie attività e che troviate di che divertirvi per tantissime ore."},{"p":"Naturalmente, il sito continuerà a evolversi! Con il tempo potranno arrivare nuove idee, nuove funzionalità e miglioramenti. I vostri commenti, suggerimenti e osservazioni saranno quindi sempre i benvenuti. Permetteranno alla piattaforma di crescere e di migliorare poco a poco."},{"p":"Che siate qui per battere record, scalare la classifica, sfidare l’intelligenza artificiale, allenarvi o semplicemente passare un bel momento in compagnia dei Pokémon, siete nel posto giusto!"},{"p":"Grazie a tutte le persone che si prenderanno il tempo di scoprire questo progetto e di farlo vivere."},{"p":"Spero di vedervi numerosi sulla piattaforma e, soprattutto, spero che vi divertiate a usarla tanto quanto io mi sono divertito a crearla!"},{"em":"Allora, pronti ad accettare le sfide?"},{"em":"Buona fortuna a tutti, divertitevi e soprattutto… acchiappali tutti!"},{"sig":"— Xolbor_XYZ"}]]},"ja":{"ui":{"got":"メッセージが 届きました！","from":"差出人：Xolbor_XYZ","open":"開く","next":"次のページ","prev":"前のページ","done":"読みました！","page":"{0} / {1} ページ"},"pages":[[{"h":"みなさん、こんにちは。ようこそ！"},{"p":"ポケモンの世界だけをテーマにしたこのサイトに、みなさんをお迎えできて本当にうれしいです！"},{"p":"まずはじめに、このプロジェクトが生まれたいきさつを少しだけお話しさせてください。"},{"p":"きっかけは、ささやかな願いでした。楽しみながら自分を試し、上達できるような、バラエティ豊かなポケモンのクイズやチャレンジがそろったサイトを探していたのです。でも、いくら探しても、求めていたものすべてを見つけることはできませんでした。"},{"p":"そこで思いきって冒険に踏み出し、自分が見つけたかったサイトを、自分の手で作ることにしたのです！"},{"p":"このプロジェクトは、なによりもポケモンが大好きな気持ちから生まれました。シリーズにくわしい人も、ただ楽しい時間を過ごしたいファンの人も、だれもが遊んで、チャレンジして、知識を試せる場所を作りたいと思っています。"}],[{"p":"このサイトには、だれもが楽しめるように、さまざまな遊びと機能があります。"},{"ul":[["ひとりで遊べるミニゲーム","自分のペースでのんびり練習して、知識を試しながら上達をめざせます。"],["ボットやAIとの対戦チャレンジ","いろいろな相手と競い合い、知識を試すことができます。"],["すべてのカテゴリーが集まったトンネル","さまざまなクイズやチャレンジを一か所で楽しめます。"],["破るべき記録","ハイスコアをめざして、自分の限界をこえましょう！"],["ランキング","ほかのプレイヤーと成績をくらべて、上位をめざしましょう。"],["シーズン制","時期ごとに新しい目標やチャレンジ、活躍のチャンスが登場します。"]]},{"p":"それだけではありません！マルチプレイモードも準備中で、近日登場予定です。ほかのプレイヤーと直接対決できるようになります。みなさんにお披露目するのが、とても楽しみな新機能です！"}],[{"p":"このサイトは、すべて好きな気持ちだけで作りました。たくさんの作業と時間、そして力を注いでいますが、なによりもポケモンのコミュニティに楽しいものを届けたいという思いで作っています。"},{"p":"気に入っていただけたら、そしていろいろな遊びを楽しみ、何時間でも遊べるものを見つけていただけたら、心からうれしいです。"},{"p":"もちろん、サイトはこれからも進化していきます！新しいアイデアや機能、改善が少しずつ加わっていく予定です。ご意見やご提案、ご感想はいつでも大歓迎です。みなさんの声が、このサイトを少しずつ良くしていく力になります。"},{"p":"記録を破りたい人も、ランキングを駆けのぼりたい人も、AIに挑みたい人も、練習したい人も、ただポケモンで楽しい時間を過ごしたい人も、ここはぴったりの場所です！"},{"p":"このプロジェクトを見つけて、盛り上げてくださるすべての方に感謝します。"},{"p":"たくさんの方に遊びに来ていただけたらうれしいです。そしてなにより、わたしが作るのを楽しんだのと同じくらい、みなさんにも楽しんでいただけますように！"},{"em":"さあ、チャレンジの準備はいいですか？"},{"em":"みなさん、がんばってください。思いきり楽しんで、そしてなにより……ポケモン、ゲットだぜ！"},{"sig":"— Xolbor_XYZ"}]]},"zh":{"ui":{"got":"你收到了一条消息！","from":"寄件人：Xolbor_XYZ","open":"打开","next":"下一页","prev":"上一页","done":"我已阅读！","page":"第 {0} / {1} 页"},"pages":[[{"h":"大家好，欢迎光临！"},{"p":"非常高兴能在这个完全以宝可梦世界为主题的网站上迎接大家！"},{"p":"首先，我想简单地和大家聊聊这个项目背后的故事。"},{"p":"这个网站最初源于一个简单的愿望：我一直在寻找一个提供各种宝可梦问答和挑战的平台，内容要足够丰富，既能玩得开心，又能检验自己、不断进步。可惜找了很久，我始终没能找到想要的一切。"},{"p":"于是我决定踏上冒险，亲手打造一个我自己一直想找到的网站！"},{"p":"这个项目首先源于对宝可梦的热爱，希望打造一个让每个人都能来玩乐、接受挑战、检验知识的地方——无论你是系列的资深达人，还是只想度过愉快时光的粉丝。"}],[{"p":"本站提供多种活动和功能，让每个人都能找到属于自己的乐趣："},{"ul":[["单人小游戏","按自己的节奏轻松练习，检验知识，努力进步。"],["挑战机器人和人工智能","与各种对手较量，考验你的知识。"],["汇集各个类别的隧道","在同一个地方找到多种问答和挑战，乐趣不断。"],["有待打破的纪录","争取最高分，突破自己的极限！"],["排行榜系统","与其他玩家比较成绩，努力冲上排行榜。"],["赛季系统","随着时间推移，会有新的目标、挑战和脱颖而出的机会。"]]},{"p":"还不止这些！多人模式也正在准备中，很快就会推出。届时你可以直接和其他玩家一决高下。这是我特别期待和大家分享的新功能！"}],[{"p":"我想说明的是，这个网站完全出于热爱而创建。它凝聚了大量的工作、时间和心血，但更重要的是，我真心希望为宝可梦社区带来一些有趣的东西。"},{"p":"衷心希望大家会喜欢它，享受探索各种活动的乐趣，并在这里找到能让你玩上好几个小时的内容。"},{"p":"当然，网站还会继续发展！新的创意、新的功能和改进都会陆续到来。欢迎大家随时提出反馈、建议和意见，它们将帮助这个平台不断成长、逐步完善。"},{"p":"无论你是来打破纪录、冲击排行榜、挑战人工智能、练习，还是只想和宝可梦一起度过愉快的时光，你都来对地方了！"},{"p":"感谢每一位花时间来了解这个项目、让它充满活力的朋友。"},{"p":"希望在平台上见到很多很多的你们。最重要的是，希望你们在使用它时，能像我创建它时一样开心！"},{"em":"那么，准备好迎接挑战了吗？"},{"em":"祝大家好运，玩得开心，最重要的是……把宝可梦全部收服吧！"},{"sig":"— Xolbor_XYZ"}]]}};
+const KEY=()=>"pkq-lettre:"+String(Auth.cur||"");
+function due(){if(Auth.guest)return true;if(!Auth.cur)return false;try{return !localStorage.getItem(KEY())}catch(e){return false}}
+function mark(){if(Auth.guest||!Auth.cur)return;try{localStorage.setItem(KEY(),"1")}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+let cssOn=false;
+function css(){if(cssOn)return;cssOn=true;const st=document.createElement("style");st.id="lettre-css";st.textContent=`
+#lettre{position:fixed;inset:0;z-index:10000;font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:#2d2640;-webkit-tap-highlight-color:transparent}
+#lettre .lt-bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(30,42,96,.72),rgba(8,12,34,.92));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .5s}
+#lettre.on .lt-bg{opacity:1}
+#lettre.bye .lt-bg{opacity:0;transition:opacity .7s}
+#lettre .lt-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);padding:16px}
+#lettre .lt-note{display:flex;align-items:center;gap:.55em;padding:.55em 1.15em;border-radius:999px;background:#fff;color:#14224a;font-weight:800;font-size:clamp(1rem,2.6vw,1.3rem);box-shadow:0 6px 0 rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(-14px) scale(.9);transition:opacity .4s .5s,transform .5s .5s cubic-bezier(.3,1.6,.5,1)}
+#lettre.on .lt-note{opacity:1;transform:none}
+#lettre .lt-note .lt-dot{width:.62em;height:.62em;border-radius:50%;background:#d8352a;box-shadow:0 0 0 0 rgba(216,53,42,.6);animation:ltPing 1.6s infinite}
+#lettre .lt-note .lt-sp{color:#f2b51c;animation:ltTw 1.8s infinite}
+#lettre .lt-env{position:relative;width:min(360px,78vw);aspect-ratio:1.6;perspective:900px;opacity:0;transform:translateY(-70vh) rotate(-10deg)}
+#lettre.on .lt-env{animation:ltDrop .9s cubic-bezier(.25,1.15,.45,1) forwards,ltWig 2.6s 1.4s ease-in-out infinite}
+#lettre .lt-env.still{animation:none;opacity:1;transform:none}
+#lettre .lt-env::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,122,.42),transparent);animation:ltGlow 2.2s ease-in-out infinite;pointer-events:none}
+#lettre .lt-back{position:absolute;inset:0;border-radius:9px;background:linear-gradient(#c9ad78,#dcc391);box-shadow:0 22px 44px rgba(0,0,0,.42)}
+#lettre .lt-peek{position:absolute;z-index:2;left:7%;right:7%;top:7%;height:82%;border-radius:4px;background:#fffaf0;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:9% 9%;display:flex;flex-direction:column;gap:9%;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+#lettre .lt-peek i{display:block;height:7%;border-radius:4px;background:#d9d2c2}
+#lettre .lt-peek i:first-child{width:55%;background:#e7a59f}
+#lettre .lt-peek i:nth-child(3){width:80%}
+#lettre .lt-env.out .lt-peek{transform:translateY(-62%)}
+#lettre .lt-front{position:absolute;inset:0;border-radius:9px;background:linear-gradient(160deg,#f7ead0,#ecd9b2);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:3}
+#lettre .lt-front::after{content:"";position:absolute;inset:0;border-radius:9px;padding:7px;background:repeating-linear-gradient(135deg,#d8352a 0 11px,#fffaf0 11px 17px,#2d5fd0 17px 28px,#fffaf0 28px 34px);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#lettre .lt-from{position:absolute;left:9%;bottom:12%;font:600 clamp(1.05rem,3.6vw,1.45rem)/1 "Caveat","Segoe Script","Bradley Hand",cursive;color:#5b4630;z-index:4;white-space:nowrap}
+#lettre .lt-stamp{position:absolute;right:8%;bottom:11%;width:16%;aspect-ratio:.82;z-index:4;background:#fffaf0;padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.3);outline:2px dotted #fffaf0;outline-offset:1px;transform:rotate(6deg)}
+#lettre .lt-stamp b{display:block;width:100%;height:100%;border-radius:2px;background:radial-gradient(circle at 50% 50%,#fff 0 9%,#14224a 9% 14%,transparent 14%),radial-gradient(circle at 50% 50%,transparent 0 30%,#14224a 30% 34%,transparent 34%),linear-gradient(transparent 47%,#14224a 47% 53%,transparent 53%),radial-gradient(circle at 50% 50%,transparent 0 34%,#7fb3e8 34%),linear-gradient(#e2463a 50%,#f4f1ea 50%)}
+#lettre .lt-flap{position:absolute;left:0;right:0;top:0;height:60%;transform-origin:50% 0;transition:transform .6s cubic-bezier(.4,.1,.3,1),z-index 0s .3s;z-index:5;transform-style:preserve-3d}
+#lettre .lt-flap i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(#f3e4c4,#e3cb98);border-radius:9px 9px 0 0;backface-visibility:hidden}
+#lettre .lt-flap i+i{background:linear-gradient(#b99a62,#cfb27c);transform:rotateX(180deg)}
+#lettre .lt-env.open .lt-flap{transform:rotateX(180deg);z-index:1}
+#lettre .lt-seal{position:absolute;left:50%;top:60%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:6;border-radius:50%;
+ background:radial-gradient(circle,#a31515 0 15%,#6e0d0d 15% 23%,transparent 23%),linear-gradient(transparent 46%,#6e0d0d 46% 54%,transparent 54%),radial-gradient(circle at 34% 30%,#f0625a,#c62828 55%,#8a1414);
+ box-shadow:0 0 0 3px #b51d1d,0 0 0 5px rgba(120,10,10,.55),0 4px 8px rgba(0,0,0,.35);transition:transform .3s,opacity .3s}
+#lettre .lt-env.open .lt-seal{transform:translate(-50%,-50%) scale(1.5);opacity:0}
+#lettre .lt-env.gone{transition:transform .5s,opacity .5s;opacity:0!important;transform:translateY(40px) scale(.9)!important}
+#lettre .lt-env.back{transition:transform .5s,opacity .5s;opacity:1;transform:none}
+#lettre .lt-env.fly{animation:ltFly 1s cubic-bezier(.55,0,.75,.4) forwards!important}
+#lettre .lt-btn{font:800 clamp(1rem,2.4vw,1.15rem)/1 "Nunito",system-ui,sans-serif;border:0;border-radius:999px;padding:.85em 1.9em;cursor:pointer;background:#d8352a;color:#fff;box-shadow:0 5px 0 #8f1d15,0 10px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s,opacity .3s}
+#lettre .lt-btn:hover{transform:translateY(-1px)}
+#lettre .lt-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1d15,0 4px 10px rgba(0,0,0,.3)}
+#lettre .lt-btn:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
+#lettre .lt-open{opacity:0;transition:opacity .4s 1s}
+#lettre.on .lt-open{opacity:1}
+#lettre .lt-open.hide,#lettre .lt-note.hide{opacity:0!important;transition:opacity .25s!important;pointer-events:none}
+#lettre .lt-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:max(10px,2vh) 10px;pointer-events:none}
+#lettre .lt-sheet{position:relative;width:min(700px,94vw);height:min(88vh,840px);perspective:1800px;pointer-events:auto;transform-origin:0 0}
+#lettre .lt-face{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:#fbf6ea;
+ background-image:radial-gradient(140% 100% at 50% 0,rgba(255,255,255,.7),transparent 60%),linear-gradient(90deg,rgba(120,90,40,.06),transparent 6%,transparent 94%,rgba(120,90,40,.06));
+ box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(120,90,40,.18),0 26px 60px rgba(0,0,0,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:0 50%}
+#lettre .lt-face::after{content:"";position:absolute;right:-90px;bottom:-40px;width:260px;height:260px;border-radius:50%;opacity:.035;pointer-events:none;
+ background:radial-gradient(circle,#fbf6ea 0 15%,#14224a 15% 23%,transparent 23%),linear-gradient(transparent 46%,#14224a 46% 54%,transparent 54%),linear-gradient(#d8352a 50%,transparent 50%);box-shadow:0 0 0 10px #14224a inset}
+#lettre .lt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px 10px;border-bottom:3px double rgba(20,34,74,.25);font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#14224a}
+#lettre .lt-head .lt-site{display:flex;align-items:center;gap:8px}
+#lettre .lt-head .lt-pb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#14224a 22% 34%,transparent 34%),linear-gradient(transparent 44%,#14224a 44% 56%,transparent 56%),linear-gradient(#d8352a 50%,#fff 50%);box-shadow:0 0 0 1.5px #14224a}
+#lettre .lt-head .lt-pg{color:#8a7a5c;letter-spacing:.04em}
+#lettre .lt-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3vh,26px) clamp(18px,4.5vw,44px) 12px;font-family:"Lora",Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(.95rem,1.7vw,1.05rem);line-height:1.66;color:#2d2640;scrollbar-width:thin;scrollbar-color:rgba(20,34,74,.3) transparent}
+#lettre .lt-body p{margin:0 0 .9em;color:#2d2640;line-height:1.66;max-width:none;font-size:inherit}
+#lettre .lt-body p.lt-h{font:700 clamp(1.7rem,4.6vw,2.25rem)/1.15 "Caveat","Segoe Script","Bradley Hand",cursive;color:#b3261e;margin:0 0 .55em}
+#lettre:lang(ja) .lt-body p.lt-h,#lettre:lang(zh) .lt-body p.lt-h{font-family:inherit;font-size:clamp(1.25rem,3.4vw,1.6rem);font-weight:800}
+#lettre:lang(ja) .lt-body p.lt-em,#lettre:lang(zh) .lt-body p.lt-em{font-style:normal}
+#lettre .lt-body ul{list-style:none;margin:.2em 0 1em;padding:0}
+#lettre .lt-body li{position:relative;padding-left:1.85em;margin:0 0 .7em}
+#lettre .lt-body li::before{content:"";position:absolute;left:.1em;top:.36em;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle,#fff 0 20%,#14224a 20% 32%,transparent 32%),linear-gradient(transparent 44%,#14224a 44% 56%,transparent 56%),linear-gradient(#d8352a 50%,#fff 50%);box-shadow:0 0 0 1.5px #14224a}
+#lettre .lt-body li b{color:#14224a}
+#lettre .lt-body p.lt-em{font-weight:700;color:#b3261e;font-style:italic;margin:0 0 .5em!important}
+#lettre .lt-body p.lt-sig{font:700 clamp(1.6rem,4.4vw,2.1rem)/1.1 "Caveat","Segoe Script","Bradley Hand",cursive;color:#14224a;text-align:right;margin:.6em 0 .4em!important}
+#lettre .lt-more{position:absolute;left:0;right:0;height:46px;pointer-events:none;background:linear-gradient(rgba(251,246,234,0),#fbf6ea 85%);display:flex;align-items:flex-end;justify-content:center;color:#b3261e;font-size:1.1rem;opacity:0;transition:opacity .25s}
+#lettre .lt-more.on{opacity:1}
+#lettre .lt-more span{animation:ltBob 1.1s ease-in-out infinite}
+@keyframes ltBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+#lettre .lt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px 16px;border-top:1px solid rgba(20,34,74,.14);background:linear-gradient(rgba(251,246,234,0),rgba(240,230,205,.6))}
+#lettre .lt-foot .lt-btn{padding:.75em 1.3em;font-size:clamp(.9rem,2.2vw,1.02rem)}
+#lettre .lt-foot .lt-prev{background:#fff;color:#14224a;box-shadow:0 4px 0 #c9bfa6,0 6px 14px rgba(0,0,0,.12)}
+#lettre .lt-foot .lt-prev:active{box-shadow:0 1px 0 #c9bfa6}
+#lettre .lt-foot .lt-prev[disabled]{visibility:hidden}
+#lettre .lt-foot .lt-done{background:#2e9d57;box-shadow:0 5px 0 #1d6b3a,0 10px 24px rgba(0,0,0,.25)}
+#lettre .lt-dots{display:flex;gap:8px}
+#lettre .lt-dots i{width:10px;height:10px;border-radius:50%;background:rgba(20,34,74,.2);transition:background .3s,transform .3s}
+#lettre .lt-dots i.on{background:#d8352a;transform:scale(1.25)}
+#lettre .lt-turn{pointer-events:none;z-index:3}
+#lettre .lt-turn *{pointer-events:none!important}
+#lettre .lt-shade{position:absolute;inset:0;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%);opacity:0;pointer-events:none;z-index:2}
+#lettre .lt-trail{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe27a;box-shadow:0 0 12px #ffe27a;pointer-events:none;animation:ltSpark .9s ease-out forwards}
+#lettre.still *,#lettre.still *::before,#lettre.still *::after{animation:none!important;transition:none!important}
+#lettre.still .lt-env{opacity:1;transform:none}
+#lettre{overflow:hidden}
+#lettre .lt-cine{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;opacity:0;transition:opacity .6s;cursor:pointer}
+#lettre .lt-cine.show{opacity:1}
+#lettre .lt-cine.blur{filter:blur(6px) brightness(.66) saturate(.9)}
+#lettre .lt-cine{transition:opacity .6s,filter .8s}
+#lettre .lt-stage,#lettre .lt-wrap{z-index:2}
+#lettre.cine .lt-bg{opacity:1}
+#lettre.cine .lt-stage{visibility:hidden}
+#lettre .lt-cine.out{opacity:0!important}
+#lettre .lt-dlg{position:absolute!important;left:50%!important;right:auto!important;bottom:max(18px,3.5vh)!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 24px))!important;max-width:none!important;z-index:3;min-height:84px;text-align:left}
+#lettre .lt-dlg .wnm{background:#6a4ae0}
+#lettre .lt-dlg p{color:inherit}
+#lettre .lt-skip{position:absolute;top:max(12px,2vh);right:max(12px,2vw);z-index:4;font:800 .9rem/1 "Nunito",system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:.55em 1em;cursor:pointer;opacity:0;transition:opacity .4s .8s}
+#lettre.cine .lt-skip{opacity:.85}
+#lettre .lt-skip:hover{opacity:1;background:rgba(255,255,255,.2)}
+#lettre .lt-skip[hidden]{display:none}
+#lettre.on .lt-env.fromhand{animation:ltHand .9s cubic-bezier(.3,1.05,.4,1) forwards,ltWig 2.6s 1.6s ease-in-out infinite}
+@keyframes ltHand{0%{opacity:1;transform:translate(var(--hx),var(--hy)) scale(.1) rotate(-14deg)}60%{opacity:1;transform:translate(0,-16px) scale(1.06) rotate(3deg)}100%{opacity:1;transform:none}}
+@keyframes ltDrop{0%{opacity:0;transform:translateY(-70vh) rotate(-10deg)}55%{opacity:1;transform:translateY(16px) rotate(3deg)}75%{transform:translateY(-8px) rotate(-1.5deg)}100%{opacity:1;transform:none}}
+@keyframes ltWig{0%,70%,100%{transform:none}76%{transform:rotate(-4deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-2.5deg)}94%{transform:rotate(1.5deg)}}
+@keyframes ltGlow{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes ltPing{0%{box-shadow:0 0 0 0 rgba(216,53,42,.6)}80%,100%{box-shadow:0 0 0 10px rgba(216,53,42,0)}}
+@keyframes ltTw{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.5;transform:scale(.7) rotate(25deg)}}
+@keyframes ltFly{0%{opacity:1;transform:none}25%{transform:translate(-3vw,3vh) rotate(-6deg) scale(1.02)}100%{opacity:0;transform:translate(58vw,-80vh) rotate(22deg) scale(.3)}}
+@keyframes ltSpark{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.2) translateY(14px)}}
+@media (max-height:860px) and (min-width:561px){#lettre .lt-sheet{width:min(880px,94vw);height:94vh}#lettre .lt-head{padding:9px 20px 7px}#lettre .lt-foot{padding:8px 16px 10px}#lettre .lt-body{padding-top:14px;padding-bottom:6px}}
+@media (max-width:560px){#lettre .lt-head{padding:12px 14px 8px;font-size:.72rem}#lettre .lt-foot{padding:10px 10px 12px}#lettre .lt-dots{display:none}}
+`;document.head.appendChild(st)}
+/* petit bruit de papier (froissement) */
+function swish(dur){try{if(!ST.sfx||!AU.ctx)return;const C=AU.ctx,t=C.currentTime,n=Math.floor(C.sampleRate*(dur||.28)),b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();
+ s.buffer=b;f.type="bandpass";f.Q.value=.8;f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(3200,t+(dur||.28));g.gain.value=.5;s.connect(f);f.connect(g);g.connect(AU.sfx);s.start(t)}catch(e){}}
+function show(done){css();
+ const lang=TXT[UL]?UL:"fr",T=TXT[lang],U=T.ui,N=T.pages.length,anim=true/* exception voulue : cinématique obligatoire pour tout le monde */,D=ms=>anim?ms:0;
+ const site=typeof tx==="function"?tx("La Voie des Dresseurs"):"La Voie des Dresseurs";
+ const root=document.createElement("div");root.id="lettre";root.setAttribute("translate","no");root.setAttribute("lang",lang);root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label",U.got);if(!anim)root.classList.add("still");
+ root.innerHTML=`<div class="lt-bg"></div><canvas class="lt-cine" aria-hidden="true"></canvas><div class="wdlg px lt-dlg" hidden aria-live="polite"><span class="wnm"></span><p></p><i class="warr">▼</i></div><button type="button" class="lt-skip" hidden></button>
+ <div class="lt-stage">
+  <div class="lt-note" aria-live="polite"><span class="lt-dot"></span><span>${esc(U.got)}</span><span class="lt-sp" aria-hidden="true">✦</span></div>
+  <div class="lt-env" aria-hidden="true"><div class="lt-back"></div><div class="lt-peek"><i></i><i></i><i></i><i></i></div>
+   <div class="lt-front"></div><div class="lt-from">${esc(U.from)}</div><div class="lt-stamp"><b></b></div>
+   <div class="lt-flap"><i></i><i></i></div><div class="lt-seal"></div></div>
+  <button type="button" class="lt-btn lt-open">${esc(U.open)}</button>
+ </div>
+ <div class="lt-wrap"><div class="lt-sheet" hidden><div class="lt-face"></div></div></div>`;
+ document.body.appendChild(root);
+ const $q=s=>root.querySelector(s),env=$q(".lt-env"),peek=$q(".lt-peek"),sheet=$q(".lt-sheet"),face=$q(".lt-face"),btnOpen=$q(".lt-open"),note=$q(".lt-note");
+ let page=0,busy=false,phase="wait";
+ const wait=ms=>new Promise(r=>setTimeout(r,D(ms)));
+ function blocks(i){return T.pages[i].map(b=>b.h?`<p class="lt-h">${esc(b.h)}</p>`:b.p?`<p>${esc(b.p)}</p>`:b.em?`<p class="lt-em">${esc(b.em)}</p>`:b.sig?`<p class="lt-sig">${esc(b.sig)}</p>`:
+  b.ul?`<ul>${b.ul.map(([t,d])=>`<li><b>${esc(t)}</b> : ${esc(d)}</li>`).join("")}</ul>`:"").join("")}
+ function fill(el,i){const last=i===N-1;
+  el.innerHTML=`<div class="lt-head"><span class="lt-site"><span class="lt-pb"></span>${esc(site)}</span><span class="lt-pg">${esc(U.page.replace("{0}",i+1).replace("{1}",N))}</span></div>
+  <div class="lt-body" tabindex="0"${fs?` style="font-size:${fs}px;line-height:${LH}"`:""}>${blocks(i)}</div><div class="lt-more" aria-hidden="true"><span>▼</span></div>
+  <div class="lt-foot"><button type="button" class="lt-btn lt-prev"${i?"":" disabled"}>‹ ${esc(U.prev)}</button><span class="lt-dots" aria-hidden="true">${T.pages.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</span>
+  ${last?`<button type="button" class="lt-btn lt-done">${esc(U.done)}</button>`:`<button type="button" class="lt-btn lt-next">${esc(U.next)} ›</button>`}</div>`;}
+ /* séparateur titre/texte des listes selon la langue (« : » en français avec espace insécable) */
+ const SEP={fr:" : ",en:": ",es:": ",it:": ",ja:"：",zh:"："}[lang];
+ const fixSep=el=>el.querySelectorAll(".lt-body li").forEach(li=>{const b=li.firstChild;if(b&&b.nextSibling&&b.nextSibling.nodeType===3)b.nextSibling.textContent=b.nextSibling.textContent.replace(/^ : /,SEP)});
+ function wire(){const p=face.querySelector(".lt-prev"),n=face.querySelector(".lt-next"),d=face.querySelector(".lt-done");if(p)p.onclick=()=>turn(-1);if(n)n.onclick=()=>turn(1);if(d)d.onclick=close;(n||d).focus({preventScroll:true})}
+ function more(el){const b=el.querySelector(".lt-body"),m=el.querySelector(".lt-more");if(!b||!m)return;const f=el.querySelector(".lt-foot");m.style.bottom=(f?f.offsetHeight:0)+"px";const up=()=>m.classList.toggle("on",b.scrollHeight-b.scrollTop-b.clientHeight>6);b.onscroll=up;up()}
+ /* une seule taille de texte pour les 3 pages, la plus grande qui fait tout tenir sans défiler (signature comprise) */
+ let fs=0,LH=1.62;
+ function fit(){fs=0;LH=1.62;fill(face,0);const b0=face.querySelector(".lt-body");if(!b0||!b0.clientHeight)return;const base=parseFloat(getComputedStyle(b0).fontSize)||16,min=Math.max(12.5,base*.8);
+  const ok=()=>{for(let i=0;i<N;i++){fill(face,i);fixSep(face);const b=face.querySelector(".lt-body");if(b.scrollHeight>b.clientHeight+1)return false}return true};
+  for(let f=base,lh=1.62;f>=min-.01;f-=.25,lh=Math.max(1.5,lh-.012)){fs=f;LH=lh.toFixed(3);if(ok())return}
+  fs=Math.max(min,base*.94);LH=1.55}
+ function render(i){fill(face,i);fixSep(face);wire();more(face)}
+ /* page qui tourne : l’ancienne page pivote vers la gauche (ou la précédente revient) */
+ async function turn(dir){if(busy)return;const to=page+dir;if(to<0||to>=N)return;busy=true;swish(.32);
+  if(!anim){page=to;render(page);busy=false;return}
+  const sh=document.createElement("div");sh.className="lt-shade";sheet.appendChild(sh);
+  if(dir>0){const old=face.cloneNode(true);old.classList.add("lt-turn");const sc=face.querySelector(".lt-body").scrollTop;sheet.appendChild(old);old.querySelector(".lt-body").scrollTop=sc;
+   page=to;render(page);
+   const a=old.animate([{transform:"rotateY(0deg)",filter:"brightness(1)"},{transform:"rotateY(-100deg)",filter:"brightness(.8)",offset:.55},{transform:"rotateY(-180deg)",filter:"brightness(.7)"}],{duration:760,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"});
+   sh.animate([{opacity:.9},{opacity:0}],{duration:760,easing:"ease-out",fill:"forwards"});
+   await a.finished.catch(()=>{});old.remove()}
+  else{const nw=face.cloneNode(false);nw.classList.add("lt-turn");fill(nw,to);fixSep(nw);sheet.appendChild(nw);
+   const a=nw.animate([{transform:"rotateY(-180deg)",filter:"brightness(.7)"},{transform:"rotateY(-80deg)",filter:"brightness(.85)",offset:.45},{transform:"rotateY(0deg)",filter:"brightness(1)"}],{duration:760,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"});
+   sh.animate([{opacity:0},{opacity:.7,offset:.5},{opacity:0}],{duration:760,fill:"forwards"});
+   await a.finished.catch(()=>{});page=to;render(page);nw.remove()}
+  sh.remove();busy=false}
+ /* la feuille grandit depuis l’enveloppe (et y retourne à la fin) */
+ function flipFrom(el,from,rev,ms){const to=el.getBoundingClientRect(),sx=from.width/to.width,sy=from.height/to.height,dx=from.left-to.left,dy=from.top-to.top;
+  const k=[{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,opacity:.6},{transform:"none",opacity:1}];
+  return el.animate(rev?k.reverse():k,{duration:D(ms),easing:rev?"cubic-bezier(.5,0,.75,.4)":"cubic-bezier(.2,.8,.25,1)",fill:"forwards"})}
+ async function open(){if(phase!=="note")return;phase="opening";btnOpen.classList.add("hide");note.classList.add("hide");btnOpen.disabled=true;
+  env.style.animation="none";env.classList.add("still");sfx("clk");
+  env.classList.add("open");await wait(650);
+  swish(.4);env.classList.add("out");await wait(750);
+  const r=peek.getBoundingClientRect();sheet.hidden=false;page=0;fit();render(0);
+  peek.style.visibility="hidden";env.classList.add("gone");
+  if(anim){const a=flipFrom(sheet,r,false,620);await a.finished.catch(()=>{});a.cancel()}
+  phase="read";wire()}
+ async function close(){if(phase!=="read"||busy)return;phase="closing";mark();
+  sfx("ok");env.classList.remove("gone");env.classList.add("back");await wait(80);
+  const r=peek.getBoundingClientRect();
+  if(anim){const a=flipFrom(sheet,r,true,560);await a.finished.catch(()=>{})}
+  sheet.hidden=true;peek.style.visibility="";swish(.35);await wait(60);
+  env.classList.remove("out");await wait(650);
+  env.classList.remove("open");await wait(560);
+  const seal=$q(".lt-seal");if(anim)seal.animate([{transform:"translate(-50%,-50%) scale(1.9)",opacity:0},{transform:"translate(-50%,-50%) scale(.92)",opacity:1,offset:.7},{transform:"translate(-50%,-50%) scale(1)",opacity:1}],{duration:320,easing:"ease-out"});
+  sfx("bump");await wait(520);
+  if(anim){env.classList.remove("back");env.classList.add("fly");swish(.6);
+   const er=env.getBoundingClientRect();for(let k=0;k<9;k++)setTimeout(()=>{const s=document.createElement("span");s.className="lt-trail";const q=k/9,x=er.left+er.width/2+q*innerWidth*.5,y=er.top+er.height/2-q*innerHeight*.75;
+    s.style.left=(x+(Math.random()-.5)*30)+"px";s.style.top=(y+(Math.random()-.5)*30)+"px";root.appendChild(s);setTimeout(()=>s.remove(),950)},90+k*85)}
+  await wait(700);
+  if(SC){await SC.bye();SC.stop();try{done&&done()}catch(e){console.warn("lettre",e)}
+   setTimeout(()=>{root.style.transition="opacity .8s";root.style.opacity="0"},450);
+   setTimeout(()=>{removeEventListener("keydown",onKey,true);removeEventListener("resize",onRs);root.remove()},1350);return}
+  root.classList.add("bye");
+  try{done&&done()}catch(e){console.warn("lettre",e)}
+  setTimeout(()=>{removeEventListener("keydown",onKey,true);removeEventListener("resize",onRs);root.remove()},D(900))}
+ function onKey(e){if(!document.body.contains(root))return;
+  if(phase==="cine"){if(e.key===" "||e.key==="Enter"||e.key==="e"||e.key==="E"){e.preventDefault();cineAdv&&cineAdv()}else if(e.key==="Escape"){e.preventDefault()}e.stopPropagation();return}
+  if(phase==="read"){if(e.key==="ArrowRight"){e.preventDefault();page<N-1?turn(1):0}else if(e.key==="ArrowLeft"){e.preventDefault();turn(-1)}}
+  if(e.key==="Tab"){const f=[...root.querySelectorAll("button:not([disabled]),.lt-body")].filter(x=>x.offsetParent!==null&&!x.closest(".lt-turn"));if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
+  if(e.key==="Escape")e.preventDefault();
+  e.stopPropagation()}
+ addEventListener("keydown",onKey,true);
+ const onRs=()=>{if(phase==="read"&&!busy){fit();render(page)}};addEventListener("resize",onRs);
+ btnOpen.onclick=open;env.addEventListener("click",open);
+ /* ---- cinématique : le portail s’allume dans la nuit, Céleste en sort et te remet le message ---- */
+ const CINE={fr:["Ah, te voilà enfin ! Je suis Céleste, la gardienne du portail.","Avant que tu partes à l’aventure, on m’a confié ce message pour toi.","Tiens, prends-le !"],
+  en:["Ah, there you are at last! I’m Céleste, the guardian of the portal.","Before you set off on your adventure, I was asked to give you this message.","Here, take it!"],
+  es:["¡Ah, por fin llegas! Soy Celeste, la guardiana del portal.","Antes de que partas a la aventura, me pidieron que te entregara este mensaje.","¡Toma, aquí tienes!"],
+  it:["Ah, eccoti finalmente! Sono Celeste, la guardiana del portale.","Prima che tu parta all’avventura, mi hanno chiesto di consegnarti questo messaggio.","Tieni, è per te!"],
+  ja:["あら、やっと 来たのね！ わたしは セレスト。ポータルの 番人よ。","冒険に 出る前に、あなたに この メッセージを 渡すよう たのまれたの。","はい、受け取って！"],
+  zh:["啊，你终于来了！我是瑟蕾丝特，传送门的守护者。","在你踏上冒险之前，有人托我把这条消息交给你。","来，收下吧！"]};
+ const BYE={fr:"Passe de belles aventures ! On se reverra au portail.",en:"Have wonderful adventures! We’ll meet again at the portal.",es:"¡Que vivas grandes aventuras! Nos veremos en el portal.",it:"Vivi grandi avventure! Ci rivedremo al portale.",ja:"すてきな 冒険を！ また ポータルで 会いましょう。",zh:"祝你冒险愉快！我们传送门见。"};
+ const SKIP={fr:"Passer ›",en:"Skip ›",es:"Saltar ›",it:"Salta ›",ja:"スキップ ›",zh:"跳过 ›"};
+ function tone(f1,f2,dur,type,vol){try{if(!ST.sfx||!AU.ctx)return;const C=AU.ctx,t=C.currentTime,o=C.createOscillator(),g=C.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AU.sfx);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+ let cineAdv=null,cineSkip=null,SC=null;
+ function cine(){return new Promise(res=>{phase="cine";root.classList.add("cine");$q(".lt-cine").classList.add("show");
+  const cv=$q(".lt-cine"),g=cv.getContext("2d"),dl=$q(".lt-dlg"),dp=dl.querySelector("p"),dn=dl.querySelector(".wnm"),sk=$q(".lt-skip");
+  sk.textContent=SKIP[lang]||SKIP.fr;dn.textContent=typeof tx==="function"?tx("Céleste"):"Céleste";
+  let S=3,LW=0,LH=0;const size=()=>{S=Math.max(3,Math.floor(Math.min(innerWidth/150,innerHeight/112)));LW=Math.ceil(innerWidth/S);LH=Math.ceil(innerHeight/S);cv.width=LW;cv.height=LH;cv.style.width=LW*S+"px";cv.style.height=LH*S+"px"};size();addEventListener("resize",size);
+  const R=Math.random,stars=[...Array(90)].map(()=>[R(),R()*.4,R()*6.28,R()<.15]),tufts=[...Array(60)].map(()=>[R(),.36+R()*.64]),hills=[...Array(14)].map((_,i)=>[i/13,.04+R()*.05]);
+  const parts=[],lines=CINE[lang]||CINE.fr,spr=(d,f)=>{try{return World.sprite("npc_celeste",d,f)}catch(e){return null}};
+  let t0=performance.now(),raf=0,stage="intro",li=-1,typing=0,giveT=0,done=false,hum=false,whoosh=false,leaveT=0,byeRes=null,byeAuto=0,closeSnd=false,sunk=false;
+  const cl=v=>Math.max(0,Math.min(1,v)),eob=v=>{const c=1.7;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)};
+  const geo=()=>{const cx=Math.round(LW/2),cy=Math.round(Math.min(LH*.44,LH-(150/S)-30));return {cx,cy}};
+  function ell(x,y,rx,ry){g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,6.2832)}
+  function stone(x,y,lit,now,i){x=Math.round(x);y=Math.round(y);g.fillStyle="#353a4f";g.fillRect(x-2,y-7,5,8);g.fillStyle="#565c76";g.fillRect(x-2,y-7,1,7);g.fillStyle="#6c7392";g.fillRect(x-1,y-8,3,1);
+   g.fillStyle="#2f5a3a";g.fillRect(x-2,y-7,2,1);if(i%3===0)g.fillRect(x+1,y-6,1,1);g.fillStyle="#22263a";g.fillRect(x-2,y+1,5,1);
+   if(lit){const p=.7+.3*Math.sin(now/220+i);g.save();g.globalCompositeOperation="lighter";const rg=g.createRadialGradient(x+.5,y-4,0,x+.5,y-4,6);rg.addColorStop(0,`rgba(120,200,255,${.55*p})`);rg.addColorStop(1,"rgba(120,200,255,0)");g.fillStyle=rg;g.fillRect(x-6,y-10,13,13);g.restore();g.fillStyle="#bfeaff";g.fillRect(x,y-5,1,2)}else{g.fillStyle="#262a3c";g.fillRect(x,y-5,1,2)}}
+  function draw(now){const e=now-t0,{cx,cy}=geo(),hz=Math.round(LH*.36);
+   // ciel, lune, étoiles
+   let sk2=g.createLinearGradient(0,0,0,hz);sk2.addColorStop(0,"#050817");sk2.addColorStop(1,"#18204a");g.fillStyle=sk2;g.fillRect(0,0,LW,hz+1);
+   stars.forEach(([x,y,p,big])=>{const a=.35+.65*Math.abs(Math.sin(now/900+p));g.fillStyle=`rgba(230,235,255,${a.toFixed(2)})`;g.fillRect(Math.round(x*LW),Math.round(y*LH),1,1);if(big&&a>.8){g.fillStyle=`rgba(230,235,255,${(a-.6).toFixed(2)})`;g.fillRect(Math.round(x*LW)-1,Math.round(y*LH),3,1);g.fillRect(Math.round(x*LW),Math.round(y*LH)-1,1,3)}});
+   {const mx=Math.round(LW*.16),my=Math.round(LH*.11);const mg=g.createRadialGradient(mx,my,0,mx,my,16);mg.addColorStop(0,"rgba(255,248,220,.35)");mg.addColorStop(1,"rgba(255,248,220,0)");g.fillStyle=mg;g.fillRect(mx-16,my-16,32,32);g.fillStyle="#f6f0d8";ell(mx,my,5,5);g.fill();g.fillStyle="#dcd4b4";g.fillRect(mx-2,my-1,2,2);g.fillRect(mx+1,my+2,1,1)}
+   // collines et arbres au loin
+   g.fillStyle="#0c1230";g.beginPath();g.moveTo(0,hz);hills.forEach(([x,h])=>g.lineTo(x*LW,hz-h*LH));g.lineTo(LW,hz);g.closePath();g.fill();
+   g.fillStyle="#070c14";for(let x=-4;x<LW+4;x+=7){const h=6+((x*37)%5);g.beginPath();g.moveTo(x,hz+1);g.lineTo(x+3.5,hz-h);g.lineTo(x+7,hz+1);g.fill()}
+   let gr=g.createLinearGradient(0,hz,0,LH);gr.addColorStop(0,"#0a1410");gr.addColorStop(1,"#122219");g.fillStyle=gr;g.fillRect(0,hz,LW,LH-hz);
+   g.fillStyle="#1a3022";tufts.forEach(([x,y])=>{const X=Math.round(x*LW),Y=Math.round(hz+(y-.36)/.64*(LH-hz));g.fillRect(X,Y,1,1);g.fillRect(X+2,Y-1,1,2)});
+   const lv=leaveT?now-leaveT:-1,shut=lv<0?0:cl((lv-1550)/700),op=eob(cl((e-1300)/900))*(1-shut),lit=Math.floor(cl((e-300)/1000)*10.99*(1-shut));
+   // halo sur le sol
+   if(op>0){g.save();g.globalCompositeOperation="lighter";const hg=g.createRadialGradient(cx,cy,0,cx,cy,60);hg.addColorStop(0,`rgba(120,90,255,${(.38*Math.min(1,op)).toFixed(3)})`);hg.addColorStop(1,"rgba(120,90,255,0)");g.fillStyle=hg;g.fillRect(cx-60,cy-60,120,120);g.restore()}
+   // dalle
+   g.fillStyle="#191d2e";ell(cx,cy+1,37,15.5);g.fill();g.fillStyle="#232840";ell(cx,cy,34,14);g.fill();g.fillStyle="#2c3250";ell(cx,cy-.5,31,12.6);g.fill();
+   const ST10=[...Array(10)].map((_,i)=>{const a=i/10*6.2832;return [cx+Math.cos(a)*30,cy+Math.sin(a)*12.4,Math.sin(a),i]});
+   ST10.filter(s=>s[2]<0).forEach(([x,y,,i])=>stone(x,y,i<lit,now,i));
+   // vortex
+   if(op>0){const rx=24*op,ry=9.6*op,rot=now/520;g.save();ell(cx,cy,rx,ry);g.clip();const vg=g.createRadialGradient(cx,cy,0,cx,cy,rx);vg.addColorStop(0,"#ffffff");vg.addColorStop(.22,"#cdbcff");vg.addColorStop(.6,"#6a4ae0");vg.addColorStop(1,"#22125e");g.fillStyle=vg;g.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+    for(let a=0;a<3;a++)for(let j=0;j<44;j++){const an=rot+a*2.094+j*.2,rr=j/44;g.fillStyle=`rgba(255,255,255,${(.75*(1-rr)).toFixed(2)})`;g.fillRect(Math.round(cx+Math.cos(an)*rx*rr),Math.round(cy+Math.sin(an)*ry*rr),1,1)}
+    g.restore();g.strokeStyle="rgba(205,190,255,.9)";g.lineWidth=1;ell(cx,cy,rx,ry);g.stroke();
+    // colonne de lumière
+    g.save();g.globalCompositeOperation="lighter";const bw=rx*1.1,bg2=g.createLinearGradient(0,cy,0,0);const pa=(.16+.08*Math.sin(now/300))*Math.min(1,op)+(e>2250&&e<2900?.35*(1-(e-2250)/650):0);bg2.addColorStop(0,`rgba(170,150,255,${pa.toFixed(3)})`);bg2.addColorStop(1,"rgba(170,150,255,0)");g.fillStyle=bg2;g.fillRect(cx-bw/2,0,bw,cy);g.restore();
+    if(R()<.5*op)parts.push({x:cx+(R()-.5)*rx*1.7,y:cy+(R()-.5)*ry,v:.12+R()*.3,l:1})}
+   ST10.filter(s=>s[2]>=0).forEach(([x,y,,i])=>stone(x,y,i<lit,now,i));
+   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.y-=p.v;p.l-=.012;if(p.l<=0){parts.splice(i,1);continue}g.fillStyle=`rgba(220,210,255,${p.l.toFixed(2)})`;g.fillRect(Math.round(p.x),Math.round(p.y),1,1)}
+   // Céleste sort du portail, puis avance
+   const u=cl((e-2300)/700),w=cl((e-3050)/750),bw=lv<0?0:cl(lv/800),snk=lv<0?0:cl((lv-850)/650);if(u>0&&snk<1){const fy=Math.round(cy+w*17*(1-bw)),walking=(w>0&&w<1)||(bw>0&&bw<1),fr=walking?[1,0,2,0][Math.floor(now/130)%4]:0,sp=spr(lv>=0?"up":"down",fr);
+    if(w>0&&snk===0){g.fillStyle="rgba(0,0,0,.4)";ell(cx,fy,6,2);g.fill()}
+    if(sp){const oy=(1-u)*24+snk*24;g.save();if(w===0||snk>0){g.beginPath();g.rect(0,0,LW,cy+1);g.clip()}g.globalAlpha=Math.min(1,u*1.6)*(1-snk*.35);g.drawImage(sp,cx-9,Math.round(fy-25+oy));g.restore();
+     if(snk>0){g.save();g.beginPath();g.rect(0,0,LW,cy+1);g.clip();g.globalCompositeOperation="lighter";g.globalAlpha=snk*.7;g.drawImage(sp,cx-9,Math.round(fy-25+oy));g.restore()}
+     if(u<1){g.save();g.globalCompositeOperation="lighter";g.globalAlpha=(1-u)*.8;g.drawImage(sp,cx-9,Math.round(fy-25+(1-u)*24));g.restore()}}
+    // la lettre dans ses mains
+    if(stage==="give"||stage==="end"){const k=cl((now-giveT)/350),b=Math.round(Math.sin(now/160)*1),ex=cx-4,ey=fy-14-Math.round((1-k)*6)+b;if(stage==="give"){g.fillStyle="#7a5a2e";g.fillRect(ex-1,ey-1,11,8);g.fillStyle="#f3e3bf";g.fillRect(ex,ey,9,6);g.fillStyle="#cdb383";g.fillRect(ex,ey,1,1);g.fillRect(ex+8,ey,1,1);g.fillRect(ex+1,ey+1,1,1);g.fillRect(ex+7,ey+1,1,1);g.fillRect(ex+2,ey+2,5,1);g.fillStyle="#d8352a";g.fillRect(ex+4,ey+2,1,2)}}}
+   // éclair à l’ouverture
+   if(e>2250&&e<2700){g.fillStyle=`rgba(255,255,255,${(.75*(1-(e-2250)/450)).toFixed(3)})`;g.fillRect(0,0,LW,LH)}
+   if(lv>=0){if(lv>1450&&lv<1850){g.fillStyle=`rgba(255,255,255,${(.6*(1-(lv-1450)/400)).toFixed(3)})`;g.fillRect(0,0,LW,LH)}
+    if(!closeSnd&&lv>1450){closeSnd=true;tone(900,1800,.3,"sine",.07);tone(520,120,.9,"sine",.07)}
+    const dk=cl((lv-2100)/900);if(dk>0){g.fillStyle=`rgba(0,0,0,${dk.toFixed(3)})`;g.fillRect(0,0,LW,LH)}
+    if(lv>3050&&byeRes){const r=byeRes;byeRes=null;r()}}
+   if(!hum&&e>1300){hum=true;tone(140,520,1.1,"sine",.08);tone(210,780,1.1,"triangle",.04)}
+   if(!whoosh&&e>2250){whoosh=true;tone(900,1800,.35,"sine",.08);swish(.5)}
+   if(stage==="intro"&&e>3900){stage="talk";dl.hidden=false;next()}
+   if(!sunk)raf=requestAnimationFrame(draw)}
+  function next(){clearInterval(typing);li++;if(li>=lines.length){stage="give";giveT=performance.now();dl.hidden=true;sfx("ok");setTimeout(()=>finish(true),D(900));return}
+   const full=lines[li];let k=0;dp.textContent="";dl.classList.remove("more");sfx("clk");typing=setInterval(()=>{k+=1;dp.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=0;dl.classList.add("more")}},28)}
+  function adv(){if(stage==="bye"){if(typing){clearInterval(typing);typing=0;dp.textContent=BYE[lang]||BYE.fr;dl.classList.add("more");return}leave();return}if(stage!=="talk")return;if(typing){clearInterval(typing);typing=0;dp.textContent=lines[li];dl.classList.add("more");return}next()}
+  function finish(hand){if(done)return;done=true;clearInterval(typing);typing=0;if(performance.now()-t0<3900)t0=performance.now()-3900;stage="end";const {cx,cy}=geo(),fy=cy+17;
+   const hp=hand?{x:(cx+.5)*S,y:(fy-11)*S}:null;dl.hidden=true;sk.hidden=true;cv.classList.add("blur");cineAdv=cineSkip=null;res(hp)}
+  /* après « J’ai lu ! » : la scène redevient nette, Céleste dit au revoir, retourne dans le portail, puis tout devient noir */
+  function leave(){if(stage!=="bye")return;clearTimeout(byeAuto);clearInterval(typing);typing=0;stage="leave";dl.hidden=true;leaveT=performance.now();swish(.4);cineSkip=()=>{leaveT=performance.now()-2100}}
+  SC={bye(){return new Promise(r=>{byeRes=r;phase="cine";root.classList.add("cine");cv.classList.remove("blur");cineAdv=adv;cineSkip=leave;
+    setTimeout(()=>{stage="bye";dl.hidden=false;const full=BYE[lang]||BYE.fr;let k=0;dp.textContent="";dl.classList.remove("more");sfx("clk");
+     typing=setInterval(()=>{k++;dp.textContent=full.slice(0,k);if(k>=full.length){clearInterval(typing);typing=0;dl.classList.add("more");byeAuto=setTimeout(leave,2600)}},28)},D(700))})},
+   stop(){sunk=true;cancelAnimationFrame(raf);removeEventListener("resize",size)}};
+  cineAdv=adv;cineSkip=()=>finish(false);
+  cv.addEventListener("click",adv);dl.addEventListener("click",adv);sk.onclick=null;
+  raf=requestAnimationFrame(draw)})}
+ function startNote(hand){phase="note";root.classList.remove("cine");
+  if(hand){const r=(env.style.transform="none",env.getBoundingClientRect());env.style.transform="";env.style.setProperty("--hx",(hand.x-(r.left+r.width/2)).toFixed(1)+"px");env.style.setProperty("--hy",(hand.y-(r.top+r.height/2)).toFixed(1)+"px");env.classList.add("fromhand")}
+  requestAnimationFrame(()=>{root.classList.add("on");if(anim&&!hand)setTimeout(()=>sfx("top"),450);if(hand)setTimeout(()=>sfx("top"),700);setTimeout(()=>btnOpen.focus({preventScroll:true}),D(1000))})}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(anim&&window.World&&World.sprite)cine().then(startNote);else startNote(null)}))}
+return {due,show}})();
 /* après « Jouer » (connexion, invité, choix du personnage) : carte du monde qui zoome sur le lieu d’arrivée */
 let mapIntro=false;
-function enterWorld(c){const rs=mapIntro;mapIntro=false;if(rs&&ST.anim&&World.intro){World.intro(()=>World.enter(c,true));return}iris(()=>World.enter(c,rs))}
+function enterWorld(c){const rs=mapIntro;mapIntro=false;let lt=false;const go=()=>{if(rs&&(ST.anim||lt)&&World.intro){World.intro(()=>World.enter(c,true));return}iris(()=>World.enter(c,rs))};if(rs&&Lettre.due()){lt=true;Lettre.show(go)}else go()}
 
 /* Décor pixel animé : ambiance japonaise */
 (function(){
