@@ -4173,7 +4173,7 @@ const AMB_BASE=new Set(["194","195","658","25","133","58","585","585-automne","5
 const PHGT=k=>{const n=parseInt(k,10),p=typeof BY!=="undefined"&&BY[n];return p?p[9]/10:1};
 const PSCC=new Map();
 /* Retouches à la main : ces Pokémon paraissaient trop imposants à l’écran (géants du Sommet, Milobellus, singes de l’île, Akwakwak, Ronflex) */
-const PSZK={"249":.45,"250":.5,"350":.72,"812":.62,"766":.62,"770":.7,"55":.55,"143":.64},PSZK_SEA={"350":.42}; // en mer (île), Milobellus est encore plus réduit
+const PSZK={"249":.45,"250":.5,"350":.72,"812":.62,"766":.62,"770":.7,"55":.55,"143":.64},PSZK_SEA={"350":.42,"130":.25}; // en mer (île), Milobellus et Léviator sont réduits à la même taille
 function psc(key,an,cap){const c=key+"|"+an+"|"+cap;let v=PSCC.get(c);if(v!==undefined)return v;const m=pmeta(key,an)||pmeta(key,"walk");if(!m)return .5;
  const h=PHGT(key),H=Math.max(10,Math.min(cap||60,h<=2.5?20*h:50+28*Math.pow(h-2.5,.8))*((cap===130&&PSZK_SEA[key.split("-")[0]])||PSZK[key.split("-")[0]]||1)),body=Math.max(8,m.by-(m.ty||0));v=Math.max(.2,Math.min(3,H/body));PSCC.set(c,v);return v}
 const capOf=z=>z==="sea"?130:z==="water"?44:z==="fly"?100:60;
