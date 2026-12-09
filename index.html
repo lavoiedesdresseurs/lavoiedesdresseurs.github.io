@@ -3012,12 +3012,12 @@ function fitScreen(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame((
  if(H.scrollHeight<=innerHeight+1)H.classList.add("fit")})}
 addEventListener("resize",fitScreen);new ResizeObserver(fitScreen).observe(mainEl);
 $("go").onclick=()=>{Auth.cur?goPlay():openAuth("login")};$("other").onclick=()=>enterWorld();$("again").onclick=()=>launch(cat,dif);
-const goHome=()=>{setAccent("#d8352a");if(Auth.guest){Auth.guest=false;Auth.gChar=null;refreshWho()}show("home")};
+const goHome=()=>{mapIntro=false;setAccent("#d8352a");if(Auth.guest){Auth.guest=false;Auth.gChar=null;refreshWho()}show("home")};
 function showMenu(){setAccent("#d8352a");goPlay()}
 /* Choix du personnage (modifiable ensuite dans les paramètres) */
 const CHARS=["m1","m2","m3","f1","f2","f3"];
 let cPick=null,cAnim=0,cChange=false;
-function goPlay(){Auth.char()?enterWorld():openChar()}
+function goPlay(){mapIntro=true;Auth.char()?enterWorld():openChar()}
 function cBuild(){const L=$("c-list");L.innerHTML="";
  CHARS.forEach((id,n)=>{const b=document.createElement("button");b.className="charc px"+(id===cPick?" on":"");b.type="button";b.dataset.c=id;b.setAttribute("aria-label","Personnage "+(n+1));
   b.innerHTML='<canvas width="18" height="26"></canvas>';b.onclick=()=>cSel(id);L.appendChild(b)})}
@@ -5471,12 +5471,12 @@ function wmLive(now,nt,sea,A,B,bz,prog){const W=WMAP.W,H=WMAP.H,OX=WMAP.OX,OY=WM
  // nuages qui ceinturent la montagne : une écharpe à mi-hauteur et une couronne à sa base (on la voit encore entre eux)
  [[WM_A.top+24,[-24,-6,14,30],20],[WM_A.y+1,[-44,-24,-2,20,42],20]].forEach(([yb,xs,w],r)=>xs.forEach((dx,i)=>{const x=WM_A.x+dx+Math.sin(t*.4+i*1.7+r)*3;cloud(x,yb+(i%2)*2,w-(i%2)*3,cc,cs)}));
  // route : petites flèches qui avancent vers l’arrivée
- for(let i=0;i<=16;i++){const u=(i+((now/420)%1))/16;if(u>1)continue;const [x,y]=bz(u),[x2,y2]=bz(Math.min(1,u+.02)),an=Math.atan2(y2-y,x2-x),done=u<=prog,ca=Math.cos(an),sa=Math.sin(an);
+ if(bz)for(let i=0;i<=16;i++){const u=(i+((now/420)%1))/16;if(u>1)continue;const [x,y]=bz(u),[x2,y2]=bz(Math.min(1,u+.02)),an=Math.atan2(y2-y,x2-x),done=u<=prog,ca=Math.cos(an),sa=Math.sin(an);
   const shp=[[1,0],[0,-1],[0,1],[-1,-2],[-1,2]];shp.forEach(([a,b])=>px(x+a*ca-b*sa,y+1+a*sa+b*ca,"rgba(16,30,70,.45)"));shp.forEach(([a,b])=>px(x+a*ca-b*sa,y+a*sa+b*ca,done?"rgba(190,230,255,.55)":"#ffffff"))}
  // repères : départ (violet) et arrivée (orange, avec une onde)
  const pin=(p,c1,ring)=>{const [x,y]=p.map(Math.round);px(x-2,y-1,c1,5,3);px(x-1,y-2,c1,3,5);px(x,y,"#ffffff");px(x-1,y+3,"rgba(20,30,70,.5)",3,1);
   if(ring){const r=3+((now/900)%1)*6,al=1-((now/900)%1);for(let a=0;a<6.283;a+=.35)px(x+Math.cos(a)*r,y+Math.sin(a)*r*.8,"rgba(255,255,255,"+al.toFixed(2)+")")}};
- pin(A,"#7a5cff",false);pin(B,"#ffb020",true);
+ if(A)pin(A,"#7a5cff",false);if(B)pin(B,"#ffb020",true);
  return cv}
 function tpSky(c,now,e){const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},nt=night(),sky=TP.sky||0,dpr=window.devicePixelRatio||1;
  if(e<3100||e>7000){TP.trail=[];return}
@@ -5541,7 +5541,69 @@ let SCN_BUILD="hameau";
 try{declutter()}catch(e){console.warn("décor",e)}SCN_BUILD="ile";try{buildIsland()}catch(e){console.warn("île",e)}SCN_BUILD="arene";try{buildArena()}catch(e){console.warn("sommet",e)}try{const sp=loadPos();if(sp&&(sp.s==="ile"||(sp.s==="arene"&&ARE))){switchScene(sp.s);lastSave=""}}catch(e){console.warn("lieu",e)}
 
 
-return {_d:()=>({objs,FT,npcs,G,solid,T,MW,MH,IMG,TG,DECL_LOG,AMB,P}),get scene(){return SCN},warp:warpTo,teleport,get tping(){return !!TP},get rain(){return iRain()},setRain(v){IW.force=v===undefined?null:v},sound:iSound,secrets:secGot,atTunnel(){const s=SCN==="ile"?ITUN:SCN==="arene"?ATUN:[16,4,"down"];P.x=s[0];P.y=s[1];P.vx=P.vy=0;P.dir=s[2];P.moving=false;P.mv=false;P.chain=false;P.turn=0},amb:()=>AMB.map(a=>({k:a.key,z:a.z,x:+a.x,y:+a.y})),fly:()=>(AFLY||[]).map(f=>({k:f.key,x:f.x,y:f.y,path:Array.from({length:360},(_,i)=>{const s=f.a;f.a=i/360*6.283;const p=aflyPos(f);f.a=s;return p})})),gnd:(x,y)=>gnd(x,y),stallFrame,banner,reach(){const sx=SCN==="ile"?ISPAWN[0]:SCN==="arene"?ASPAWN[0]:16,sy=SCN==="ile"?ISPAWN[1]:SCN==="arene"?ASPAWN[1]:21,bad=v=>v===2||v===3||v===11,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(bad(G[Y][X])||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(!bad(G[y][x])&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):({0:".",1:"=",2:"~",3:"^",4:"P",5:"o",6:"B",10:":",11:"R",12:"_",13:","})[v]||"?"}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
+/* ---------- Arrivée dans le monde : la carte du monde s’affiche puis zoome sur l’endroit où l’on va apparaître ----------
+   Première visite : zoom sur le Hameau des Cerisiers (point de départ). Sinon : zoom sur le dernier endroit où l’on s’est arrêté.
+   Un clic, une touche ou un toucher passe l’animation. */
+const INTRO_TX={fr:["Bienvenue, dresseur !","Ton aventure commence ici","Bon retour !","Tu reprends ici","Touche l’écran ou appuie sur une touche pour passer"],
+ en:["Welcome, Trainer!","Your adventure starts here","Welcome back!","You pick up where you left off","Tap the screen or press any key to skip"],
+ es:["¡Te damos la bienvenida, Entrenador!","Tu aventura empieza aquí","¡Qué bien que vuelvas!","Continúas donde lo dejaste","Toca la pantalla o pulsa una tecla para saltar"],
+ it:["Benvenuto, Allenatore!","La tua avventura inizia qui","Bentornato!","Riprendi da dove eri rimasto","Tocca lo schermo o premi un tasto per saltare"],
+ ja:["ようこそ、トレーナー！","きみの ぼうけんは ここから はじまる","おかえりなさい！","まえに いた ばしょから さいかい","画面をタップするか キーを押すと スキップ"],
+ zh:["欢迎你，训练家！","你的冒险从这里开始","欢迎回来！","从上次离开的地方继续","点击屏幕或按任意键跳过"]};
+function introDest(){const sp=loadPos();let s="hameau",x=16,y=21;if(sp){s=sp.s;x=sp.x;y=sp.y;if(s==="arene"&&!ARENE_OPEN&&y<=17){x=ASPAWN[0];y=ASPAWN[1]}}
+ const name=s==="hameau"?(x>=36?"Promenade des Champions":"Hameau des Cerisiers"):PLACE[s];
+ // case du jeu → point de la carte du monde (les portails tombent sur ceux de la carte)
+ const pt=s==="ile"?[216+x*1.0,106+y*1.5]:s==="arene"?[264+(x-23.5)*.45,22+(y-12)*.4]:[70+x*60/42,70+y*34/18];
+ return {first:!sp,s,name,pt}}
+function intro(done){
+ const D=introDest(),lang=(typeof UL==="string"&&INTRO_TX[UL])?UL:"fr",TX=INTRO_TX[lang],tr=s=>typeof tx==="function"?tx(s):s;
+ const cv=document.createElement("canvas");cv.id="wm-intro";cv.setAttribute("aria-hidden","true");
+ cv.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;display:block;cursor:pointer;touch-action:none;opacity:0;transition:opacity .45s ease";
+ document.body.appendChild(cv);const c=cv.getContext("2d");let W=0,H=0,dpr=1;
+ const size=()=>{dpr=Math.min(2,window.devicePixelRatio||1);W=Math.round(innerWidth*dpr);H=Math.round(innerHeight*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}};size();addEventListener("resize",size);
+ const nt=night(),sea=wmSeason(),sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+ const T_IN=450,T_PIN=1100,T_ZOOM=1500,T_ZEND=3900,T_GO=3950,T_END=4600;
+ let t0=performance.now(),skip=false,went=false,raf=0,ended=false;
+ const goWorld=()=>{if(went)return;went=true;try{done&&done()}catch(e){console.warn("entrée",e)}};
+ const finish=()=>{if(ended)return;ended=true;goWorld();cv.style.opacity="0";removeEventListener("resize",size);removeEventListener("keydown",onSkip,true);setTimeout(()=>{cancelAnimationFrame(raf);cv.remove()},480)};
+ const onSkip=e=>{if(e&&e.type==="keydown"){e.preventDefault();e.stopPropagation()}if(skip)return;skip=true;finish()};
+ cv.addEventListener("pointerdown",onSkip);addEventListener("keydown",onSkip,true);
+ requestAnimationFrame(()=>{cv.style.opacity="1"});
+ const BX=[18,12,306,178];
+ function frame(now){const e=now-t0;size();
+  const S0=Math.min(W/(BX[2]-BX[0]),H*.86/(BX[3]-BX[1])),Z=Math.max(2.4,Math.min(3.4,H/(S0*58))),
+   z=sm((e-T_ZOOM)/(T_ZEND-T_ZOOM)),S=S0*Math.exp(Math.log(Z)*z),
+   c0=[(BX[0]+BX[2])/2,(BX[1]+BX[3])/2],f=Z>1?(1-S0/S)/(1-1/Z):0,cx=c0[0]+(D.pt[0]-c0[0])*f,cy=c0[1]+(D.pt[1]-c0[1])*f,
+   X0=W/2-cx*S,Y0=H*.52-cy*S*(1)+(H*.52-H*.52),M=(x,y)=>[X0+x*S,Y0+y*S];
+  c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.fillStyle=nt?"#0e2148":"#2a6cb4";c.fillRect(0,0,W,H);
+  const mc=wmCanvas(nt,sea),lc=wmLive(now,nt,sea,null,null,null,0),ox=X0-WMAP.OX*S,oy=Y0-WMAP.OY*S;c.drawImage(mc,ox,oy,mc.width*S,mc.height*S);c.drawImage(lc,ox,oy,lc.width*S,lc.height*S);
+  const fs=Math.max(13*dpr,Math.round(Math.min(W,H)*.032)),font=w=>w+" "+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";
+  const lab=(txt,x,y,al)=>{if(al<=.01)return;let [X,Y]=M(x,y);c.save();c.globalAlpha=al;c.font=font(800);const tw=c.measureText(txt).width;X=Math.max(tw/2+10,Math.min(W-tw/2-10,X));c.textAlign="center";c.textBaseline="middle";c.lineJoin="round";c.lineWidth=Math.max(3,fs*.22);c.strokeStyle="rgba(16,22,52,.85)";c.strokeText(txt,X,Y);c.fillStyle="#ffffff";c.fillText(txt,X,Y);c.restore()};
+  const la=1-sm((e-T_PIN-150)/400);lab(tr("Hameau des Cerisiers"),WM_H.x,WM_H.y+WM_H.R*.78+8,la);lab(tr("Île de l’Entraînement"),WM_I.x,WM_I.y+WM_I.R*.86+11,la);lab(tr("Sommet des Champions"),WM_A.x,WM_A.y+15,la);
+  // repère d’arrivée : il tombe, rebondit, puis pulse
+  {const pe=(e-T_PIN)/450;if(pe>0){const [px,py]=M(D.pt[0],D.pt[1]),u=Math.min(1,pe),drop=(1-u)*(1-u)*60*dpr,bo=u<1?0:Math.abs(Math.sin((e-T_PIN-450)/260))*Math.exp(-(e-T_PIN-450)/500)*10*dpr,r=Math.max(9,fs*.62),yy=py-drop-bo;
+   const ph=((now-t0)/1100)%1;c.save();c.strokeStyle="rgba(255,255,255,"+(.85*(1-ph)).toFixed(2)+")";c.lineWidth=Math.max(2,2*dpr);c.beginPath();c.ellipse(px,py,r*(1+ph*2.4),r*(1+ph*2.4)*.45,0,0,6.283);c.stroke();
+   c.fillStyle="rgba(10,16,40,.35)";c.beginPath();c.ellipse(px,py,r*.8,r*.32,0,0,6.283);c.fill();
+   c.globalAlpha=Math.min(1,pe*3);c.fillStyle="#ffb020";c.strokeStyle="#3a2008";c.lineWidth=Math.max(2,1.6*dpr);c.beginPath();c.moveTo(px,yy);c.bezierCurveTo(px-r*.25,yy-r*.9,px-r*1.05,yy-r*1.3,px-r*1.05,yy-r*2.05);c.arc(px,yy-r*2.05,r*1.05,Math.PI,0);c.bezierCurveTo(px+r*1.05,yy-r*1.3,px+r*.25,yy-r*.9,px,yy);c.closePath();c.fill();c.stroke();
+   c.fillStyle="#ffffff";c.beginPath();c.arc(px,yy-r*2.05,r*.42,0,6.283);c.fill();c.restore();
+   // nom de l’endroit sous le repère
+   const na=sm((e-T_PIN-200)/400);if(na>0){const t1=tr(D.name);c.save();c.globalAlpha=na;c.font=font(900);const tw=c.measureText(t1).width,bw=tw+fs*1.4,bh=fs*1.8;let bx=px-bw/2;bx=Math.max(8,Math.min(W-bw-8,bx));const by=Math.min(H-bh-fs*3.2,py+r*1.2);
+    c.fillStyle="rgba(14,20,52,.82)";c.beginPath();if(c.roundRect)c.roundRect(bx,by,bw,bh,bh/2);else c.rect(bx,by,bw,bh);c.fill();c.strokeStyle="#ffb020";c.lineWidth=Math.max(2,1.5*dpr);c.stroke();c.fillStyle="#ffffff";c.textAlign="center";c.textBaseline="middle";c.fillText(t1,bx+bw/2,by+bh/2+dpr);c.restore()}}}
+  // bandeau du haut : bienvenue ou bon retour
+  {const ta=sm((e-150)/450);if(ta>0&&D.first){const t1=D.first?TX[0]:TX[2],t2=D.first?TX[1]:TX[3];c.save();c.globalAlpha=ta;c.font=font(900);const w1=c.measureText(t1).width;c.font=font(600);const w2=c.measureText(t2).width*.85;
+   const bw=Math.min(W-16,Math.max(w1,w2)+fs*2.4),bh=fs*3.4,bx=W/2-bw/2,by=Math.max(fs*.7,H*.05)-(1-ta)*fs;
+   c.fillStyle="rgba(14,20,52,.78)";c.beginPath();if(c.roundRect)c.roundRect(bx,by,bw,bh,fs*.9);else c.rect(bx,by,bw,bh);c.fill();
+   c.textAlign="center";c.textBaseline="middle";c.font=font(900);c.fillStyle="#ffe27a";c.fillText(t1,W/2,by+bh*.36);c.font="600 "+Math.round(fs*.85)+"px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle="#ffffff";c.fillText(t2,W/2,by+bh*.72);c.restore()}}
+  // aide pour passer
+  {c.save();c.globalAlpha=.75*sm((e-900)/500);c.font="600 "+Math.round(fs*.6)+"px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="center";c.textBaseline="bottom";c.fillStyle="#ffffff";c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=4*dpr;c.fillText(TX[4],W/2,H-fs*.6);c.restore()}
+  // fin : léger voile blanc pendant que le monde apparaît dessous
+  if(e>T_ZEND-250){c.fillStyle="rgba(255,255,255,"+(.55*sm((e-T_ZEND+250)/300)).toFixed(3)+")";c.fillRect(0,0,W,H)}
+  if(e>=T_GO&&!went)goWorld();
+  if(e>=T_GO+80&&!ended)finish();
+  if(!ended||e<T_END+500)raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame)}
+
+return {_d:()=>({objs,FT,npcs,G,solid,T,MW,MH,IMG,TG,DECL_LOG,AMB,P}),get scene(){return SCN},warp:warpTo,teleport,get tping(){return !!TP},get rain(){return iRain()},setRain(v){IW.force=v===undefined?null:v},sound:iSound,secrets:secGot,atTunnel(){const s=SCN==="ile"?ITUN:SCN==="arene"?ATUN:[16,4,"down"];P.x=s[0];P.y=s[1];P.vx=P.vy=0;P.dir=s[2];P.moving=false;P.mv=false;P.chain=false;P.turn=0},amb:()=>AMB.map(a=>({k:a.key,z:a.z,x:+a.x,y:+a.y})),fly:()=>(AFLY||[]).map(f=>({k:f.key,x:f.x,y:f.y,path:Array.from({length:360},(_,i)=>{const s=f.a;f.a=i/360*6.283;const p=aflyPos(f);f.a=s;return p})})),gnd:(x,y)=>gnd(x,y),stallFrame,banner,reach(){const sx=SCN==="ile"?ISPAWN[0]:SCN==="arene"?ASPAWN[0]:16,sy=SCN==="ile"?ISPAWN[1]:SCN==="arene"?ASPAWN[1]:21,bad=v=>v===2||v===3||v===11,seen=new Set([sx+","+sy]),q=[[sx,sy]];while(q.length){const [x,y]=q.shift();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b,k=X+","+Y;if(seen.has(k)||X<0||Y<0||X>=MW||Y>=MH)return;const s=solid[Y][X];if(bad(G[Y][X])||(s&&!npcs.includes(s)))return;seen.add(k);q.push([X,Y])})}const miss=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const s=solid[y][x];if(!bad(G[y][x])&&!(s&&!npcs.includes(s))&&!seen.has(x+","+y))miss.push(x+","+y)}return {ok:seen.size,miss}},get life(){return {fpos:FLOCK.map(b=>{const p=proj(b.x,b.y);return p?[Math.round(p[0]/(window.devicePixelRatio||1)),Math.round((p[1]-b.h*p[2])/(window.devicePixelRatio||1))]:null}),flock:FLOCK.length,pig:PIG.map(p=>p.st).join(""),fish:FISH.length,smoke:SMOKE.length,wind:+WIND.v.toFixed(2),season:season()}},mapDump(){return G.map((r,y)=>r.map((v,x)=>{const s=solid[y][x];return s?(npcs.includes(s)?"N":s.talk?"T":"#"):({0:".",1:"=",2:"~",3:"^",4:"P",5:"o",6:"B",10:":",11:"R",12:"_",13:","})[v]||"?"}).join("")).join("\n")},get dbg(){return [lastP[0],lastP[1],FX,FY,P.x,P.y]},sprite,heroOf,enter,intro,stop,leave,get running(){return running},tp(x,y,d){P.x=Math.round(x);P.y=Math.round(y);P.vx=P.vy=0;P.dir=d;P.moving=false;P.mv=false;P.chain=false;P.turn=0}};
 })();
 
 /* Transition : cercle noir pixelisé qui se ferme puis se rouvre */
@@ -5552,7 +5614,9 @@ function iris(mid,done){const cv=$("iris"),c=cv.getContext("2d");
   const hw=Math.round(Math.sqrt(r*r-dy*dy)/B)*B,l=Math.round((cx-hw)/B)*B,rr=Math.round((cx+hw)/B)*B;c.fillRect(0,y,l,B);c.fillRect(rr,y,w-rr,B)}};
  const anim=(a,b,ms,cb)=>{const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(a+(b-a)*e);p<1?requestAnimationFrame(f):cb()})(t0)};
  anim(R0,0,480,()=>{draw(0);mid();setTimeout(()=>anim(0,R0,480,()=>{cv.hidden=true;done&&done()}),160)})}
-function enterWorld(c){iris(()=>World.enter(c))}
+/* après « Jouer » (connexion, invité, choix du personnage) : carte du monde qui zoome sur le lieu d’arrivée */
+let mapIntro=false;
+function enterWorld(c){if(mapIntro){mapIntro=false;if(ST.anim&&World.intro){World.intro(()=>World.enter(c));return}}iris(()=>World.enter(c))}
 
 /* Décor pixel animé : ambiance japonaise */
 (function(){
