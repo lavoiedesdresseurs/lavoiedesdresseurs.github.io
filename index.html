@@ -3540,7 +3540,8 @@ const HC={},SC={};
 const houseI=n=>{const k=n+(night()?1:0);return HC[k]=HC[k]||houseImg(n,night())},stallI=c=>SC[c]=SC[c]||stallImg(c);
 IMG.torii=(()=>{const t=mk(76,58),c=t.getContext("2d");c.drawImage(IMG.toriiP,2,12);c.drawImage(IMG.toriiT,0,0);return t})();
 // Arbres et maisons
-[[11,3,1],[24,3,1],[20,17,2],[30,10,1],[13,17,0]].forEach(([x,y,k])=>add(k===2?{x,y,w:2,h:2,im:()=>IMG.willow[Math.floor(performance.now()/600)%3],dx:-8,dy:-28,leaf:1}:{x,y,w:2,h:2,im:()=>k?IMG.maple:IMG.tree,dx:-5,dy:-14,tree:1}));
+// l’érable de la grande allée (30,10) reste toujours à sa place, même s’il frôle le panneau : Ronflex dort à son pied
+[[11,3,1],[24,3,1],[20,17,2],[30,10,1],[13,17,0]].forEach(([x,y,k])=>add(k===2?{x,y,w:2,h:2,im:()=>IMG.willow[Math.floor(performance.now()/600)%3],dx:-8,dy:-28,leaf:1}:{x,y,w:2,h:2,im:()=>k?IMG.maple:IMG.tree,dx:-5,dy:-14,tree:1,keep:x===30&&y===10}));
 const HOUSES=[[3,3,"#2f6fd6","La maison de Kenta. La porte est fermée."],[31,3,"#7b45c9","Une maison silencieuse. Personne ne répond."],[9,16,"#d8352a","La maison de Hana. Ça sent bon le thé."]];
 HOUSES.forEach(([x,y,n,txt])=>add({x,y,w:4,h:4,sc:.84,im:()=>houseI(n),dx:-6,dy:-17,glow:[[53,53,34]],talk:()=>say("",[txt])}));
 // Torii et sanctuaire
@@ -4171,8 +4172,10 @@ const AMB_BASE=new Set(["194","195","658","25","133","58","585","585-automne","5
    Plafond selon l’endroit : les étangs du hameau sont petits, la mer et le ciel du Sommet sont immenses. */
 const PHGT=k=>{const n=parseInt(k,10),p=typeof BY!=="undefined"&&BY[n];return p?p[9]/10:1};
 const PSCC=new Map();
+/* Retouches à la main : ces Pokémon paraissaient trop imposants à l’écran (géants du Sommet, Milobellus, singes de l’île, Akwakwak, Ronflex) */
+const PSZK={"249":.45,"250":.5,"350":.72,"812":.78,"766":.8,"55":.55,"143":.64};
 function psc(key,an,cap){const c=key+"|"+an+"|"+cap;let v=PSCC.get(c);if(v!==undefined)return v;const m=pmeta(key,an)||pmeta(key,"walk");if(!m)return .5;
- const h=PHGT(key),H=Math.max(10,Math.min(cap||60,h<=2.5?20*h:50+28*Math.pow(h-2.5,.8))),body=Math.max(8,m.by-(m.ty||0));v=Math.max(.2,Math.min(3,H/body));PSCC.set(c,v);return v}
+ const h=PHGT(key),H=Math.max(10,Math.min(cap||60,h<=2.5?20*h:50+28*Math.pow(h-2.5,.8))*(PSZK[key.split("-")[0]]||1)),body=Math.max(8,m.by-(m.ty||0));v=Math.max(.2,Math.min(3,H/body));PSCC.set(c,v);return v}
 const capOf=z=>z==="sea"?130:z==="water"?44:z==="fly"?100:60;
 const PSC=(k,z)=>psc(k,"walk",capOf(z||(SCN==="ile"?"sea":"water")));
 /* Un Pokémon aquatique ne va que là où tout son corps reste au-dessus de l’eau : la case et ses voisines couvertes par son image
@@ -4193,6 +4196,7 @@ function footL(key,x,y){const m=pmeta(key,"walk");if(!m)return null;const s=PSC(
 const FITC=new Map();
 function wfit(key,x,y){const c="w"+SCN+key+","+x+","+y;let v=FITC.get(c);if(v===undefined){const f=footW(key,x,y);v=!f||f.every(r=>rectAll(r[0],r[1],r[2],r[3],openWater));FITC.set(c,v)}return v}
 function lfit(key,x,y){const c="l"+SCN+key+","+x+","+y;let v=FITC.get(c);if(v===undefined){const f=footL(key,x,y);v=!f||f.every(r=>rectAll(r[0],r[1],r[2],r[3],dryPx));FITC.set(c,v)}return v}
+const RONX=33,RONY=20;
 const PROW={down:0,right:2,up:4,left:6},PDV={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
 let AMB=[],ambSea=null;
 // toute l’eau (les deux étangs, la rivière du haut et celle du bas) ; seules les rives de l’étang du sanctuaire pour ceux du bord de l’eau
@@ -4227,10 +4231,11 @@ function ambSpawn(){const sn=season(),L=SCN==="ile"?AMB_ILE:SCN==="arene"?AMB_AR
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(SCN==="ile"?landOK(x,y)&&G[y][x]===10:landOK(x,y)&&nearPond(x,y))st.push([x,y]);{const tk=[];sk.forEach(k=>{const t=spread(st.filter(([x,y])=>lfit(k,x,y)),1,tk)[0];if(t){tk.push(t);mk1(k,"shore",t)}})}
  const ll=L.land.filter(k=>pmeta(k,"walk"));if(ll.length){const base=ll.filter(k=>AMB_BASE.has(k)),keys=base.concat(Array.from({length:Math.max(0,MX.land-base.length)},(_,i)=>{const ex=ll.filter(k=>!AMB_BASE.has(k));return ex.length?ex[i%ex.length]:apick(ll)}));
   const lt=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landOK(x,y)&&(SCN==="ile"?G[y][x]!==10:!nearPond(x,y)))lt.push([x,y]);
-  {const tk=[[31,12]];keys.forEach(k=>{const t=spread(lt.filter(([x,y])=>lfit(k,x,y)),1,tk)[0];if(t){tk.push(t);mk1(k,"land",t)}})}}
- if(SCN==="hameau"&&pmeta("143","sleep"))AMB.push({key:"143",z:"sleep",x:31,y:12})}
-// Ronflex dort au pied de l’érable, au bord de la grande allée (on ne peut pas le traverser, mais on peut lui parler)
-if(pmeta("143","sleep")&&!solid[12][30]&&!solid[12][31])add({x:30,y:12,w:2,h:1,im:null,talk:()=>say("Ronflex",["Ronflex dort profondément…","Zzz… Zzz…","Il a l’air si bien qu’on n’ose pas le réveiller."])});
+  {const tk=[[RONX,RONY]];keys.forEach(k=>{const t=spread(lt.filter(([x,y])=>lfit(k,x,y)),1,tk)[0];if(t){tk.push(t);mk1(k,"land",t)}})}}
+ if(SCN==="hameau"&&pmeta("143","sleep"))AMB.push({key:"143",z:"sleep",x:RONX+1,y:RONY})}
+// Ronflex dort dans l’herbe au sud-est, entre l’étang du sanctuaire et la rivière, au calme (il ne cache plus l’érable ni le panneau de l’allée)
+// on ne peut pas le traverser, mais on peut lui parler
+if(pmeta("143","sleep")&&!solid[RONY][RONX]&&!solid[RONY][RONX+1])add({x:RONX,y:RONY,w:2,h:1,im:null,talk:()=>say("Ronflex",["Ronflex dort profondément…","Zzz… Zzz…","Il a l’air si bien qu’on n’ose pas le réveiller."])});
 /* Rayons de soleil le jour, posés sur la carte (ils bougent avec le décor) : dorés au printemps/été, ambrés en automne,
    blancs en hiver (soleil voilé sous les nuages). Chaque rayon tombe du ciel en biais et éclaire une tache au sol. */
 const ARAYS=[[8,12.5,1.1,0],[23,8.5,1.2,1.7],[38,15.5,1.1,3.1],[30,6.5,1,4.4],[16,14,1,5.6],[44,9.5,1,.9]];
@@ -5529,7 +5534,7 @@ function declutter(){const plantImgs=new Set([IMG.bush,IMG.tree,IMG.maple].conca
   for(const s of S){const w2=Math.min(r[2],s[2])-Math.max(r[0],s[0]),h2=Math.min(r[3],s[3])-Math.max(r[1],s[1]);if(w2<=0||h2<=0)continue;const ov=w2*h2,dz=r[4]-s[4];if(dz>=-8)front+=ov;else back+=ov}
   return front/a>.1||back/a>.4};
  const keepF=[];FT.forEach(t=>{const pl=PLANT_FT[t.img];if(pl){const r=rectF(t);if(r&&bad(r)){DECL_LOG.push(SCN_BUILD+" "+t.img+" @"+(t.wx/T).toFixed(1)+","+(t.wy/T).toFixed(1));return}}keepF.push(t)});FT.length=0;keepF.forEach(t=>FT.push(t));
- for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(!o.im||!isPlantO(o))continue;const r=rectO(o);if(!r||!bad(r))continue;DECL_LOG.push(SCN_BUILD+" objet @"+o.x+","+o.y);objs.splice(i,1);
+ for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(!o.im||o.keep||!isPlantO(o))continue;const r=rectO(o);if(!r||!bad(r))continue;DECL_LOG.push(SCN_BUILD+" objet @"+o.x+","+o.y);objs.splice(i,1);
   if(o.solid!==false)for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)if(solid[y]&&solid[y][x]===o)solid[y][x]=false}}
 let SCN_BUILD="hameau";
 try{declutter()}catch(e){console.warn("décor",e)}SCN_BUILD="ile";try{buildIsland()}catch(e){console.warn("île",e)}SCN_BUILD="arene";try{buildArena()}catch(e){console.warn("sommet",e)}try{const sp=loadPos();if(sp&&(sp.s==="ile"||(sp.s==="arene"&&ARE))){switchScene(sp.s);lastSave=""}}catch(e){console.warn("lieu",e)}
