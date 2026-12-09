@@ -4359,7 +4359,8 @@ let lastP=[0,0];
 const TH=.95,SIN=Math.sin(TH),COS=Math.cos(TH),RD=330,RD0=RD-8*COS,CF=.66;
 let S=3,CW=0,CH=0,CX=0,CY=0,drops=[];
 function resize(){const dpr=window.devicePixelRatio||1;CW=Math.round(innerWidth*dpr);CH=Math.round(innerHeight*dpr);
- S=Math.max(2,Math.round(Math.min(CW/(T*(innerWidth<700?8.6:16)),CH/(T*10))));CX=Math.round(CW/2);CY=Math.round(CH*.56);
+ /* vue un peu reculée (×1,3) : on voit plus de paysage autour du dresseur */
+ const ZV=1.3;S=Math.max(2,Math.round(Math.min(CW/(T*(innerWidth<700?8.6:16)*ZV),CH/(T*10*ZV))));CX=Math.round(CW/2);CY=Math.round(CH*.56);
  wcv.width=CW;wcv.height=CH;wcv.style.width=innerWidth+"px";wcv.style.height=innerHeight+"px";wg.imageSmoothingEnabled=false;
  drops=[...Array(Math.round(CW*CH/14000))].map(()=>({x:Math.random()*CW,y:Math.random()*CH,v:2+Math.random()*2}))}
 let FX=0,FY=0,camOff=0,camT=0;const CAMPOI=[[42.5,5.5,11,6.4,1.7],[9.5,9.2,3.8,3.1],[13.5,9.2,3.8,3.1],[20.5,9.2,3.8,3.1],[24.5,9.2,3.8,3.1]];const LIGHT={k:""};
@@ -4576,7 +4577,10 @@ addEventListener("resize",()=>{if(running)resize()});
 const ZONES=[[0,"Hameau des Cerisiers"],[36,"Promenade des Champions"]];let zoneNow="";
 const zoneOf=x=>ZONES.reduce((z,q)=>x>=q[0]?q[1]:z,ZONES[0][1]);
 function banner(){const b=$("w-loc");zoneNow=zoneOf(P.x);b.textContent=SCN==="arene"?zoneNow+(night()?" · Nuit de gala":" · Grand soleil"):SCN==="ile"?zoneNow+(iRain()?" · Pluie tropicale":" · Soleil tropical"):zoneNow+" · "+{printemps:"Printemps",automne:"Automne",hiver:"Hiver"}[season()];b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
-function enter(panelCat){show("world");wStart();if(!entered){entered=true;P.x=16;P.y=21;P.vx=P.vy=0;P.dir="up";P.mv=false;P.chain=false;{const sp=loadPos(),s0=SCN==="ile"?ISPAWN:SCN==="arene"?ASPAWN:null;const gt=GATE[SCN];if(sp&&gt&&((sp.x===gt.C[0]&&sp.y===gt.C[1])||(sp.x===gt.A[0]&&sp.y===gt.A[1])||(gt.M&&sp.x===gt.M[0]&&sp.y===gt.M[1]))){sp.x=gt.A[0];sp.y=gt.A[1]-1;sp.d="down"}if(sp&&sp.s==="arene"&&!ARENE_OPEN&&sp.y<=17){sp.x=ASPAWN[0];sp.y=ASPAWN[1];sp.d=ASPAWN[2]}if(sp&&sp.s===SCN&&!isSolid(sp.x,sp.y)){P.x=sp.x;P.y=sp.y;P.dir=sp.d||"down"}else if(s0){P.x=s0[0];P.y=s0[1];P.dir=s0[2]}}const h=$("w-help");h.classList.add("show");setTimeout(()=>h.classList.remove("show"),6000)}banner();if(panelCat)openPanel(panelCat)}
+/* point d’apparition fixe de chaque lieu, à chaque arrivée par « Jouer » ou au rechargement de la page :
+   Hameau sous l’arche du bas, Île au début du chemin de terre face au totem, Sommet devant la barrière */
+const RSPAWN=n=>n==="ile"?[23,14,"up"]:n==="arene"?ASPAWN:[16,21,"up"];
+function enter(panelCat,rs){show("world");wStart();if(!entered||rs){const first=!entered;entered=true;const sp=RSPAWN(SCN);P.x=sp[0];P.y=sp[1];P.vx=P.vy=0;P.dir=sp[2];P.moving=false;P.mv=false;P.chain=false;P.turn=0;savePos(true);if(first){const h=$("w-help");h.classList.add("show");setTimeout(()=>h.classList.remove("show"),6000)}}banner();if(panelCat)openPanel(panelCat)}
 function leave(fn){iris(()=>{stop();fn()})}
 /* ===================== L’Île de l’Entraînement : jungle tropicale entourée d’océan =====================
    Seconde carte, rejointe par le portail de Céleste. Mêmes 4 épreuves et Tunnel infini qu’au hameau,
@@ -5550,7 +5554,7 @@ const INTRO_TX={fr:["Bienvenue, dresseur !","Ton aventure commence ici","Bon ret
  it:["Benvenuto, Allenatore!","La tua avventura inizia qui","Bentornato!","Riprendi da dove eri rimasto","Tocca lo schermo o premi un tasto per saltare"],
  ja:["ようこそ、トレーナー！","きみの ぼうけんは ここから はじまる","おかえりなさい！","まえに いた ばしょから さいかい","画面をタップするか キーを押すと スキップ"],
  zh:["欢迎你，训练家！","你的冒险从这里开始","欢迎回来！","从上次离开的地方继续","点击屏幕或按任意键跳过"]};
-function introDest(){const sp=loadPos();let s="hameau",x=16,y=21;if(sp){s=sp.s;x=sp.x;y=sp.y;if(s==="arene"&&!ARENE_OPEN&&y<=17){x=ASPAWN[0];y=ASPAWN[1]}}
+function introDest(){const sp=loadPos(),s=entered?SCN:(sp&&(sp.s==="ile"||(sp.s==="arene"&&ARE))?sp.s:"hameau"),r=RSPAWN(s),x=r[0],y=r[1];
  const name=s==="hameau"?(x>=36?"Promenade des Champions":"Hameau des Cerisiers"):PLACE[s];
  // case du jeu → point de la carte du monde (les portails tombent sur ceux de la carte)
  const pt=s==="ile"?[216+x*1.0,106+y*1.5]:s==="arene"?[264+(x-23.5)*.45,22+(y-12)*.4]:[70+x*60/42,70+y*34/18];
@@ -5616,7 +5620,7 @@ function iris(mid,done){const cv=$("iris"),c=cv.getContext("2d");
  anim(R0,0,480,()=>{draw(0);mid();setTimeout(()=>anim(0,R0,480,()=>{cv.hidden=true;done&&done()}),160)})}
 /* après « Jouer » (connexion, invité, choix du personnage) : carte du monde qui zoome sur le lieu d’arrivée */
 let mapIntro=false;
-function enterWorld(c){if(mapIntro){mapIntro=false;if(ST.anim&&World.intro){World.intro(()=>World.enter(c));return}}iris(()=>World.enter(c))}
+function enterWorld(c){const rs=mapIntro;mapIntro=false;if(rs&&ST.anim&&World.intro){World.intro(()=>World.enter(c,true));return}iris(()=>World.enter(c,rs))}
 
 /* Décor pixel animé : ambiance japonaise */
 (function(){
