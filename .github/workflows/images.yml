@@ -20,7 +20,7 @@ jobs:
             rm -f "images/pokemon/$2.webp"
           }
           for n in $(seq 1 1025); do get $n $n; done
-          for id in 10001 10002 10003 10004 10005 10006 10007 10008 10009 10010 10011 10012 10013 10014 10015 10017 10018 10019 10020 10021 10022 10023 10024 10026 10033 10034 10035 10036 10037 10038 10039 10040 10041 10042 10043 10044 10045 10046 10047 10048 10049 10050 10051 10052 10053 10054 10055 10056 10057 10058 10059 10060 10062 10063 10064 10065 10066 10067 10068 10069 10070 10071 10072 10073 10074 10075 10076 10077 10078 10079 10086 10087 10088 10089 10090 10117 10120 10123 10124 10125 10126 10127 10143 10152 10155 10156 10157 10178 10184 10185 10187 10188 10189 10190 10191 10193 10194 10245 10246 10249 10256 10272 10273 10274 10275 10276 10277 10278 10279 10280 10281 10282 10283 10284 10285 10286 10287 10288 10289 10290 10291 10292 10293 10294 10295 10296 10297 10298 10299 10300 10301 10302 10303 10304 10306 10307 10308 10309 10311 10312 10313 10314 10315 10316 10317 10319 10320 10321 10322 10325; do get $id $id; done
+          for id in 10001 10002 10003 10004 10005 10006 10007 10008 10009 10010 10011 10012 10013 10014 10015 10017 10018 10019 10020 10021 10022 10023 10024 10026 10033 10034 10035 10036 10037 10038 10039 10040 10041 10042 10043 10044 10045 10046 10047 10048 10049 10050 10051 10052 10053 10054 10055 10056 10057 10058 10059 10060 10062 10063 10064 10065 10066 10067 10068 10069 10070 10071 10072 10073 10074 10075 10076 10077 10078 10079 10086 10087 10088 10089 10090 10117 10120 10123 10124 10125 10126 10127 10143 10152 10155 10156 10157 10178 10184 10185 10187 10188 10189 10190 10191 10193 10194 10245 10246 10249 10256 10272 10273 10274 10275 10276 10277 10278 10279 10280 10281 10282 10283 10284 10285 10286 10287 10288 10289 10290 10291 10292 10293 10294 10295 10296 10297 10298 10299 10300 10301 10302 10303 10304 10305 10306 10307 10308 10309 10310 10311 10312 10313 10314 10315 10316 10317 10319 10320 10321 10322 10325; do get $id $id; done
           while read id name; do get $id $name; done <<'LISTE'
           10091 19-alola
           10092 20-alola
@@ -433,6 +433,114 @@ jobs:
           done
           rm -rf tmpc
           echo "Cris : $(ls images/cris | wc -l)"
+      - name: Méga-gemmes (images en PNG, pour Trouve la méga-gemme)
+        run: |
+          # une image par méga-gemme : images/gemmes/<nom anglais>.png (serebii.net, sinon le dépôt PokeAPI/sprites)
+          mkdir -p images/gemmes tmpg
+          while read key alt; do
+            [ -f "images/gemmes/$key.png" ] && continue
+            ok=0
+            for u in "https://www.serebii.net/itemdex/sprites/$key.png" "https://serebii.net/itemdex/sprites/$key.png" "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/$alt.png"; do
+              if curl -fsSL -A "Mozilla/5.0" "$u" -o tmpg/g.png && head -c 8 tmpg/g.png | grep -q PNG; then ok=1; break; fi
+            done
+            [ $ok = 1 ] || { echo "pas d’image : $key"; continue; }
+            pngquant --quality=80-98 --speed 1 --force --output "images/gemmes/$key.png" tmpg/g.png || cp tmpg/g.png "images/gemmes/$key.png"
+          done <<'GEMMES'
+          venusaurite venusaurite
+          charizarditex charizardite-x
+          charizarditey charizardite-y
+          blastoisinite blastoisinite
+          beedrillite beedrillite
+          pidgeotite pidgeotite
+          alakazite alakazite
+          slowbronite slowbronite
+          gengarite gengarite
+          kangaskhanite kangaskhanite
+          pinsirite pinsirite
+          gyaradosite gyaradosite
+          aerodactylite aerodactylite
+          mewtwonitex mewtwonite-x
+          mewtwonitey mewtwonite-y
+          ampharosite ampharosite
+          steelixite steelixite
+          scizorite scizorite
+          heracronite heracronite
+          houndoominite houndoominite
+          tyranitarite tyranitarite
+          sceptilite sceptilite
+          blazikenite blazikenite
+          swampertite swampertite
+          gardevoirite gardevoirite
+          sablenite sablenite
+          mawilite mawilite
+          aggronite aggronite
+          medichamite medichamite
+          manectite manectite
+          sharpedonite sharpedonite
+          cameruptite cameruptite
+          altarianite altarianite
+          banettite banettite
+          absolite absolite
+          glalitite glalitite
+          salamencite salamencite
+          metagrossite metagrossite
+          latiasite latiasite
+          latiosite latiosite
+          lopunnite lopunnite
+          garchompite garchompite
+          lucarionite lucarionite
+          abomasite abomasite
+          galladite galladite
+          audinite audinite
+          diancite diancite
+          clefablite clefablite
+          victreebelite victreebelite
+          starminite starminite
+          dragoninite dragoninite
+          meganiumite meganiumite
+          feraligite feraligite
+          skarmorite skarmorite
+          froslassite froslassite
+          emboarite emboarite
+          excadrite excadrite
+          scolipite scolipite
+          scraftinite scraftinite
+          eelektrossite eelektrossite
+          chandelurite chandelurite
+          chesnaughtite chesnaughtite
+          delphoxite delphoxite
+          greninjite greninjite
+          pyroarite pyroarite
+          floettite floettite
+          malamarite malamarite
+          barbaracite barbaracite
+          dragalgite dragalgite
+          hawluchanite hawluchanite
+          zygardite zygardite
+          drampanite drampanite
+          falinksite falinksite
+          raichunitex raichunite-x
+          raichunitey raichunite-y
+          chimechite chimechite
+          absolitez absolite-z
+          staraptite staraptite
+          garchompitez garchompite-z
+          lucarionitez lucarionite-z
+          heatranite heatranite
+          darkranite darkranite
+          golurkite golurkite
+          meowsticite meowsticite
+          crabominite crabominite
+          golisopite golisopite
+          magearnite magearnite
+          zeraorite zeraorite
+          scovillainite scovillainite
+          glimmoranite glimmoranite
+          tatsugirinite tatsugirinite
+          baxcalibrite baxcalibrite
+          GEMMES
+          rm -rf tmpg
+          echo "Méga-gemmes : $(ls images/gemmes | wc -l) / 92"
       - name: Enregistrer dans le dépôt
         run: |
           git config user.name "github-actions"
