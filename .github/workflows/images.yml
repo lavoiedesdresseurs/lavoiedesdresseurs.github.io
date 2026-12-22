@@ -422,17 +422,84 @@ jobs:
           print("Pokémon animés :", len(data), "/", len(KEYS))
 
           PY
-      - name: Cris des Pokémon (projet PokeAPI/cries), convertis en mp3 pour tous les navigateurs
+      - name: Cris de tous les Pokémon (projet PokeAPI/cries), en mp3 et au même volume, pour Trouve le cri
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
           mkdir -p images/cris tmpc
-          for n in 1 6 7 18 25 26 43 46 55 58 60 66 67 68 72 106 107 118 120 121 129 130 131 133 142 143 144 145 146 149 152 190 194 195 204 214 220 222 226 236 237 248 249 250 258 270 296 298 307 308 318 319 320 330 334 349 350 357 361 363 373 380 381 384 398 447 448 453 468 471 495 511 538 539 585 613 619 620 656 658 674 675 710 712 715 747 748 753 759 760 761 765 766 769 770 771 810 811 812 819 823; do
-            [ -f "images/cris/$n.mp3" ] && continue
-            curl -fsSL "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/$n.ogg" -o tmpc/c.ogg || curl -fsSL "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/legacy/$n.ogg" -o tmpc/c.ogg || { echo "pas de cri : $n"; continue; }
-            ffmpeg -loglevel error -y -i tmpc/c.ogg -ac 1 -ar 32000 -b:a 48k "images/cris/$n.mp3" || echo "conversion ratée : $n"
-          done
+          # nouveau réglage du volume : les anciens fichiers sont refaits une seule fois
+          [ "$(cat images/cris/version.txt 2>/dev/null)" = "2" ] || rm -f images/cris/*.mp3
+          git clone -q --depth 1 https://github.com/PokeAPI/cries.git tmpc/repo
+          C=tmpc/repo/cries/pokemon
+          cri(){ # $1 : numéro PokéAPI, $2 : nom du fichier
+            [ -f "images/cris/$2.mp3" ] && return 0
+            f="$C/latest/$1.ogg"; [ -f "$f" ] || f="$C/legacy/$1.ogg"; [ -f "$f" ] || { echo "pas de cri : $2"; return 0; }
+            m=$(ffmpeg -nostdin -hide_banner -i "$f" -ac 1 -af volumedetect -f null - 2>&1 | sed -n 's/.*mean_volume: \(-*[0-9.]*\) dB.*/\1/p')
+            g=$(awk -v m="${m:--17}" 'BEGIN{g=-17-m;if(g>18)g=18;if(g<-18)g=-18;printf "%.1f",g}')
+            ffmpeg -nostdin -loglevel error -y -i "$f" -ac 1 -ar 32000 -af "volume=${g}dB,alimiter=limit=0.9:level=false" -b:a 48k "images/cris/$2.mp3" || { rm -f "images/cris/$2.mp3"; echo "conversion ratée : $2"; }
+          }
+          for n in $(seq 1 1025); do cri $n $n; done
+          while read id name; do cri $id $name; done <<'FORMES'
+          10091 19-alola
+          10092 20-alola
+          10100 26-alola
+          10101 27-alola
+          10102 28-alola
+          10103 37-alola
+          10104 38-alola
+          10105 50-alola
+          10106 51-alola
+          10107 52-alola
+          10108 53-alola
+          10109 74-alola
+          10110 75-alola
+          10111 76-alola
+          10112 88-alola
+          10113 89-alola
+          10114 103-alola
+          10115 105-alola
+          10161 52-galar
+          10162 77-galar
+          10163 78-galar
+          10164 79-galar
+          10165 80-galar
+          10172 199-galar
+          10166 83-galar
+          10167 110-galar
+          10168 122-galar
+          10169 144-galar
+          10170 145-galar
+          10171 146-galar
+          10173 222-galar
+          10174 263-galar
+          10175 264-galar
+          10176 554-galar
+          10177 555-galar
+          10179 562-galar
+          10180 618-galar
+          10229 58-hisui
+          10230 59-hisui
+          10231 100-hisui
+          10232 101-hisui
+          10233 157-hisui
+          10234 211-hisui
+          10235 215-hisui
+          10236 503-hisui
+          10237 549-hisui
+          10238 570-hisui
+          10239 571-hisui
+          10240 628-hisui
+          10241 705-hisui
+          10242 706-hisui
+          10243 713-hisui
+          10244 724-hisui
+          10250 128-paldea-combat
+          10251 128-paldea-blaze
+          10252 128-paldea-aqua
+          10253 194-paldea
+          FORMES
           rm -rf tmpc
-          echo "Cris : $(ls images/cris | wc -l)"
+          echo 2 > images/cris/version.txt
+          echo "Cris : $(ls images/cris/*.mp3 | wc -l) / 1082"
       - name: Méga-gemmes (images en PNG, pour Trouve la méga-gemme)
         run: |
           # une image par méga-gemme : images/gemmes/<nom anglais>.png (serebii.net, sinon le dépôt PokeAPI/sprites)
